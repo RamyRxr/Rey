@@ -1,0 +1,66 @@
+# Rey: Blade of Chaos — Project Rules
+
+Rules for every AI agent working in this repo. Read this file fully before doing anything.
+
+## Before any task
+1. Read `docs/GDD.md` first (once it exists). It is the source of truth for design and numbers.
+2. Do **one task per prompt**. If a request contains several tasks, do the first and ask about the rest.
+3. Check `docs/tasks.csv` for the task's "Done when" condition, and stop when it is met.
+
+## The game
+- **Title:** Rey: Blade of Chaos. Godot project name: `Rey`.
+- **Genre:** 2D pixel-art metroidvania. Movement and combat feel like Dead Cells (fast, fluid, punchy). Level structure is a metroidvania: hand-built interconnected rooms, ability-gated paths, backtracking. **Not a roguelite**: no procedural generation, no permadeath runs.
+- **Demo scope (locked):** 1 level, 8–12 rooms, 1 ability unlock (wall jump) that opens a locked path, 3 enemies (walker, flyer, ranged), 1 boss with 2 phases, save point, healing flask, HUD, main menu. Do not add features outside this scope.
+
+## Stack
+- Godot 4.7 (Standard build), **Compatibility** renderer.
+- **Typed GDScript only.** Every variable, parameter and return value has a type: `var speed: float = 120.0`, `func take_damage(amount: int) -> void:`. Use `:=` only when the type is obvious from the right side. No C#, no plugins unless agreed first.
+- Base resolution 640x360, window 1280x720, stretch mode `viewport`, aspect `keep`, scale mode `integer`, texture filter Nearest, Snap 2D Transforms to Pixel on.
+- Tiles 16x16. Player sprite about 32x48. Palette of 16–32 colors.
+
+## Folders
+```
+scenes/    player/ enemies/ rooms/ boss/ ui/   (.tscn files; scenes/main.tscn is the entry scene)
+scripts/   components/ states/ autoload/       (.gd files)
+assets/    sprites/ tiles/ audio/ fonts/
+docs/      GDD.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
+```
+A script that belongs to one scene lives next to it with the same name (`scenes/player/player.tscn` + `scenes/player/player.gd`). Reusable scripts (components, states, autoloads) go in `scripts/`.
+
+## Naming (Godot style guide)
+| Thing | Style | Example |
+|---|---|---|
+| Files and folders | snake_case | `health_component.gd`, `walker_enemy.tscn` |
+| `class_name`, node names | PascalCase | `class_name HealthComponent`, node `Hurtbox` |
+| Functions, variables | snake_case | `func apply_knockback()`, `var is_rolling: bool` |
+| Constants, enum values | UPPER_SNAKE_CASE | `const MAX_FALL_SPEED: float = 400.0` |
+| Signals | past tense snake_case | `signal health_changed`, `signal died` |
+| Booleans | `is_` / `has_` / `can_` prefix | `can_wall_jump` |
+| Private members | leading underscore | `var _coyote_timer: float` |
+
+No magic numbers: tunable values are `@export` vars or named constants.
+
+## Architecture
+- **Autoloads** (global singletons, in `scripts/autoload/`): `GameState` (abilities, upgrades, flags), `SaveManager` (save/load to `user://`), `AudioManager` (buses Master/Music/SFX), `SceneManager` (room loading and fades). Do not give an autoload a `class_name`.
+- **Player** uses a state machine: Idle, Run, Jump, Fall, WallSlide, Roll, Attack, Hurt. One script per state in `scripts/states/`.
+- **Combat** uses reusable components in `scripts/components/`: HealthComponent, HitboxComponent, HurtboxComponent.
+- Prefer signals over direct references between unrelated nodes. Prefer composition (child component nodes) over deep inheritance.
+
+## Input actions (use these names, never raw keys)
+`move_left`, `move_right`, `up`, `down`, `jump`, `attack`, `secondary`, `roll`, `interact`, `heal`, `pause`. Each one has keyboard and gamepad bindings in Project Settings > Input Map.
+
+## Never do
+- **Never edit `.import` or `.uid` files**, and never touch the `.godot/` folder. Godot generates them.
+- Never edit `project.godot` by hand for things the editor UI or `ProjectSettings` can do.
+- Never move or rename `res://` files outside the Godot editor (it breaks references) unless every reference is updated.
+- Never commit build output, secrets or API keys.
+
+## AI roles
+- **Main coding agent:** core systems, architecture, hard bugs.
+- **Gemini CLI:** whole-project reviews, planning and explanations.
+- **OpenCode (free models):** boilerplate, UI and small scripts.
+
+## Working style
+- The developer is new to Godot: explain briefly what each change does and why.
+- After a change, run the project (Godot MCP `run_project` + `get_debug_output`) and fix any errors before calling it done.
+- Git: commit before every AI session; one branch per feature, merged when it works. Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`).
