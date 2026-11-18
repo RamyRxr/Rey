@@ -3,14 +3,14 @@
 Rules for every AI agent working in this repo. Read this file fully before doing anything.
 
 ## Before any task
-1. Read `docs/GDD.md` first (once it exists). It is the source of truth for design and numbers.
-2. Do **one task per prompt**. If a request contains several tasks, do the first and ask about the rest.
-3. Check `docs/tasks.csv` for the task's "Done when" condition, and stop when it is met.
+1. Read `docs/GDD.md` first. It is the source of truth for design and numbers. For story, lore and characters, read `docs/story_bible.md`.
+2. Work in **batches of related tasks**, usually one phase of `docs/tasks.csv`. First ask every question the batch needs as one plain list, then do the tasks once the developer has answered.
+3. Check `docs/tasks.csv` for each task's "Done when" condition, and stop when it is met. When the batch is done, mark its tasks Done in `docs/tasks.csv` and in the project to-do sheet.
 
 ## The game
 - **Title:** Rey: Blade of Chaos. Godot project name: `Rey`.
 - **Genre:** 2D pixel-art metroidvania. Movement and combat feel like Dead Cells (fast, fluid, punchy). Level structure is a metroidvania: hand-built interconnected rooms, ability-gated paths, backtracking. **Not a roguelite**: no procedural generation, no permadeath runs.
-- **Demo scope (locked):** 1 level, 8–12 rooms, 1 ability unlock (wall jump) that opens a locked path, 3 enemies (walker, flyer, ranged), 1 boss with 2 phases, save point, healing flask, HUD, main menu. Do not add features outside this scope.
+- **Demo scope (locked):** 1 level, 8–12 rooms, 1 ability unlock (wall jump) that opens a locked path, 3 enemies (walker, flyer, ranged), 1 boss with 2 phases, save point, Blue Dagger healing with limited charges, HUD, main menu. Full details in `docs/GDD.md`. Do not add features outside this scope.
 
 ## Stack
 - Godot 4.7 (Standard build), **Compatibility** renderer.
@@ -23,7 +23,7 @@ Rules for every AI agent working in this repo. Read this file fully before doing
 scenes/    player/ enemies/ rooms/ boss/ ui/   (.tscn files; scenes/main.tscn is the entry scene)
 scripts/   components/ states/ autoload/       (.gd files)
 assets/    sprites/ tiles/ audio/ fonts/
-docs/      GDD.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
+docs/      GDD.md, story_bible.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
 ```
 A script that belongs to one scene lives next to it with the same name (`scenes/player/player.tscn` + `scenes/player/player.gd`). Reusable scripts (components, states, autoloads) go in `scripts/`.
 
