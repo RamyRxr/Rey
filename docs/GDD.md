@@ -246,6 +246,13 @@ The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts
   - `AttackOnly`: the soldiers, Kobo and the fire wall, hidden until the attack
   - `Exits`: an area at each opening, with the place it leads to and where Rey arrives
 - `scenes/rooms/demo_world.tscn`: every place fitted together. Open it and press F6 to see the whole map.
+- `scenes/tools/map_explorer.tscn`: a development tool for flying a camera through the map at the player's view size (640 x 360). Like the game camera, the view stops at the edges of the place you're in, and a ghost shows Rey's size. Open it and press F6. Controls:
+  - **Move:** WASD or the arrow keys. Hold Shift to go faster.
+  - **Places:** E for the next place, Q for the previous one.
+  - **Whole map:** Space switches to it and back.
+  - **Collision tiles:** J shows or hides them.
+  - **Zoom:** the mouse wheel.
+  - **Quit:** Esc.
 - `assets/tiles/graybox_tileset.tres`: the gray-box tiles. Ground and slopes collide on physics layer 1 and thorns on layer 2. The exits watch layer 3, which is for the player.
 
 After changing a grid, rebuild from the project folder:

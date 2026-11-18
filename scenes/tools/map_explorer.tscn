@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/tools/map_explorer.gd" id="1_explorer"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/demo_world.tscn" id="2_world"]
+
+[node name="MapExplorer" type="Node2D"]
+script = ExtResource("1_explorer")
+
+[node name="DemoWorld" parent="." instance=ExtResource("2_world")]

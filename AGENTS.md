@@ -20,7 +20,7 @@ Rules for every AI agent working in this repo. Read this file fully before doing
 
 ## Folders
 ```
-scenes/    player/ enemies/ rooms/ boss/ ui/   (.tscn files; scenes/main.tscn is the entry scene)
+scenes/    player/ enemies/ rooms/ boss/ ui/ tools/   (.tscn files; scenes/main.tscn is the entry scene; tools/ = dev-only scenes like map_explorer.tscn)
 scripts/   components/ states/ autoload/ tools/   (.gd files; tools/ = editor-time scripts like room_builder.gd)
 assets/    sprites/ tiles/ audio/ fonts/
 docs/      GDD.md, story_bible.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
