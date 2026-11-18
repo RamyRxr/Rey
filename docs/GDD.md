@@ -61,7 +61,7 @@ The demo is Act 1 of the story: Rey defends the West Village from the uncle's ar
 | Element | In the demo |
 | --- | --- |
 | Level | 1 level: the West Village and the area around it |
-| Rooms | 8 to 12 hand-built, connected rooms |
+| Rooms | 8 to 12 hand-built, connected rooms: places the player moves through, indoors or outdoors (see section 11) |
 | Opening | Rey, 18, already lives in the West Village. He talks to the villagers, then heads into the forest to clear the bugs attacking the farms |
 | Weapon | The Blue Dagger, with a 3-hit combo |
 | Healing | Blue Dagger healing, with limited charges |
@@ -70,7 +70,7 @@ The demo is Act 1 of the story: Rey defends the West Village from the uncle's ar
 | Enemies | 3 types: walker, flyer, ranged. Bugs in the forest, the uncle's soldiers in the village (which type is which is still open) |
 | Boss | Kobo, the commander of the army attacking the village, with 3 phases |
 | Story | While Rey is in the forest, the army attacks. He fights his way back through the village and defeats Kobo. Lore tablets hint at the Blade and the two daggers |
-| UI | HUD and main menu |
+| UI | HUD, main menu and map screen (see section 10) |
 | Ending | Kobo's key opens a hidden room in the village's main house, where Rey finds map piece 1 of 4. Then a short screen: Rey sets out to find the other villages |
 
 **Not in the demo:** anything that isn't in this table. That includes the other three villages, the other abilities (dash, double jump, dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished.
@@ -121,3 +121,34 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 - **Character designs:** Rey and Kobo (tasks 35, 36 and 55).
 - **Lore tablets:** how many there are, and their texts (task 38).
 - **Intro and ending text (task 39):** the demo no longer starts with Rey waking up, so the intro needs a new idea.
+- **Wall jump and secret room:** why Rey can suddenly wall jump after the Old Shrine, and what upgrade the secret room holds.
+
+## 10. Map screen
+
+Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of the Wisps.
+
+- **Input:** a new `map` action: Tab on the keyboard, and Select (View) on a gamepad.
+- **Pause:** the game pauses while the map is open.
+- **Fog:** the map starts empty. Each place appears the first time Rey enters it, and what he has explored is saved with the game.
+- **Shows:** the places Rey has visited, the routes between them, Rey's position, the save point, and a marker for where to go next.
+- **Secret room:** hidden until Rey finds it, then shown only as a door icon.
+- **Look:** like Ori's map: winding, painted passages on black, with thin glowing outlines. Each place has its own colors, soft light, and dark rock islands inside. Ability names are in pink.
+
+## 11. Demo map
+
+A *room* in this doc is any place the player moves through, indoors or outdoors, like a stretch of forest in Ori. The map is [maps/demo_map.svg](maps/demo_map.svg), drawn the way the map screen will look once everything is explored.
+
+| # | Place | Purpose | What happens |
+| --- | --- | --- | --- |
+| 1 | West Village | Start, story, rest | Rey's home (the start), the villagers, the save point, and the main house with its locked hidden room. During the attack it burns and fills with soldiers, and Rey fights Kobo in front of the main house |
+| 2 | Farmlands | Story, combat | A farmer asks Rey to deal with the bugs. The first easy bugs |
+| 3 | Elderwood Edge | Combat | More bugs. Teaches the combo and the roll |
+| 4 | Deep Elderwood | Platforming, combat | Flying bugs, and the foot of a cliff Rey can't climb yet (the locked path, seen early) |
+| 5 | Bug Nest | Combat | A small arena under the forest. Clearing it finishes the quest |
+| 6 | Old Shrine | Ability | The deepest place. Rey gets the wall jump here |
+| 7 | The Cliff | Shortcut | Rey wall-jumps up from the Deep Elderwood |
+| 8 | Treetop Path | Shortcut, story | Runs back west high above the forest and drops into the village. From up here Rey sees the smoke: the village is under attack |
+| 9 | Secret room | Secret | Off the side of the cliff, reachable only with the wall jump. Holds the hidden upgrade |
+| 10 | Hidden room | Ending | Inside the main house, opened with Kobo's key. Map piece 1, then the demo ends |
+
+**Main route:** 1 → 2 → 3 → 4 → 5 → 6 → back to 4 → 7 → 8 → 1 (under attack, Kobo) → 10.
