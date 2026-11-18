@@ -9,14 +9,15 @@ Rules for every AI agent working in this repo. Read this file fully before doing
 
 ## The game
 - **Title:** Rey: Blade of Chaos. Godot project name: `Rey`.
-- **Genre:** 2D pixel-art metroidvania. Movement and combat feel like Dead Cells (fast, fluid, punchy). Level structure is a metroidvania: hand-built interconnected rooms, ability-gated paths, backtracking. **Not a roguelite**: no procedural generation, no permadeath runs.
+- **Genre:** 2D metroidvania with an HD painted 2.5D look (layered, glowing, inspired by Ori). Movement and combat feel like Dead Cells (fast, fluid, punchy). Level structure is a metroidvania: hand-built interconnected rooms, ability-gated paths, backtracking. **Not a roguelite**: no procedural generation, no permadeath runs.
 - **Demo scope (locked):** 1 level, 8–12 rooms, 1 ability unlock (wall jump) that opens a locked path, 3 enemies (walker, flyer, ranged), 1 boss with 3 phases, save point, Blue Dagger healing with limited charges, HUD, main menu, map screen. Full details in `docs/GDD.md`. Do not add features outside this scope.
 
 ## Stack
-- Godot 4.7 (Standard build), **Compatibility** renderer.
+- Godot 4.7 (Standard build), **Forward+** renderer (for HDR 2D and glow).
 - **Typed GDScript only.** Every variable, parameter and return value has a type: `var speed: float = 120.0`, `func take_damage(amount: int) -> void:`. Use `:=` only when the type is obvious from the right side. No C#, no plugins unless agreed first.
-- Base resolution 640x360, window 1280x720, stretch mode `viewport`, aspect `keep`, scale mode `integer`, texture filter Nearest, Snap 2D Transforms to Pixel on.
-- Tiles 16x16. Player sprite about 32x48. Palette of 16–32 colors.
+- Base resolution 1920x1080, fullscreen, stretch mode `viewport` (2D drawn at a fixed 1080p, then scaled, for a steady 60 FPS on high-res screens), aspect `keep`, texture filter Linear with mipmaps, HDR 2D on. No pixel snapping.
+- Level grids use 16-unit design tiles, built at 48 px in the game (x3). Rey's hitbox is 96x144 px.
+- Art direction, palette, layers and the list of art assets: `docs/visual_plan.md`.
 
 ## Folders
 ```

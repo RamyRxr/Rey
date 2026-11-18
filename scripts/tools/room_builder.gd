@@ -20,9 +20,10 @@ const TILESET_PATH: String = "res://assets/tiles/graybox_tileset.tres"
 const CONCEPTS_DIR: String = "res://assets/concepts/"
 const WORLD_SCENE_PATH: String = "res://scenes/rooms/demo_world.tscn"
 
-const TILE_SIZE: int = 16
-const HALF_TILE: float = 8.0
-const PLATFORM_THICKNESS: float = 4.0
+## Pixels per design tile in the game. The grids use 16-unit tiles, built x3 for 1080p.
+const TILE_SIZE: int = 48
+const HALF_TILE: float = TILE_SIZE / 2.0
+const PLATFORM_THICKNESS: float = TILE_SIZE / 4.0
 const SOURCE_ID: int = 0
 const WORLD_PHYSICS_LAYER: int = 0
 const HAZARD_PHYSICS_LAYER: int = 1
@@ -61,12 +62,21 @@ const AIRBORNE: String = "VO"
 ## Markers that appear once per place, so they are not numbered.
 const UNIQUE: String = "RSBWUMOPKF"
 
+## How much bigger the game is than world.json's pixels (its tiles are 16 px).
+var _design_scale: float = 1.0
+
 
 func _initialize() -> void:
 	var world: Dictionary = _read_json(WORLD_FILE)
 	if world.is_empty():
 		quit(1)
 		return
+	var design_tile: float = float(world.get("tile_size", 0.0))
+	if design_tile <= 0.0:
+		push_error("%s needs a positive tile_size" % WORLD_FILE)
+		quit(1)
+		return
+	_design_scale = float(TILE_SIZE) / design_tile
 	var tile_set: TileSet = _build_tileset()
 	var error: Error = ResourceSaver.save(tile_set, TILESET_PATH, ResourceSaver.FLAG_CHANGE_PATH)
 	if error != OK:
@@ -269,9 +279,10 @@ func _concept_sprite(key: String) -> Sprite2D:
 		push_error("Could not load the concept %s (import the project first)" % path)
 		return null
 	var sprite: Sprite2D = Sprite2D.new()
-	sprite.name = "ConceptReference"
+	sprite.name = "TempConceptReference"  # Pixel-art placeholder until the HD layers exist.
 	sprite.texture = texture
 	sprite.centered = false
+	sprite.scale = Vector2.ONE * _design_scale
 	sprite.z_index = CONCEPT_Z_INDEX
 	return sprite
 
@@ -332,7 +343,7 @@ func _new_exit(room: Dictionary, exit: Dictionary) -> Area2D:
 	area.monitorable = false
 	var target: Array = exit["target_position"]
 	area.set_meta("target_scene", _scene_path(str(exit["target"])))
-	area.set_meta("target_position", Vector2(float(target[0]), float(target[1])))
+	area.set_meta("target_position", Vector2(float(target[0]), float(target[1])) * _design_scale)
 	var bounds: Rect2 = _exit_rect(room, exit)
 	var box: RectangleShape2D = RectangleShape2D.new()
 	box.size = bounds.size

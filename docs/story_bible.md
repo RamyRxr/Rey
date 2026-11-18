@@ -6,7 +6,7 @@ Nov 18, 2026 · @Rey
 
 Rey, 18 and without memories, crosses four villages to forge a new Blade of Chaos and stop his corrupted uncle and the entity controlling him.
 
-- **Genre:** 2D pixel art metroidvania with fast, Dead Cells-style combat
+- **Genre:** 2D metroidvania with an HD painted look and fast, Dead Cells-style combat
 - **Tone:** a family tragedy inside a dark, beautiful forest world. Hopeful, never cheerful
 - **Core mystery:** who Rey is, what the key around his neck opens, and what happened to his parents
 - **How the story is told:** Rey has amnesia, so the player learns the past at the same moment he does. It comes through the world, short NPC lines, lore tablets, and one big reveal: the ghost of his great-great-grandfather at the Heart of the Forest. There is no long intro

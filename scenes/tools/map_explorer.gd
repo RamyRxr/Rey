@@ -10,8 +10,7 @@ extends Node2D
 ## - mouse wheel: zoom
 ## - pause: quit
 
-const TILE_SIZE: int = 16
-const MOVE_SPEED: float = 260.0  ## Pixels per second at the player's zoom.
+const MOVE_SPEED: float = 780.0  ## Pixels per second at the player's zoom.
 const FAST_MULTIPLIER: float = 3.0
 const PLAYER_VIEW_ZOOM: float = 1.0
 const ZOOM_STEP: float = 1.15
@@ -19,13 +18,13 @@ const MIN_ZOOM: float = 0.05
 const MAX_ZOOM: float = 3.0
 const SMOOTHING_SPEED: float = 8.0
 const BACKGROUND: Color = Color("#05070b")
-const GHOST_SIZE: Vector2 = Vector2(32.0, 48.0)  ## Rey's size, to judge scale.
+const GHOST_SIZE: Vector2 = Vector2(96.0, 144.0)  ## Rey's hitbox, to judge scale.
 const GHOST_COLOR: Color = Color(1.0, 1.0, 1.0, 0.55)
 const GHOST_Z_INDEX: int = 100
-const TITLE_FONT_SIZE: int = 12
-const HELP_FONT_SIZE: int = 8
-const TEXT_OUTLINE: int = 4
-const HUD_MARGIN: float = 6.0
+const TITLE_FONT_SIZE: int = 32
+const HELP_FONT_SIZE: int = 22
+const TEXT_OUTLINE: int = 8
+const HUD_MARGIN: float = 18.0
 ## Camera2D's own default limits: effectively none.
 const NO_LIMITS: Rect2i = Rect2i(-10000000, -10000000, 20000000, 20000000)
 const HELP_TEXT: String = "WASD/arrows move  Shift faster  E/Q next/previous place  Space whole map  J collision tiles  wheel zoom  Esc quit"
@@ -93,13 +92,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _collect_rooms() -> void:
 	for child: Node in _world.get_children():
-		if child is Node2D and child.has_meta("room_key") and child.has_meta("size_tiles"):
+		if child is Node2D and child.has_meta("room_key") and child.has_meta("size_tiles") \
+				and child.has_meta("camera_limits"):
 			_rooms.append(child as Node2D)
 
 
+## A place's area in world pixels, from the camera limits the room builder stores.
 func _room_rect(room: Node2D) -> Rect2:
+	var limits: Rect2i = room.get_meta("camera_limits")
+	return Rect2(room.position, Vector2(limits.size))
+
+
+## Pixels per design tile in a place (the room builder's tile size).
+func _tile_size(room: Node2D) -> float:
 	var size_tiles: Vector2i = room.get_meta("size_tiles")
-	return Rect2(room.position, Vector2(size_tiles * TILE_SIZE))
+	return _room_rect(room).size.x / float(size_tiles.x)
 
 
 ## The place that contains a point, or null between places.
@@ -268,6 +275,6 @@ func _update_title() -> void:
 	if room == null:
 		_title.text = "Between places   %s" % view
 		return
-	var tile: Vector2i = Vector2i(((_camera.position - room.position) / TILE_SIZE).floor())
+	var tile: Vector2i = Vector2i(((_camera.position - room.position) / _tile_size(room)).floor())
 	var place: String = str(room.get_meta("room_key")).capitalize()
 	_title.text = "%s   tile %d, %d   %s" % [place, tile.x, tile.y, view]

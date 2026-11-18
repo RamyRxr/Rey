@@ -39,12 +39,12 @@ Every feature has to serve at least one pillar. If it serves none, it gets cut.
 | Reference | What we take | What we leave out |
 | --- | --- | --- |
 | Dead Cells | The game style and combat: fast, fluid, punchy movement and fighting | Its roguelite structure: procedural levels, permadeath runs, starting over after death |
-| Ori and the Will of the Wisps | The world and map: one connected forest made of distinct areas that flow into each other. Also the main art reference (see Art below) | Its hand-painted look: Rey is pixel art |
+| Ori and the Will of the Wisps | The world and map: one connected forest made of distinct areas that flow into each other. Also the main art reference: its painted, glowing, layered look (see Art below) | Its actual art and characters: we paint our own world |
 | Hollow Knight | The map and mood: interconnected rooms, paths locked behind abilities, backtracking, a dark atmosphere | Its combat: Rey's combat follows Dead Cells |
 
 ### Art
 
-Ori and the Will of the Wisps is the main art reference. Ori is hand-painted and Rey is pixel art (16x16 tiles, a player about 32x48, a palette of 16–32 colors), so we take Ori's mood, light and color, not its painting style:
+The game has an HD painted 2.5D look inspired by Ori: many parallax layers, glowing light, soft gradients and organic shapes, at 1920x1080. The full plan (palette, layers, lighting, shaders, particles and every art asset) is in [visual_plan.md](visual_plan.md). It replaced the first pixel-art direction. The goal is:
 
 - a dark, deep forest lit by glowing light sources
 - layered backgrounds that give the world depth
@@ -154,7 +154,7 @@ A *room* in this doc is any place the player moves through, indoors or outdoors,
 
 ## 12. Level layout
 
-Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a pixel-art concept, and then turned into a tile grid:
+Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept (now a placeholder until the HD art in [visual_plan.md](visual_plan.md) exists), and then turned into a tile grid:
 
 - [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
 - [maps/demo_layout.svg](maps/demo_layout.svg): all ten grids fitted together where they sit in the world.
@@ -179,7 +179,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 
 The movement spec (phase 06) isn't written yet, so the layout assumes the following. If the spec changes them, the layouts get adjusted.
 
-- One tile is 16 x 16 px, and one screen is 40 x 22.5 tiles.
+- A design tile is 16 units in the grids and 48 px in the game, and one screen is 40 x 22.5 tiles (1920 x 1080 px).
 - Rey is 2 x 3 tiles, and every passage is at least 4 tiles tall.
 - Rey jumps up to 4 tiles high and across gaps of up to 6 tiles.
 - The wall jump lets Rey climb a single wall.
@@ -240,7 +240,7 @@ In total that's about 33 screens of space.
 The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts/tools/room_builder.gd` builds the places from the grids:
 
 - `scenes/rooms/<place>.tscn`: one scene per place, with these nodes:
-  - `ConceptReference`: the painted concept, behind everything
+  - `TempConceptReference`: the pixel-art concept, scaled x3, as a placeholder until the HD layers exist
   - `Terrain`: the gray-box tiles, drawn see-through over the concept
   - `Markers`: start, villagers, enemies, pickups
   - `AttackOnly`: the soldiers, Kobo and the fire wall, hidden until the attack

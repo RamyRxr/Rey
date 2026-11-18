@@ -1,0 +1,246 @@
+# Visual plan: HD 2.5D
+
+Approved on 2026-11-18 (Step 2 of `docs/prompt-1.md`). Approach chosen: **A, 2D painted layers** (Parallax2D, 2D lights, shaders, particles, smooth collision shapes). Step 3, the improvement loop, is in progress: see section 12.
+
+## 1. Audit: why the current look feels AI-generated and "cardboard"
+
+Screenshots of the current build are in [visual/before/](visual/before/) (`deep`, `village`, `nest`, `treetops`, `shrine`, `world`). They were captured in Godot with `scripts/tools/capture_screenshot.gd`.
+
+1. **Low resolution.** Everything renders at 640x360 and is scaled up, so all edges are chunky, the gradients show dither patterns, and the text is blurry.
+2. **Flat cut-outs.** Every background object is a single flat-colour silhouette: trees are lavender triangles (`deep`), cave spikes are paper cones (`nest`), and the canopy is purple blobs (`treetops`). Nothing has volume, texture or light falling across it. Stacked flat planes are exactly what reads as cardboard.
+3. **Hard, straight geometry.**
+   - Platforms are thin straight slabs floating in the air with nothing holding them (`deep`, `treetops`).
+   - The shrine is a box with straight walls and rectangle blocks (`shrine`).
+   - The treetop trunk is a straight pillar, branches are rectangles, and the cliff shaft has straight walls.
+   - Houses are boxes with identical grids of windows.
+4. **Procedural repetition.** Trees of the same size are evenly spaced. Mushrooms are identical, hanging vines are straight lines, and spores are scattered evenly like noise. None of it looks placed by an artist.
+5. **Dead terrain.** The ground is a uniform dark mass with a one-pixel rim line, with no rock, moss, roots or soil, and it fills up to 40% of the screen as an empty void.
+6. **No real light.** Glows are additive dots pasted on top, and nothing lights the surfaces around it. There are no shadows where objects meet the ground, no rim light on Rey, light shafts are flat translucent stripes, and there's no bloom.
+7. **Flat colour.** Each layer is one fill colour, and only the sky has a gradient. Some places are a single hue (the nest is pink on purple), so there's no value structure.
+8. **No focal point.** Nothing guides the eye, large areas are empty (the treetop sky), and objects float without anchoring.
+9. **Static.** Nothing moves: no sway, no drifting fog, no particles, no shimmer.
+10. **Poor readability.**
+    - Rey is a dark silhouette that disappears on dark ground.
+    - One-way platforms are 1–2 px lines that are hard to see in the nest and the shrine.
+    - Enemies are tiny.
+11. **No foreground.** Nothing is closer to the camera than the gameplay, so there's no depth framing.
+
+## 2. Technical base
+
+| Setting | Value |
+| --- | --- |
+| Renderer | **Forward+**, needed for HDR 2D and good glow. Checked with a capture in step 3.1 |
+| Resolution | 1920x1080, fullscreen by default |
+| Stretch | Mode `viewport` (the 2D is drawn at a fixed 1920x1080, then scaled to the screen), aspect `keep`. Chosen over `canvas_items` on 2026-11-18: on a Retina M3, `canvas_items` measured 54–57 FPS, and `viewport` a steady 60 |
+| Textures | Linear filtering with mipmaps. Remove `Nearest` and *Snap 2D Transforms to Pixel* |
+| HDR 2D | On, so bright lights and glowing plants go above 1.0 and bloom |
+| World scale | 1 design tile = **48 px** (the 16 px grids x3). One screen stays 40 x 22.5 tiles, so the framing of the level design doesn't change |
+| Rey | Hitbox 96 x 144 px (2 x 3 tiles). The art can be about 110 x 150 px with the cloak |
+| Camera | Camera2D at zoom 1.0, smoothing on, limits per place, slight look-ahead in the direction of movement |
+| Target | 60 FPS at 1080p, checked in every capture step |
+
+The pixel-art rules in `AGENTS.md` and the GDD (16x16 tiles, 640x360, 16–32 colours, Nearest) get replaced in step 3.1.
+
+## 3. Palette
+
+One cohesive palette: deep blues and teals in shadow, warm golds and greens in light. Every fill is a gradient between neighbours in this ramp, never a single flat colour.
+
+**Main ramp, from shadow to light**
+
+| Name | Hex | Name | Hex |
+| --- | --- | --- | --- |
+| Abyss | `#070B14` | Sage | `#4E8A72` |
+| Deep night | `#0D1A2B` | Leaf green | `#7FAE6A` |
+| Shadow blue | `#14283D` | Warm green-gold | `#B8C76A` |
+| Teal shadow | `#1A3A47` | Gold light | `#F2D27A` |
+| Teal mid | `#23545A` | Pale gold | `#FBE9B0` |
+| Moss teal | `#2F6E66` | Highlight | `#FFF8E6` |
+
+**Atmosphere (far layers):** far haze `#5E7FA0`, pale haze `#9DB8CF`, mist `#CFE0EA`.
+
+**Glow accents:** spirit cyan `#7FF3FF`, pale cyan `#C8FBFF`, firefly gold `#FFD86B`, spore pink `#FF8FD1` (danger and the nest only), ember orange `#FF8A3D` (fire and the attack only), rune blue `#6FB8FF`.
+
+**Mood of each place**
+
+| Place | Key light | Shadow | Accent |
+| --- | --- | --- | --- |
+| West Village | Sunset amber `#FFB86B` | `#1A2236` | Lantern gold `#FFD27A` |
+| Farmlands | Gold `#F2D27A` | `#2A3A3A` | Green-gold `#B8C76A` |
+| Elderwood Edge | Gold `#F2D27A` | `#14283D` | Leaf green `#7FAE6A` |
+| Deep Elderwood | Cool moonlight `#9DE6FF` | `#0D1A2B` | Spirit cyan `#7FF3FF`, a touch of spore pink |
+| Bug Nest | Spore pink `#FF8FD1` | `#140B1F` | Violet `#C86AD0` |
+| Old Shrine | Rune blue `#6FB8FF` | `#0B1028` | Gold `#F2D27A` |
+| The Cliff | Pale haze `#9DB8CF` | `#0D1A2B` | Crystal cyan `#7FF3FF` |
+| Treetop Path | Sunset `#FF9A5A` | `#2A1A3A` | Firefly gold `#FFD86B`, smoke `#5A5068` |
+| Secret room | Emerald `#8AFFC0` | `#071A14` | Pale cyan `#C8FBFF` |
+| Hidden room | Lantern `#FFC06A` | `#1A100A` | Pale gold `#FBE9B0` |
+
+## 4. Layer structure
+
+Every place uses the same stack, from back to front. Far layers repeat sideways (`Parallax2D.repeat_size`), so their art is horizontally seamless.
+
+| # | Layer | Scroll | Content | Treatment |
+| --- | --- | --- | --- | --- |
+| 1 | Sky | 0.02 | Painted sky and the main light source (moon, sun, glow) | Softest, most tinted |
+| 2 | Far | 0.15 | Distant silhouettes: forest, hills, cave walls | Lighter, cooler, low contrast, pre-blurred |
+| 3 | Fog A | 0.2 | Drifting mist (shader) | Animated, see-through |
+| 4 | Mid-far | 0.35 | Giant tree trunks, ruins, rock formations | Hazed, soft rim light |
+| 5 | God rays | 0.45 | Light shafts with dust (shader and particles) | Additive, flickering softly |
+| 6 | Mid | 0.6 | Detailed trees, rocks, glowing plants | Medium contrast |
+| 7 | Fog B | 0.7 | Low mist in the hollows | Animated |
+| 8 | Near background | 0.85 | Big trunks and roots right behind the gameplay | Darker, strong rim light |
+| 9 | **Gameplay** | 1.0 | Terrain, platforms, props, Rey, enemies, pickups | Highest contrast, always readable |
+| 10 | Foreground detail | 1.0 | Grass, vines and flowers overlapping terrain edges | Sway shader |
+| 11 | Foreground framing | 1.25–1.5 | Dark blurred foliage at the screen edges | Nearly black, blurred, never over the path |
+
+## 5. Terrain
+
+- **Collision:** smooth `CollisionPolygon2D` shapes instead of tiles. The room builder traces the solid areas of the existing grids, rounds them, and scales them x3. The grids stay the gameplay blueprint, so the level design and all exits are kept.
+- **Look:**
+  - The inside of the ground is a `Polygon2D` filled with a painted, tileable texture for each place, plus a normal map so lights shade it.
+  - A painted moss or grass lip runs along every top edge, using `Line2D` with an edge-strip texture.
+  - Hanging roots run along the undersides.
+  - The top of the ground has a soft inner shadow, so it reads as volume, not a flat mass.
+- **Breaking the silhouette:** hand-placed rocks, roots, vines and mushrooms from the prop sheets, so no edge is a long smooth curve.
+- **Platforms:** painted branches, roots and stone slabs that visibly hang from or rest on something. No more floating slabs.
+
+## 6. Lighting
+
+- **Base darkness:** a `CanvasModulate` for each place sets the base darkness and tint.
+- **Key light:** a `DirectionalLight2D` (moon, sun) with soft shadows from `LightOccluder2D` on big shapes.
+- **Local lights:** `PointLight2D` with soft gradient textures, made in code, for:
+  - mushrooms, lanterns and the save crystal
+  - runes, eggs and the Blue Dagger
+- **Rey:** a back light and rim light that follow him, on normal-mapped character art, plus a faint personal light so he stays readable in dark places.
+- **Normal maps:** for terrain textures, big props and characters, so lights wrap around their forms.
+- **God rays:** shaped by a shader, with dust particles drifting inside them. Light is where the eye should go, like the next path, a pickup or an exit.
+
+## 7. Post-processing
+
+- **Glow/bloom:** `WorldEnvironment` glow, intensity around 0.7, with an HDR threshold so only real light sources bloom.
+- **Tonemap:** Filmic or ACES, with exposure set per place.
+- **Colour grading:** per-place brightness, contrast and saturation, plus a colour-correction gradient.
+- **Vignette:** soft, about 15–20%, from a screen shader on its own layer.
+- **Depth of field:** faked with pre-blurred far and foreground art, plus an optional blur shader on those layers.
+- **Film grain:** very light, to hide banding in big gradients.
+
+## 8. Shaders (code)
+
+| Shader | What it does |
+| --- | --- |
+| `foliage_sway` | Wind sway for grass, leaves and vines, with noise and a phase per instance |
+| `fog_layer` | Scrolling layered noise mist, tinted to the place's atmosphere |
+| `god_rays` | Soft light shafts with slowly moving noise |
+| `water` | Shimmer, reflection and edge foam for the farm pond and wet areas |
+| `glow_pulse` | Slow breathing glow for plants, runes, eggs and crystals |
+| `layer_atmosphere` | Pushes a layer toward the fog colour and lowers its contrast by depth |
+| `screen_vignette_grain` | Vignette and light grain |
+| `dissolve` | The secret wall crumbling away |
+
+## 9. Particles (GPUParticles2D)
+
+- **Everywhere:** spores and motes rising slowly, and dust in the light shafts.
+- **Forest:** fireflies that wander and pulse, and falling leaves.
+- **Caves:** water drips with small splashes.
+- **By place:**
+  - pink spores in the nest
+  - gold dust in the shrine
+  - crystal sparkles in the cliff and the secret room
+  - embers and smoke in the village during the attack
+
+## 10. Readability rules
+
+- The gameplay layer always has the strongest contrast. Background values are compressed so they never match the platforms.
+- Every walkable top edge has a lit lip, and every underside is darker.
+- Rey always has a rim light and a faint glow.
+- Enemies carry a warm or pink accent (eyes, glow) and contrast with what is behind them.
+- Foreground framing stays at the screen edges and fades out toward the middle. It never covers the path, Rey or an enemy.
+
+## 11. Art assets
+
+Everything below is real painted art. Generate it with an AI image tool or paint it, then save it at the path given. Until an asset exists, the build uses a placeholder marked `TEMP` in its node name.
+
+**How to generate.** Paste the style block first, then the asset's own prompt.
+
+- **Transparency:** layers and props need a transparent background. If the tool can't make one, use a flat pure magenta (`#FF00FF`) background so it can be cut out.
+- **Seamless:** "seamless" means the left and right edges must match so the image can repeat.
+- **Size:** generate at the listed size or larger, keeping the same proportions.
+
+> **Style block (characters excluded):** hand-painted 2D video game art, side view, soft painterly brushstrokes, smooth colour gradients, luminous glowing light, deep atmospheric perspective, lush magical forest fantasy world, deep blue and teal shadows, warm gold and soft green highlights, gentle bloom, clean readable silhouettes, high detail, no text, no logo, no border, no characters.
+
+> **Character style block:** hand-painted 2D video game character, side view, soft painterly shading, clean readable silhouette, glowing accents, deep blue and teal shadows with warm gold rim light, full body, separated body parts laid out on a sheet for cut-out animation, transparent background, no text.
+
+### 11.1 First batch: Deep Elderwood (the test place for the improvement loop)
+
+| File (`assets/art/deep_elderwood/`) | Size | Purpose | Prompt |
+| --- | --- | --- | --- |
+| `sky.png` | 2560x1440 | Layer 1 | Night sky seen through a gap in an ancient forest canopy, teal-blue gradient fading to pale cyan low down, a large soft moon glow upper right, faint stars, gentle haze, no trees |
+| `far.png` | 3840x1080, seamless, transparent | Layer 2 | Very distant silhouettes of giant ancient trees and tall pines, pale misty blue-teal, very low contrast, soft blurred edges, tops fading into fog |
+| `mid_far.png` | 3840x1080, seamless, transparent | Layer 4 | Distant giant tree trunks with hanging moss, misty teal, soft cool rim light, fog between the trunks |
+| `mid.png` | 3840x1080, seamless, transparent | Layer 6 | Mid-distance forest of huge twisted trees and curving roots, small glowing cyan mushrooms and plants, teal and blue with warm gold accents |
+| `near.png` | 3840x1080, seamless, transparent | Layer 8 | Massive dark tree trunks and arching roots close to the camera, deep blue shadows, strong cool rim light on the edges, sparse glowing moss |
+| `foreground.png` | 2048x2048, transparent | Layer 11 | Four separate dark foreground silhouettes on one sheet: a hanging leafy branch, a fern cluster, a curled root, a tall grass clump; nearly black deep teal, slightly blurred, soft edges |
+| `ground.png` | 1024x1024, seamless in all directions | Terrain fill | Ground texture for the inside of forest terrain: dark earth and mossy rock with small roots and pebbles, deep teal and blue-black, soft detail, no strong light direction |
+| `edge_top.png` | 1024x128, seamless sideways, transparent | Terrain top lip | Strip of lush moss and short grass growing along the top edge of the ground, tips catching pale cyan and gold light, bottom edge fading to transparent |
+| `edge_under.png` | 1024x96, seamless sideways, transparent | Terrain underside | Hanging roots and dripping moss for the underside of ledges, dark teal, fading to transparent at the bottom |
+| `branches.png` | 2048x1024, transparent | Platforms | Three long mossy tree-branch platforms with flat walkable tops and curved organic ends, attached to short broken stubs, side view |
+| `roots.png` | 2048x1024, transparent | Root arch, supports | Five twisted mossy roots and arches of different sizes, smooth organic curves, side view |
+| `rocks.png` | 2048x1024, transparent | Silhouette breakers | Six smooth rounded mossy rocks of different sizes, teal moss on top, side view |
+| `glow_plants.png` | 1024x1024, transparent | Light sources | Eight small glowing mushrooms and bioluminescent plants with cyan and soft pink glowing caps |
+| `vines.png` | 1024x2048, transparent | Foreground detail | Six long hanging vines with small leaves and glowing seed pods |
+| `lore_tablet.png` | 512x768, transparent | Lore tablet | An ancient mossy stone tablet with softly glowing blue runes, half sunk into the ground |
+
+### 11.2 Shared assets
+
+| File (`assets/art/shared/`) | Size | Purpose | Prompt |
+| --- | --- | --- | --- |
+| `leaves.png` | 1024x512, transparent | Falling-leaf particles | Eight single painted leaves in teal, green and gold, different angles, evenly spaced |
+| `save_crystal.png` | 512x768, transparent | Save point | A tall glowing spirit crystal on a mossy stone base, pale cyan light from inside |
+| `thorns.png` | 1024x256, seamless sideways, transparent | Thorn hazard | Strip of dark twisted thorny brambles with sharp red-tipped spikes, readable as dangerous |
+| `secret_wall.png` | 256x512, transparent | Breakable wall | A cracked section of rock wall with faint light leaking through the cracks |
+
+Light, fog, dust, spore and firefly textures are made in code (gradients and noise), so they aren't in this list.
+
+### 11.3 The other places (after the Deep Elderwood test passes)
+
+Each place needs the same set as 11.1. Its sizes and purposes match 11.1, with the prompts below. Save them in `assets/art/<place>/`.
+
+| Place | Sky, far, mid-far, mid, near | Ground and edges | Special props (one sheet each, 2048x2048 unless noted) |
+| --- | --- | --- | --- |
+| West Village | Warm sunset over a forest: amber and peach sky with violet at the top and a low sun on the left. Distant hills, then village rooftops and a watchtower, then cosy houses among big trees, then fences and trunks in warm rim light | Packed earth with grass and small stones; a grass lip with tiny flowers | Rey's house (cutaway front, 1024x1024), two-storey main house with a cellar trapdoor (1536x1536), three small houses, watchtower (768x2048), lantern post (256x512), the big square tree (1536x2048), fences and crates |
+| Farmlands | Golden-hour sky with a big soft sun. Rolling hills with a windmill, then fields of wheat, then fences and haystacks | Rich soil with straw; a grass and wheat lip | Haystack (768x512), windmill (1024x1536), crop rows, scarecrow (512x768), pond edge |
+| Elderwood Edge | Afternoon sunbeams through the forest edge, warm gold and green. Light trees, then thicker woods, then a climbable leaning tree | Leaf litter and root soil; a fern and moss lip | Leaning climbable tree (1024x2048), canopy nook, mushroom cluster |
+| Bug Nest | No sky. A cave backdrop of a distant cave wall with glowing pink fungi, then stalactites and hanging roots, then curtains of roots near the camera | Slimy dark rock with webbing; a glowing fungus lip | The nest pod (1024x1024, pulsing veins), egg clusters, webs, root platforms |
+| Old Shrine | No sky. A huge carved stone hall with arches, then pillars with blue runes, then broken columns | Carved stone blocks with worn edges; a worn stone lip | Wall-jump relic on its pedestal (512x768), broken pillars, rune tablets, a ceiling crack with a light beam |
+| The Cliff | Deep chasm walls with rock layers, a thin slice of night sky high above | Layered blue rock; a lip of crystals and moss | Crystal clusters, small ledges, the secret wall (in shared) |
+| Treetop Path | Sunset sky with a low sun, then endless rounded canopy tops, then giant tree crowns, then leafy branches; a smoke plume rising far to the left over the village | Dense foliage floor; a leafy lip | Big branch platforms, trunk segment (512x2048), brambles (shared thorns) |
+| Secret room | One backdrop (2560x1440): an emerald grotto with crystals and drips | Mossy green stone | Upgrade relic on its pedestal (512x768), crystal clusters |
+| Hidden room | One backdrop (2560x1440): a warm stone cellar with arches, shelves and jars, lit by a lantern | Worn cellar stone | Map piece on its pedestal (512x768), shelves and jars, hanging lantern |
+
+### 11.4 Characters (after the character design, task 35)
+
+Cut-out sheets, animated in Godot with `Skeleton2D` bones. Painted frame-by-frame animation in HD is too much work for a solo demo, and AI tools can't keep frames consistent.
+
+| File (`assets/art/characters/`) | Size | Content |
+| --- | --- | --- |
+| `rey_reference.png` | 1024x1024 | Turnaround reference of Rey |
+| `rey_parts.png` | 2048x2048 | Rey's head, hood, torso, cloak pieces, arms, hands, legs, feet, scarf and the Blue Dagger |
+| `walker_bug.png`, `flyer_bug.png` | 1024x1024 each | Body parts of each bug |
+| `walker_soldier.png`, `ranged_soldier.png` | 1024x1024 each | Body parts of each soldier |
+| `kobo_parts.png` | 2048x2048 | Kobo's body parts, with the second weapon |
+| `villagers.png` | 2048x1024 | Four villagers and the farmer, in idle poses |
+
+## 12. Step 3 order (improvement loop)
+
+For each step: make one focused change, capture screenshots, critique them against the Ori target, improve until the step is clearly better, then commit.
+
+1. **Settings:** Forward+, 1080p, fullscreen, linear filtering, HDR 2D, the x3 world scale, and replacing the pixel-art rules in `AGENTS.md` and the GDD.
+2. **Layer structure:** the Parallax2D stack in the Deep Elderwood, with the 11.1 art (or marked `TEMP` placeholders until it arrives).
+3. **Terrain:** smooth collision shapes and textured ground with edge strips, platforms on supports, and props that break the silhouettes.
+4. **Lighting:** CanvasModulate, the key light, point lights, normal maps, and the light on Rey.
+5. **Post-processing:** glow, tonemap, colour grading, vignette and grain.
+6. **Life:** particles, sway, drifting fog and the god rays.
+7. **Foreground:** the framing silhouettes and the readability pass.
+8. **Roll-out:** the same treatment for the other nine places as their art arrives.
+
+The quality of the final look depends mostly on the painted art. Steps 1 and 4–7 are code and can make big progress right away. Steps 2, 3 and 8 need the assets in section 11.
