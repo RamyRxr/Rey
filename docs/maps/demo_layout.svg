@@ -1,0 +1,1087 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2960 1216" width="2960" height="1216" role="img" aria-labelledby="t d">
+  <title id="t">Rey: Blade of Chaos, demo level layout (draft)</title>
+  <desc id="d">The ten playable places of the demo on a 16 x 16 tile grid, fitted together as they connect in the world: floors and walls, thin platforms, hazards, enemies, villagers, the save point, pickups and the attack.</desc>
+  <defs>
+    <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M6,0 H0 V6" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.5"/>
+    </pattern>
+    <style>
+      .solid { fill: #0c1016; }
+      .oneway { fill: #e0b77a; }
+      .water { fill: #5fb6e8; fill-opacity: 0.6; }
+      .thorn { fill: #ff4d5e; }
+      .trapdoor { fill: #ffd27a; stroke: #7a5520; stroke-width: 1; }
+      .secret { fill: #0c1016; stroke: #ffffff; stroke-width: 1.2; stroke-dasharray: 2 2; }
+      .fire { fill: #ff7a1a; fill-opacity: 0.75; }
+      .room-edge { fill: none; stroke: #d6e6f3; stroke-opacity: 0.55; stroke-width: 1.2; }
+      .join { fill: none; stroke: #ffd27a; stroke-width: 3; stroke-linecap: round; }
+      .rey { fill: #ffffff; fill-opacity: 0.9; stroke: #0c1016; stroke-width: 1; }
+      .tag { font: bold 11px 'Trebuchet MS', Helvetica, Arial, sans-serif; fill: #ffffff; text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+      .room-name { font: bold 14px 'Trebuchet MS', Helvetica, Arial, sans-serif; letter-spacing: 1.5px; fill: #f4f8fc; paint-order: stroke; stroke: #000; stroke-width: 4px; stroke-linejoin: round; }
+      .room-size { font: 11px 'Trebuchet MS', Helvetica, Arial, sans-serif; fill: #c8d8e6; paint-order: stroke; stroke: #000; stroke-width: 3px; stroke-linejoin: round; }
+      .title { font: 34px Georgia, 'Times New Roman', serif; fill: #f3f9ff; }
+      .subtitle { font: 15px 'Trebuchet MS', Helvetica, Arial, sans-serif; fill: #9cbdd8; }
+      .legend { font: 14px 'Trebuchet MS', Helvetica, Arial, sans-serif; fill: #c8dcec; }
+      .legend-head { font: 13px 'Trebuchet MS', Helvetica, Arial, sans-serif; letter-spacing: 5px; fill: #7fa8c9; }
+    </style>
+    
+    <g id="i-villager"><circle cx="0" cy="-6" r="2.6" fill="#f2f6fa"/><path d="M-4,1 C-4,-4 4,-4 4,1 Z" fill="#f2f6fa"/></g>
+    <g id="i-farmer"><circle cx="0" cy="-6" r="2.6" fill="#ffd27a"/><path d="M-4,1 C-4,-4 4,-4 4,1 Z" fill="#ffd27a"/><path d="M0,-15 L1.5,-11.5 L5,-11.3 L2.3,-9 L3.1,-5.5 L0,-7.4 L-3.1,-5.5 L-2.3,-9 L-5,-11.3 L-1.5,-11.5 Z" fill="#ffd27a"/></g>
+    <g id="i-bug"><path d="M-6,1 A6,5 0 0 1 6,1 Z" fill="#c9e26a" stroke="#1a1a1a" stroke-width="0.8"/><path d="M-4,1 L-6,4 M0,1 L0,4 M4,1 L6,4" stroke="#c9e26a" stroke-width="1.2"/></g>
+    <g id="i-flyer"><path d="M0,-3 L-8,-8 L-5,0 Z M0,-3 L8,-8 L5,0 Z" fill="#e2b6ff" fill-opacity="0.85"/><circle r="3.2" fill="#b56be0" stroke="#1a1a1a" stroke-width="0.8"/></g>
+    <g id="i-soldier"><circle cx="0" cy="-6" r="2.6" fill="#ff6a55"/><path d="M-4.5,1 C-4.5,-4 4.5,-4 4.5,1 Z" fill="#ff6a55"/><path d="M-3.2,-7.5 H3.2" stroke="#2a0b06" stroke-width="1.2"/></g>
+    <g id="i-archer"><circle cx="0" cy="-6" r="2.6" fill="#ff6a55"/><path d="M-4.5,1 C-4.5,-4 4.5,-4 4.5,1 Z" fill="#ff6a55"/><path d="M6,-10 Q11,-4 6,2" fill="none" stroke="#ffb199" stroke-width="1.3"/></g>
+    <g id="i-kobo"><circle r="8" fill="#2a0d08" stroke="#ff7a5a" stroke-width="1.6"/><path d="M-4,-4 L4,4 M4,-4 L-4,4" stroke="#ffb199" stroke-width="1.8" stroke-linecap="round"/></g>
+    <g id="i-save"><circle r="6.5" fill="#0b2a44" stroke="#8fdcff" stroke-width="1.5"/><path d="M0,-3.6 L2.8,0 L0,3.6 L-2.8,0 Z" fill="#e9fbff"/></g>
+    <g id="i-walljump"><circle r="7" fill="#ff5fd2" fill-opacity="0.3" stroke="#ff8be0" stroke-width="1.6"/><path d="M-3,1 L0,-2 L3,1 M-3,4 L0,1 L3,4" fill="none" stroke="#ffe0f7" stroke-width="1.3" stroke-linecap="round"/></g>
+    <g id="i-upgrade"><circle r="6.5" fill="#1d4a2c" stroke="#7dffa8" stroke-width="1.5"/><path d="M0,-3.5 V3.5 M-3.5,0 H3.5" stroke="#d9ffe6" stroke-width="1.6"/></g>
+    <g id="i-map"><rect x="-6" y="-4" width="12" height="8" rx="1.5" fill="#ffd27a"/><path d="M-3,-4 V4 M1,-4 V4" stroke="#7a5520" stroke-width="0.9"/></g>
+    <g id="i-lore"><rect x="-4" y="-6" width="8" height="10" rx="2" fill="#2b4f86" stroke="#9cc8ff" stroke-width="1.2"/><path d="M-2,-3 H2 M-2,-1 H2 M-2,1 H2" stroke="#cfe4ff" stroke-width="0.8"/></g>
+    <g id="i-nest"><ellipse rx="10" ry="7" fill="#7b2f8f" stroke="#e9a6ff" stroke-width="1.4"/><circle cx="-4" cy="-1" r="1.5" fill="#f6d6ff"/><circle cx="3" cy="-3" r="1.3" fill="#f6d6ff"/><circle cx="1" cy="3" r="1.4" fill="#f6d6ff"/></g>
+    <g id="i-lookout"><path d="M-7,0 Q0,-6 7,0 Q0,6 -7,0 Z" fill="#eef5fb"/><circle r="2.2" fill="#23506a"/></g>
+    <g id="i-lock"><rect x="-4.5" y="-1" width="9" height="7" rx="1.3" fill="#eef5fb" fill-opacity="0.3" stroke="#eef5fb" stroke-width="1.3"/><path d="M-2.5,-1 V-3.5 A2.5,2.5 0 0 1 2.5,-3.5 V-1" fill="none" stroke="#eef5fb" stroke-width="1.3"/></g>
+
+  </defs>
+  <rect width="2960" height="1216" fill="#05070b"/>
+  <text x="40" y="58" class="title">West Village · level layout (draft)</text>
+  <text x="40" y="88" class="subtitle">Each square is one 16 x 16 tile. One screen is 40 x 22.5 tiles. Places are drawn where they sit in the world, touching where they connect.</text>
+  <text x="40" y="112" class="subtitle">Red markers and the fire wall only appear during the attack, when the village comes back on fire. Black is solid ground; colour is space Rey can move through.</text>
+  <g transform="translate(40,150)">
+    <rect x="0" y="276" width="720" height="204" fill="#6f4c30"/>
+    <rect x="0" y="276" width="648" height="6" class="solid"/>
+    <rect x="684" y="276" width="36" height="6" class="solid"/>
+    <rect x="0" y="282" width="228" height="6" class="solid"/>
+    <rect x="252" y="282" width="84" height="6" class="solid"/>
+    <rect x="378" y="282" width="90" height="6" class="solid"/>
+    <rect x="492" y="282" width="90" height="6" class="solid"/>
+    <rect x="624" y="282" width="24" height="6" class="solid"/>
+    <rect x="684" y="282" width="36" height="6" class="solid"/>
+    <rect x="0" y="288" width="18" height="6" class="solid"/>
+    <rect x="168" y="288" width="24" height="6" class="solid"/>
+    <rect x="528" y="288" width="24" height="6" class="solid"/>
+    <rect x="624" y="288" width="12" height="6" class="solid"/>
+    <rect x="696" y="288" width="24" height="6" class="solid"/>
+    <rect x="0" y="294" width="18" height="6" class="solid"/>
+    <rect x="624" y="294" width="12" height="6" class="solid"/>
+    <rect x="696" y="294" width="24" height="6" class="solid"/>
+    <rect x="0" y="300" width="18" height="6" class="solid"/>
+    <rect x="624" y="300" width="12" height="6" class="solid"/>
+    <rect x="696" y="300" width="24" height="6" class="solid"/>
+    <rect x="0" y="306" width="18" height="6" class="solid"/>
+    <rect x="624" y="306" width="12" height="6" class="solid"/>
+    <rect x="696" y="306" width="24" height="6" class="solid"/>
+    <rect x="0" y="312" width="18" height="6" class="solid"/>
+    <rect x="624" y="312" width="12" height="6" class="solid"/>
+    <rect x="696" y="312" width="24" height="6" class="solid"/>
+    <rect x="0" y="318" width="18" height="6" class="solid"/>
+    <rect x="624" y="318" width="12" height="6" class="solid"/>
+    <rect x="696" y="318" width="24" height="6" class="solid"/>
+    <rect x="0" y="324" width="18" height="6" class="solid"/>
+    <rect x="624" y="324" width="12" height="6" class="solid"/>
+    <rect x="696" y="324" width="24" height="6" class="solid"/>
+    <rect x="0" y="330" width="18" height="6" class="solid"/>
+    <rect x="624" y="330" width="12" height="6" class="solid"/>
+    <rect x="696" y="330" width="24" height="6" class="solid"/>
+    <rect x="0" y="336" width="18" height="6" class="solid"/>
+    <rect x="624" y="336" width="12" height="6" class="solid"/>
+    <rect x="696" y="336" width="24" height="6" class="solid"/>
+    <rect x="0" y="342" width="18" height="6" class="solid"/>
+    <rect x="624" y="342" width="12" height="6" class="solid"/>
+    <rect x="696" y="342" width="24" height="6" class="solid"/>
+    <rect x="0" y="348" width="18" height="6" class="solid"/>
+    <rect x="624" y="348" width="12" height="6" class="solid"/>
+    <rect x="696" y="348" width="24" height="6" class="solid"/>
+    <rect x="0" y="354" width="18" height="6" class="solid"/>
+    <rect x="624" y="354" width="12" height="6" class="solid"/>
+    <rect x="696" y="354" width="24" height="6" class="solid"/>
+    <polygon points="18.0,354.0 24.0,360.0 18.0,360.0" class="solid"/>
+    <rect x="0" y="360" width="18" height="6" class="solid"/>
+    <rect x="624" y="360" width="12" height="6" class="solid"/>
+    <rect x="696" y="360" width="24" height="6" class="solid"/>
+    <rect x="0" y="366" width="18" height="6" class="solid"/>
+    <rect x="636" y="366" width="60" height="2.7" class="oneway"/>
+    <rect x="708" y="366" width="12" height="6" class="solid"/>
+    <rect x="0" y="372" width="18" height="6" class="solid"/>
+    <rect x="228" y="372" width="42" height="2.7" class="oneway"/>
+    <rect x="708" y="372" width="12" height="6" class="solid"/>
+    <rect x="0" y="378" width="18" height="6" class="solid"/>
+    <rect x="708" y="378" width="12" height="6" class="solid"/>
+    <rect x="0" y="384" width="18" height="6" class="solid"/>
+    <rect x="708" y="384" width="12" height="6" class="solid"/>
+    <rect x="0" y="390" width="18" height="6" class="solid"/>
+    <rect x="36" y="390" width="102" height="2.7" class="oneway"/>
+    <rect x="636" y="390" width="60" height="2.7" class="oneway"/>
+    <rect x="708" y="390" width="12" height="6" class="solid"/>
+    <rect x="0" y="396" width="18" height="6" class="solid"/>
+    <rect x="276" y="396" width="42" height="2.7" class="oneway"/>
+    <rect x="456" y="396" width="138" height="2.7" class="oneway"/>
+    <rect x="708" y="396" width="12" height="6" class="solid"/>
+    <rect x="0" y="402" width="18" height="6" class="solid"/>
+    <rect x="714" y="402" width="6" height="6" class="solid"/>
+    <rect x="0" y="408" width="18" height="6" class="solid"/>
+    <rect x="708" y="408" width="12" height="6" class="fire"/>
+    <rect x="0" y="414" width="12" height="6" class="solid"/>
+    <rect x="48" y="414" width="78" height="2.7" class="oneway"/>
+    <rect x="636" y="414" width="60" height="2.7" class="oneway"/>
+    <rect x="708" y="414" width="12" height="6" class="fire"/>
+    <rect x="0" y="420" width="12" height="6" class="solid"/>
+    <rect x="216" y="420" width="42" height="2.7" class="oneway"/>
+    <rect x="462" y="420" width="126" height="2.7" class="oneway"/>
+    <rect x="708" y="420" width="12" height="6" class="fire"/>
+    <rect x="0" y="426" width="18" height="6" class="solid"/>
+    <rect x="708" y="426" width="12" height="6" class="fire"/>
+    <rect x="0" y="432" width="18" height="6" class="solid"/>
+    <rect x="48" y="432" width="12" height="6" class="solid"/>
+    <rect x="636" y="432" width="12" height="6" class="solid"/>
+    <rect x="708" y="432" width="12" height="6" class="fire"/>
+    <rect x="0" y="438" width="18" height="6" class="solid"/>
+    <rect x="48" y="438" width="12" height="6" class="solid"/>
+    <rect x="636" y="438" width="12" height="6" class="solid"/>
+    <rect x="708" y="438" width="12" height="6" class="fire"/>
+    <rect x="0" y="444" width="504" height="6" class="solid"/>
+    <rect x="504" y="444" width="24" height="6" class="trapdoor"/>
+    <rect x="528" y="444" width="192" height="6" class="solid"/>
+    <rect x="0" y="450" width="504" height="6" class="solid"/>
+    <rect x="528" y="450" width="192" height="6" class="solid"/>
+    <rect x="0" y="456" width="504" height="6" class="solid"/>
+    <rect x="528" y="456" width="192" height="6" class="solid"/>
+    <rect x="0" y="462" width="504" height="6" class="solid"/>
+    <rect x="528" y="462" width="192" height="6" class="solid"/>
+    <rect x="0" y="468" width="504" height="6" class="solid"/>
+    <rect x="528" y="468" width="192" height="6" class="solid"/>
+    <rect x="0" y="474" width="504" height="6" class="solid"/>
+    <rect x="528" y="474" width="192" height="6" class="solid"/>
+    <rect x="0" y="276" width="720" height="204" fill="url(#grid)"/>
+    <rect x="0" y="276" width="720" height="204" class="room-edge"/>
+    <rect x="720" y="342" width="480" height="138" fill="#69652c"/>
+    <rect x="720" y="342" width="480" height="6" class="solid"/>
+    <rect x="720" y="348" width="6" height="6" class="solid"/>
+    <rect x="1194" y="348" width="6" height="6" class="solid"/>
+    <rect x="720" y="354" width="6" height="6" class="solid"/>
+    <rect x="1194" y="354" width="6" height="6" class="solid"/>
+    <rect x="720" y="360" width="6" height="6" class="solid"/>
+    <rect x="1194" y="360" width="6" height="6" class="solid"/>
+    <rect x="720" y="366" width="6" height="6" class="solid"/>
+    <rect x="1194" y="366" width="6" height="6" class="solid"/>
+    <rect x="720" y="372" width="6" height="6" class="solid"/>
+    <rect x="1194" y="372" width="6" height="6" class="solid"/>
+    <rect x="720" y="378" width="6" height="6" class="solid"/>
+    <rect x="1194" y="378" width="6" height="6" class="solid"/>
+    <rect x="720" y="384" width="6" height="6" class="solid"/>
+    <rect x="1194" y="384" width="6" height="6" class="solid"/>
+    <rect x="720" y="390" width="6" height="6" class="solid"/>
+    <rect x="1194" y="390" width="6" height="6" class="solid"/>
+    <rect x="720" y="396" width="6" height="6" class="solid"/>
+    <rect x="1194" y="396" width="6" height="6" class="solid"/>
+    <rect x="720" y="402" width="6" height="6" class="solid"/>
+    <rect x="876" y="402" width="60" height="2.7" class="oneway"/>
+    <rect x="1194" y="402" width="6" height="6" class="solid"/>
+    <rect x="894" y="426" width="24" height="6" class="solid"/>
+    <polygon points="888.0,432.0 894.0,429.0 894.0,432.0" class="solid"/>
+    <rect x="888" y="432" width="36" height="6" class="solid"/>
+    <rect x="960" y="432" width="72" height="6" class="solid"/>
+    <polygon points="954.0,438.0 960.0,435.0 960.0,438.0" class="solid"/>
+    <polygon points="1032.0,432.0 1038.0,435.0 1038.0,438.0 1032.0,438.0" class="solid"/>
+    <rect x="780" y="438" width="60" height="6" class="solid"/>
+    <rect x="888" y="438" width="36" height="6" class="solid"/>
+    <rect x="954" y="438" width="90" height="6" class="solid"/>
+    <polygon points="774.0,444.0 780.0,441.0 780.0,444.0" class="solid"/>
+    <polygon points="840.0,438.0 846.0,444.0 840.0,444.0" class="solid"/>
+    <polygon points="882.0,444.0 888.0,438.0 888.0,444.0" class="solid"/>
+    <polygon points="924.0,438.0 930.0,444.0 924.0,444.0" class="solid"/>
+    <polygon points="948.0,441.0 954.0,438.0 954.0,444.0 948.0,444.0" class="solid"/>
+    <rect x="720" y="444" width="330" height="6" class="solid"/>
+    <rect x="1122" y="444" width="78" height="6" class="solid"/>
+    <polygon points="1050.0,444.0 1056.0,450.0 1050.0,450.0" class="solid"/>
+    <polygon points="1116.0,450.0 1122.0,444.0 1122.0,450.0" class="solid"/>
+    <rect x="720" y="450" width="336" height="6" class="solid"/>
+    <rect x="1062" y="451.8" width="48" height="4.2" class="water"/>
+    <rect x="1116" y="450" width="84" height="6" class="solid"/>
+    <polygon points="1056.0,450.0 1062.0,453.0 1062.0,456.0 1056.0,456.0" class="solid"/>
+    <polygon points="1110.0,456.0 1116.0,453.0 1116.0,456.0" class="solid"/>
+    <rect x="720" y="456" width="480" height="6" class="solid"/>
+    <rect x="720" y="462" width="480" height="6" class="solid"/>
+    <rect x="720" y="468" width="480" height="6" class="solid"/>
+    <rect x="720" y="474" width="480" height="6" class="solid"/>
+    <rect x="720" y="342" width="480" height="138" fill="url(#grid)"/>
+    <rect x="720" y="342" width="480" height="138" class="room-edge"/>
+    <rect x="1200" y="342" width="480" height="204" fill="#2a6552"/>
+    <rect x="1200" y="342" width="480" height="6" class="solid"/>
+    <rect x="1200" y="348" width="144" height="6" class="solid"/>
+    <rect x="1416" y="348" width="264" height="6" class="solid"/>
+    <rect x="1200" y="354" width="150" height="6" class="solid"/>
+    <rect x="1416" y="354" width="264" height="6" class="solid"/>
+    <rect x="1200" y="360" width="24" height="6" class="solid"/>
+    <rect x="1278" y="360" width="66" height="6" class="solid"/>
+    <rect x="1416" y="360" width="60" height="6" class="solid"/>
+    <rect x="1518" y="360" width="66" height="6" class="solid"/>
+    <rect x="1614" y="360" width="66" height="6" class="solid"/>
+    <rect x="1200" y="366" width="12" height="6" class="solid"/>
+    <rect x="1668" y="366" width="12" height="6" class="solid"/>
+    <rect x="1200" y="372" width="12" height="6" class="solid"/>
+    <rect x="1668" y="372" width="12" height="6" class="solid"/>
+    <rect x="1200" y="378" width="12" height="6" class="solid"/>
+    <rect x="1668" y="378" width="12" height="6" class="solid"/>
+    <rect x="1200" y="384" width="12" height="6" class="solid"/>
+    <rect x="1668" y="384" width="12" height="6" class="solid"/>
+    <rect x="1200" y="390" width="12" height="6" class="solid"/>
+    <rect x="1674" y="390" width="6" height="6" class="solid"/>
+    <rect x="1200" y="396" width="12" height="6" class="solid"/>
+    <rect x="1356" y="396" width="42" height="2.7" class="oneway"/>
+    <rect x="1674" y="396" width="6" height="6" class="solid"/>
+    <rect x="1200" y="402" width="6" height="6" class="solid"/>
+    <rect x="1674" y="402" width="6" height="6" class="solid"/>
+    <rect x="1674" y="408" width="6" height="6" class="solid"/>
+    <rect x="1674" y="414" width="6" height="6" class="solid"/>
+    <rect x="1392" y="420" width="42" height="2.7" class="oneway"/>
+    <rect x="1674" y="420" width="6" height="6" class="solid"/>
+    <rect x="1674" y="426" width="6" height="6" class="solid"/>
+    <rect x="1668" y="432" width="12" height="6" class="solid"/>
+    <rect x="1668" y="438" width="12" height="6" class="solid"/>
+    <rect x="1200" y="444" width="72" height="6" class="solid"/>
+    <rect x="1356" y="444" width="42" height="2.7" class="oneway"/>
+    <rect x="1668" y="444" width="12" height="6" class="solid"/>
+    <rect x="1200" y="450" width="108" height="6" class="solid"/>
+    <rect x="1668" y="450" width="12" height="6" class="solid"/>
+    <rect x="1200" y="456" width="126" height="6" class="solid"/>
+    <rect x="1668" y="456" width="12" height="6" class="solid"/>
+    <rect x="1200" y="462" width="150" height="6" class="solid"/>
+    <rect x="1668" y="462" width="12" height="6" class="solid"/>
+    <rect x="1200" y="468" width="186" height="6" class="solid"/>
+    <rect x="1674" y="468" width="6" height="6" class="solid"/>
+    <rect x="1200" y="474" width="216" height="6" class="solid"/>
+    <rect x="1674" y="474" width="6" height="6" class="solid"/>
+    <rect x="1200" y="480" width="234" height="6" class="solid"/>
+    <rect x="1674" y="480" width="6" height="6" class="solid"/>
+    <rect x="1200" y="486" width="264" height="6" class="solid"/>
+    <rect x="1200" y="492" width="270" height="6" class="solid"/>
+    <rect x="1506" y="492" width="6" height="6" class="solid"/>
+    <polygon points="1470.0,492.0 1476.0,498.0 1470.0,498.0" class="solid"/>
+    <polygon points="1512.0,495.0 1518.0,498.0 1512.0,498.0" class="solid"/>
+    <rect x="1200" y="498" width="270" height="6" class="solid"/>
+    <rect x="1506" y="498" width="18" height="6" class="solid"/>
+    <polygon points="1524.0,498.0 1530.0,501.0 1530.0,504.0 1524.0,504.0" class="solid"/>
+    <rect x="1200" y="504" width="276" height="6" class="solid"/>
+    <rect x="1506" y="504" width="30" height="6" class="solid"/>
+    <path d="M1476,510 L1479.0,505 L1482,510 Z" class="thorn"/>
+    <path d="M1482,510 L1485.0,505 L1488,510 Z" class="thorn"/>
+    <path d="M1488,510 L1491.0,505 L1494,510 Z" class="thorn"/>
+    <path d="M1494,510 L1497.0,505 L1500,510 Z" class="thorn"/>
+    <polygon points="1500.0,510.0 1506.0,507.0 1506.0,510.0" class="solid"/>
+    <polygon points="1536.0,507.0 1542.0,510.0 1536.0,510.0" class="solid"/>
+    <rect x="1200" y="510" width="348" height="6" class="solid"/>
+    <polygon points="1548.0,513.0 1554.0,516.0 1548.0,516.0" class="solid"/>
+    <rect x="1200" y="516" width="360" height="6" class="solid"/>
+    <rect x="1200" y="522" width="480" height="6" class="solid"/>
+    <rect x="1200" y="528" width="480" height="6" class="solid"/>
+    <rect x="1200" y="534" width="480" height="6" class="solid"/>
+    <rect x="1200" y="540" width="480" height="6" class="solid"/>
+    <rect x="1200" y="342" width="480" height="204" fill="url(#grid)"/>
+    <rect x="1200" y="342" width="480" height="204" class="room-edge"/>
+    <rect x="1680" y="276" width="720" height="276" fill="#23506a"/>
+    <rect x="1680" y="276" width="36" height="6" class="solid"/>
+    <rect x="1752" y="276" width="648" height="6" class="solid"/>
+    <rect x="1680" y="282" width="36" height="6" class="solid"/>
+    <rect x="1764" y="282" width="636" height="6" class="solid"/>
+    <rect x="1680" y="288" width="36" height="6" class="solid"/>
+    <rect x="1764" y="288" width="636" height="6" class="solid"/>
+    <rect x="1680" y="294" width="30" height="6" class="solid"/>
+    <rect x="1764" y="294" width="636" height="6" class="solid"/>
+    <rect x="1680" y="300" width="30" height="6" class="solid"/>
+    <rect x="1764" y="300" width="636" height="6" class="solid"/>
+    <rect x="1680" y="306" width="30" height="6" class="solid"/>
+    <rect x="1764" y="306" width="636" height="6" class="solid"/>
+    <rect x="1680" y="312" width="30" height="6" class="solid"/>
+    <rect x="1770" y="312" width="192" height="6" class="solid"/>
+    <rect x="1986" y="312" width="414" height="6" class="solid"/>
+    <rect x="1680" y="318" width="30" height="6" class="solid"/>
+    <rect x="1770" y="318" width="60" height="6" class="solid"/>
+    <rect x="1848" y="318" width="48" height="6" class="solid"/>
+    <rect x="1998" y="318" width="54" height="6" class="solid"/>
+    <rect x="2064" y="318" width="48" height="6" class="solid"/>
+    <rect x="2136" y="318" width="66" height="6" class="solid"/>
+    <rect x="2232" y="318" width="6" height="6" class="solid"/>
+    <rect x="2244" y="318" width="48" height="6" class="solid"/>
+    <rect x="2304" y="318" width="60" height="6" class="solid"/>
+    <rect x="2376" y="318" width="24" height="6" class="solid"/>
+    <rect x="1680" y="324" width="30" height="6" class="solid"/>
+    <rect x="1770" y="324" width="18" height="6" class="solid"/>
+    <rect x="1848" y="324" width="6" height="6" class="solid"/>
+    <rect x="2028" y="324" width="24" height="6" class="solid"/>
+    <rect x="2142" y="324" width="48" height="6" class="solid"/>
+    <rect x="2256" y="324" width="24" height="6" class="solid"/>
+    <rect x="2334" y="324" width="6" height="6" class="solid"/>
+    <rect x="2388" y="324" width="12" height="6" class="solid"/>
+    <rect x="1680" y="330" width="30" height="6" class="solid"/>
+    <rect x="1770" y="330" width="18" height="6" class="solid"/>
+    <rect x="2028" y="330" width="18" height="6" class="solid"/>
+    <rect x="2148" y="330" width="18" height="6" class="solid"/>
+    <rect x="2184" y="330" width="6" height="6" class="solid"/>
+    <rect x="2262" y="330" width="6" height="6" class="solid"/>
+    <rect x="2388" y="330" width="12" height="6" class="solid"/>
+    <rect x="1680" y="336" width="30" height="6" class="solid"/>
+    <rect x="1770" y="336" width="18" height="6" class="solid"/>
+    <rect x="2028" y="336" width="18" height="6" class="solid"/>
+    <rect x="2388" y="336" width="12" height="6" class="solid"/>
+    <polygon points="1764.0,342.0 1770.0,336.0 1770.0,342.0" class="solid"/>
+    <rect x="1680" y="342" width="30" height="6" class="solid"/>
+    <rect x="1770" y="342" width="18" height="6" class="solid"/>
+    <rect x="2028" y="342" width="18" height="6" class="solid"/>
+    <rect x="2268" y="342" width="78" height="2.7" class="oneway"/>
+    <rect x="2388" y="342" width="12" height="6" class="solid"/>
+    <rect x="1680" y="348" width="24" height="6" class="solid"/>
+    <rect x="1770" y="348" width="12" height="6" class="solid"/>
+    <rect x="2028" y="348" width="18" height="6" class="solid"/>
+    <rect x="2388" y="348" width="12" height="6" class="solid"/>
+    <rect x="1680" y="354" width="24" height="6" class="solid"/>
+    <rect x="1770" y="354" width="12" height="6" class="solid"/>
+    <rect x="2028" y="354" width="18" height="6" class="solid"/>
+    <rect x="2388" y="354" width="12" height="6" class="solid"/>
+    <rect x="1680" y="360" width="24" height="6" class="solid"/>
+    <rect x="1764" y="360" width="18" height="6" class="solid"/>
+    <rect x="2034" y="360" width="12" height="6" class="solid"/>
+    <rect x="2202" y="360" width="54" height="2.7" class="oneway"/>
+    <rect x="2388" y="360" width="12" height="6" class="solid"/>
+    <rect x="1680" y="366" width="24" height="6" class="solid"/>
+    <rect x="1764" y="366" width="24" height="6" class="solid"/>
+    <rect x="2034" y="366" width="12" height="6" class="solid"/>
+    <rect x="2388" y="366" width="12" height="6" class="solid"/>
+    <polygon points="2382.0,372.0 2388.0,366.0 2388.0,372.0" class="solid"/>
+    <rect x="1680" y="372" width="30" height="6" class="solid"/>
+    <rect x="1764" y="372" width="24" height="6" class="solid"/>
+    <rect x="2034" y="372" width="6" height="6" class="solid"/>
+    <rect x="2388" y="372" width="12" height="6" class="solid"/>
+    <rect x="1680" y="378" width="30" height="6" class="solid"/>
+    <rect x="1764" y="378" width="24" height="6" class="solid"/>
+    <rect x="2034" y="378" width="6" height="6" class="solid"/>
+    <rect x="2136" y="378" width="54" height="2.7" class="oneway"/>
+    <rect x="2388" y="378" width="12" height="6" class="solid"/>
+    <rect x="1680" y="384" width="30" height="6" class="solid"/>
+    <rect x="1764" y="384" width="24" height="6" class="solid"/>
+    <rect x="2034" y="384" width="6" height="6" class="solid"/>
+    <rect x="2382" y="384" width="18" height="6" class="solid"/>
+    <rect x="1680" y="390" width="30" height="6" class="solid"/>
+    <rect x="1764" y="390" width="24" height="6" class="solid"/>
+    <rect x="2382" y="390" width="18" height="6" class="solid"/>
+    <rect x="1680" y="396" width="30" height="6" class="solid"/>
+    <rect x="1764" y="396" width="24" height="6" class="solid"/>
+    <rect x="2076" y="396" width="54" height="2.7" class="oneway"/>
+    <rect x="2382" y="396" width="18" height="6" class="solid"/>
+    <rect x="1680" y="402" width="30" height="6" class="solid"/>
+    <rect x="1764" y="402" width="24" height="6" class="solid"/>
+    <rect x="2382" y="402" width="18" height="6" class="solid"/>
+    <rect x="1680" y="408" width="30" height="6" class="solid"/>
+    <rect x="1764" y="408" width="24" height="6" class="solid"/>
+    <rect x="2388" y="408" width="12" height="6" class="solid"/>
+    <rect x="1680" y="414" width="30" height="6" class="solid"/>
+    <rect x="1764" y="414" width="24" height="6" class="solid"/>
+    <rect x="2388" y="414" width="12" height="6" class="solid"/>
+    <rect x="1680" y="420" width="30" height="6" class="solid"/>
+    <rect x="1764" y="420" width="24" height="6" class="solid"/>
+    <rect x="2022" y="420" width="48" height="2.7" class="oneway"/>
+    <rect x="2388" y="420" width="12" height="6" class="solid"/>
+    <rect x="1680" y="426" width="30" height="6" class="solid"/>
+    <rect x="1764" y="426" width="18" height="6" class="solid"/>
+    <rect x="2388" y="426" width="12" height="6" class="solid"/>
+    <rect x="1680" y="432" width="30" height="6" class="solid"/>
+    <rect x="1770" y="432" width="12" height="6" class="solid"/>
+    <rect x="2388" y="432" width="12" height="6" class="solid"/>
+    <rect x="1680" y="438" width="30" height="6" class="solid"/>
+    <rect x="1770" y="438" width="12" height="6" class="solid"/>
+    <rect x="2388" y="438" width="12" height="6" class="solid"/>
+    <rect x="1680" y="444" width="24" height="6" class="solid"/>
+    <rect x="1770" y="444" width="6" height="6" class="solid"/>
+    <rect x="1962" y="444" width="54" height="2.7" class="oneway"/>
+    <rect x="2148" y="444" width="18" height="6" class="solid"/>
+    <rect x="2388" y="444" width="12" height="6" class="solid"/>
+    <rect x="1680" y="450" width="24" height="6" class="solid"/>
+    <rect x="2118" y="450" width="72" height="6" class="solid"/>
+    <rect x="2388" y="450" width="12" height="6" class="solid"/>
+    <polygon points="2112.0,456.0 2118.0,453.0 2118.0,456.0" class="solid"/>
+    <rect x="1680" y="456" width="24" height="6" class="solid"/>
+    <rect x="2106" y="456" width="96" height="6" class="solid"/>
+    <rect x="2388" y="456" width="12" height="6" class="solid"/>
+    <polygon points="2202.0,459.0 2208.0,462.0 2202.0,462.0" class="solid"/>
+    <rect x="1680" y="462" width="24" height="6" class="solid"/>
+    <rect x="2100" y="462" width="30" height="6" class="solid"/>
+    <rect x="2178" y="462" width="30" height="6" class="solid"/>
+    <rect x="2388" y="462" width="12" height="6" class="solid"/>
+    <polygon points="2094.0,468.0 2100.0,465.0 2100.0,468.0" class="solid"/>
+    <polygon points="2208.0,462.0 2214.0,468.0 2208.0,468.0" class="solid"/>
+    <rect x="1680" y="468" width="30" height="6" class="solid"/>
+    <rect x="1896" y="468" width="54" height="2.7" class="oneway"/>
+    <rect x="2094" y="468" width="18" height="6" class="solid"/>
+    <rect x="2196" y="468" width="18" height="6" class="solid"/>
+    <rect x="2388" y="468" width="12" height="6" class="solid"/>
+    <polygon points="2088.0,474.0 2094.0,468.0 2094.0,474.0" class="solid"/>
+    <polygon points="2214.0,468.0 2220.0,474.0 2214.0,474.0" class="solid"/>
+    <rect x="1680" y="474" width="30" height="6" class="solid"/>
+    <rect x="2088" y="474" width="18" height="6" class="solid"/>
+    <rect x="2202" y="474" width="18" height="6" class="solid"/>
+    <rect x="2388" y="474" width="12" height="6" class="solid"/>
+    <polygon points="2220.0,477.0 2226.0,480.0 2220.0,480.0" class="solid"/>
+    <rect x="1680" y="480" width="12" height="6" class="solid"/>
+    <rect x="2082" y="480" width="18" height="6" class="solid"/>
+    <rect x="2208" y="480" width="18" height="6" class="solid"/>
+    <rect x="2388" y="480" width="12" height="6" class="solid"/>
+    <rect x="2082" y="486" width="18" height="6" class="solid"/>
+    <rect x="2214" y="486" width="12" height="6" class="solid"/>
+    <rect x="2388" y="486" width="12" height="6" class="solid"/>
+    <polygon points="2076.0,492.0 2082.0,486.0 2082.0,492.0" class="solid"/>
+    <polygon points="2226.0,486.0 2232.0,492.0 2226.0,492.0" class="solid"/>
+    <rect x="1836" y="492" width="30" height="6" class="solid"/>
+    <rect x="2076" y="492" width="24" height="6" class="solid"/>
+    <rect x="2214" y="492" width="18" height="6" class="solid"/>
+    <rect x="2388" y="492" width="12" height="6" class="solid"/>
+    <rect x="1818" y="498" width="60" height="6" class="solid"/>
+    <rect x="2076" y="498" width="18" height="6" class="solid"/>
+    <rect x="2214" y="498" width="18" height="6" class="solid"/>
+    <rect x="2286" y="498" width="6" height="6" class="solid"/>
+    <rect x="2346" y="498" width="12" height="6" class="solid"/>
+    <rect x="2382" y="498" width="18" height="6" class="solid"/>
+    <polygon points="1878.0,498.0 1884.0,501.0 1884.0,504.0 1878.0,504.0" class="solid"/>
+    <polygon points="2232.0,498.0 2238.0,504.0 2232.0,504.0" class="solid"/>
+    <polygon points="2280.0,501.0 2286.0,498.0 2286.0,504.0 2280.0,504.0" class="solid"/>
+    <polygon points="2358.0,501.0 2364.0,504.0 2358.0,504.0" class="solid"/>
+    <rect x="1806" y="504" width="84" height="6" class="solid"/>
+    <rect x="2076" y="504" width="18" height="6" class="solid"/>
+    <rect x="2214" y="504" width="24" height="6" class="solid"/>
+    <rect x="2244" y="504" width="156" height="6" class="solid"/>
+    <polygon points="1800.0,510.0 1806.0,507.0 1806.0,510.0" class="solid"/>
+    <polygon points="1890.0,504.0 1896.0,507.0 1896.0,510.0 1890.0,510.0" class="solid"/>
+    <polygon points="1896.0,507.0 1902.0,510.0 1896.0,510.0" class="solid"/>
+    <rect x="1794" y="510" width="114" height="6" class="solid"/>
+    <rect x="2076" y="510" width="18" height="6" class="solid"/>
+    <rect x="2220" y="510" width="180" height="6" class="solid"/>
+    <polygon points="2070.0,516.0 2076.0,510.0 2076.0,516.0" class="solid"/>
+    <rect x="1746" y="516" width="6" height="6" class="solid"/>
+    <rect x="1776" y="516" width="156" height="6" class="solid"/>
+    <rect x="1956" y="516" width="54" height="6" class="solid"/>
+    <rect x="2070" y="516" width="24" height="6" class="solid"/>
+    <rect x="2220" y="516" width="180" height="6" class="solid"/>
+    <polygon points="1740.0,519.0 1746.0,516.0 1746.0,522.0 1740.0,522.0" class="solid"/>
+    <polygon points="2214.0,519.0 2220.0,516.0 2220.0,522.0 2214.0,522.0" class="solid"/>
+    <rect x="1680" y="522" width="348" height="6" class="solid"/>
+    <rect x="2076" y="522" width="30" height="6" class="solid"/>
+    <rect x="2196" y="522" width="204" height="6" class="solid"/>
+    <polygon points="2028.0,522.0 2034.0,528.0 2028.0,528.0" class="solid"/>
+    <rect x="1680" y="528" width="354" height="6" class="solid"/>
+    <rect x="2076" y="528" width="324" height="6" class="solid"/>
+    <polygon points="2034.0,528.0 2040.0,534.0 2034.0,534.0" class="solid"/>
+    <rect x="1680" y="534" width="360" height="6" class="solid"/>
+    <rect x="2070" y="534" width="330" height="6" class="solid"/>
+    <rect x="1680" y="540" width="360" height="6" class="solid"/>
+    <rect x="2070" y="540" width="330" height="6" class="solid"/>
+    <rect x="1680" y="546" width="360" height="6" class="solid"/>
+    <rect x="2070" y="546" width="330" height="6" class="solid"/>
+    <rect x="1680" y="276" width="720" height="276" fill="url(#grid)"/>
+    <rect x="1680" y="276" width="720" height="276" class="room-edge"/>
+    <rect x="1920" y="552" width="480" height="204" fill="#562c66"/>
+    <rect x="1920" y="552" width="120" height="6" class="solid"/>
+    <rect x="2070" y="552" width="330" height="6" class="solid"/>
+    <rect x="1920" y="558" width="114" height="6" class="solid"/>
+    <rect x="2070" y="558" width="330" height="6" class="solid"/>
+    <rect x="1920" y="564" width="114" height="6" class="solid"/>
+    <rect x="2070" y="564" width="330" height="6" class="solid"/>
+    <polygon points="2064.0,570.0 2070.0,564.0 2070.0,570.0" class="solid"/>
+    <rect x="1920" y="570" width="114" height="6" class="solid"/>
+    <rect x="2070" y="570" width="330" height="6" class="solid"/>
+    <rect x="1920" y="576" width="120" height="6" class="solid"/>
+    <rect x="2070" y="576" width="330" height="6" class="solid"/>
+    <rect x="1920" y="582" width="120" height="6" class="solid"/>
+    <rect x="2070" y="582" width="330" height="6" class="solid"/>
+    <rect x="1920" y="588" width="120" height="6" class="solid"/>
+    <rect x="2070" y="588" width="330" height="6" class="solid"/>
+    <rect x="1920" y="594" width="120" height="6" class="solid"/>
+    <rect x="2064" y="594" width="336" height="6" class="solid"/>
+    <rect x="1920" y="600" width="120" height="6" class="solid"/>
+    <rect x="2064" y="600" width="48" height="6" class="solid"/>
+    <rect x="2196" y="600" width="204" height="6" class="solid"/>
+    <rect x="1920" y="606" width="120" height="6" class="solid"/>
+    <rect x="2064" y="606" width="12" height="6" class="solid"/>
+    <rect x="2232" y="606" width="168" height="6" class="solid"/>
+    <rect x="1920" y="612" width="114" height="6" class="solid"/>
+    <rect x="2244" y="612" width="156" height="6" class="solid"/>
+    <rect x="1920" y="618" width="114" height="6" class="solid"/>
+    <rect x="2256" y="618" width="144" height="6" class="solid"/>
+    <rect x="1920" y="624" width="108" height="6" class="solid"/>
+    <rect x="2268" y="624" width="132" height="6" class="solid"/>
+    <rect x="1920" y="630" width="102" height="6" class="solid"/>
+    <rect x="2274" y="630" width="126" height="6" class="solid"/>
+    <rect x="1920" y="636" width="96" height="6" class="solid"/>
+    <rect x="2280" y="636" width="120" height="6" class="solid"/>
+    <rect x="1920" y="642" width="96" height="6" class="solid"/>
+    <rect x="2280" y="642" width="120" height="6" class="solid"/>
+    <rect x="1920" y="648" width="90" height="6" class="solid"/>
+    <rect x="2286" y="648" width="114" height="6" class="solid"/>
+    <rect x="1920" y="654" width="90" height="6" class="solid"/>
+    <rect x="2286" y="654" width="114" height="6" class="solid"/>
+    <rect x="1920" y="660" width="84" height="6" class="solid"/>
+    <rect x="2160" y="660" width="54" height="2.7" class="oneway"/>
+    <rect x="2292" y="660" width="108" height="6" class="solid"/>
+    <rect x="1920" y="666" width="84" height="6" class="solid"/>
+    <rect x="2292" y="666" width="108" height="6" class="solid"/>
+    <rect x="1920" y="672" width="84" height="6" class="solid"/>
+    <rect x="2292" y="672" width="108" height="6" class="solid"/>
+    <rect x="1920" y="678" width="84" height="6" class="solid"/>
+    <rect x="2298" y="678" width="102" height="6" class="solid"/>
+    <rect x="1920" y="684" width="84" height="6" class="solid"/>
+    <rect x="2076" y="684" width="54" height="2.7" class="oneway"/>
+    <rect x="2316" y="684" width="84" height="6" class="solid"/>
+    <rect x="1920" y="690" width="84" height="6" class="solid"/>
+    <rect x="2334" y="690" width="66" height="6" class="solid"/>
+    <rect x="1920" y="696" width="90" height="6" class="solid"/>
+    <rect x="1920" y="702" width="90" height="6" class="solid"/>
+    <rect x="1920" y="708" width="150" height="6" class="solid"/>
+    <rect x="2130" y="708" width="174" height="6" class="solid"/>
+    <polygon points="2070.0,708.0 2076.0,714.0 2070.0,714.0" class="solid"/>
+    <polygon points="2124.0,714.0 2130.0,708.0 2130.0,714.0" class="solid"/>
+    <polygon points="2304.0,711.0 2310.0,714.0 2304.0,714.0" class="solid"/>
+    <rect x="1920" y="714" width="156" height="6" class="solid"/>
+    <rect x="2124" y="714" width="186" height="6" class="solid"/>
+    <polygon points="2310.0,714.0 2316.0,720.0 2310.0,720.0" class="solid"/>
+    <rect x="1920" y="720" width="150" height="6" class="solid"/>
+    <rect x="2130" y="720" width="192" height="6" class="solid"/>
+    <rect x="1920" y="726" width="156" height="6" class="solid"/>
+    <rect x="2124" y="726" width="276" height="6" class="solid"/>
+    <rect x="1920" y="732" width="480" height="6" class="solid"/>
+    <rect x="1920" y="738" width="480" height="6" class="solid"/>
+    <rect x="1920" y="744" width="480" height="6" class="solid"/>
+    <rect x="1920" y="750" width="480" height="6" class="solid"/>
+    <rect x="1920" y="552" width="480" height="204" fill="url(#grid)"/>
+    <rect x="1920" y="552" width="480" height="204" class="room-edge"/>
+    <rect x="2400" y="612" width="480" height="204" fill="#383c86"/>
+    <rect x="2400" y="612" width="480" height="6" class="solid"/>
+    <rect x="2400" y="618" width="480" height="6" class="solid"/>
+    <rect x="2400" y="624" width="480" height="6" class="solid"/>
+    <rect x="2400" y="630" width="480" height="6" class="solid"/>
+    <rect x="2400" y="636" width="480" height="6" class="solid"/>
+    <rect x="2400" y="642" width="228" height="6" class="solid"/>
+    <rect x="2718" y="642" width="162" height="6" class="solid"/>
+    <rect x="2400" y="648" width="174" height="6" class="solid"/>
+    <rect x="2580" y="648" width="18" height="6" class="solid"/>
+    <rect x="2766" y="648" width="114" height="6" class="solid"/>
+    <rect x="2400" y="654" width="150" height="6" class="solid"/>
+    <rect x="2580" y="654" width="18" height="6" class="solid"/>
+    <rect x="2784" y="654" width="96" height="6" class="solid"/>
+    <rect x="2400" y="660" width="138" height="6" class="solid"/>
+    <rect x="2580" y="660" width="18" height="6" class="solid"/>
+    <rect x="2796" y="660" width="84" height="6" class="solid"/>
+    <rect x="2400" y="666" width="132" height="6" class="solid"/>
+    <rect x="2580" y="666" width="18" height="6" class="solid"/>
+    <rect x="2808" y="666" width="72" height="6" class="solid"/>
+    <rect x="2400" y="672" width="126" height="6" class="solid"/>
+    <rect x="2580" y="672" width="18" height="6" class="solid"/>
+    <rect x="2814" y="672" width="66" height="6" class="solid"/>
+    <rect x="2400" y="678" width="120" height="6" class="solid"/>
+    <rect x="2580" y="678" width="18" height="6" class="solid"/>
+    <rect x="2820" y="678" width="60" height="6" class="solid"/>
+    <rect x="2400" y="684" width="120" height="6" class="solid"/>
+    <rect x="2826" y="684" width="54" height="6" class="solid"/>
+    <rect x="2400" y="690" width="18" height="6" class="solid"/>
+    <rect x="2442" y="690" width="66" height="6" class="solid"/>
+    <rect x="2826" y="690" width="54" height="6" class="solid"/>
+    <rect x="2826" y="696" width="54" height="6" class="solid"/>
+    <rect x="2826" y="702" width="54" height="6" class="solid"/>
+    <rect x="2826" y="708" width="54" height="6" class="solid"/>
+    <rect x="2826" y="714" width="54" height="6" class="solid"/>
+    <rect x="2628" y="720" width="18" height="6" class="solid"/>
+    <rect x="2724" y="720" width="18" height="6" class="solid"/>
+    <rect x="2826" y="720" width="54" height="6" class="solid"/>
+    <rect x="2400" y="726" width="120" height="6" class="solid"/>
+    <rect x="2628" y="726" width="18" height="6" class="solid"/>
+    <rect x="2724" y="726" width="18" height="6" class="solid"/>
+    <rect x="2826" y="726" width="54" height="6" class="solid"/>
+    <rect x="2400" y="732" width="120" height="6" class="solid"/>
+    <rect x="2628" y="732" width="18" height="6" class="solid"/>
+    <rect x="2724" y="732" width="18" height="6" class="solid"/>
+    <rect x="2826" y="732" width="54" height="6" class="solid"/>
+    <rect x="2400" y="738" width="360" height="6" class="solid"/>
+    <rect x="2814" y="738" width="66" height="6" class="solid"/>
+    <rect x="2400" y="744" width="360" height="6" class="solid"/>
+    <rect x="2814" y="744" width="66" height="6" class="solid"/>
+    <rect x="2400" y="750" width="360" height="6" class="solid"/>
+    <rect x="2814" y="750" width="66" height="6" class="solid"/>
+    <rect x="2400" y="756" width="360" height="6" class="solid"/>
+    <rect x="2814" y="756" width="66" height="6" class="solid"/>
+    <rect x="2400" y="762" width="360" height="6" class="solid"/>
+    <rect x="2814" y="762" width="66" height="6" class="solid"/>
+    <rect x="2400" y="768" width="360" height="6" class="solid"/>
+    <rect x="2814" y="768" width="66" height="6" class="solid"/>
+    <rect x="2400" y="774" width="360" height="6" class="solid"/>
+    <rect x="2814" y="774" width="66" height="6" class="solid"/>
+    <rect x="2400" y="780" width="360" height="6" class="solid"/>
+    <rect x="2814" y="780" width="66" height="6" class="solid"/>
+    <rect x="2400" y="786" width="360" height="6" class="solid"/>
+    <rect x="2814" y="786" width="66" height="6" class="solid"/>
+    <rect x="2400" y="792" width="360" height="6" class="solid"/>
+    <rect x="2814" y="792" width="66" height="6" class="solid"/>
+    <rect x="2400" y="798" width="360" height="6" class="solid"/>
+    <rect x="2814" y="798" width="66" height="6" class="solid"/>
+    <rect x="2400" y="804" width="480" height="6" class="solid"/>
+    <rect x="2400" y="810" width="480" height="6" class="solid"/>
+    <rect x="2400" y="612" width="480" height="204" fill="url(#grid)"/>
+    <rect x="2400" y="612" width="480" height="204" class="room-edge"/>
+    <rect x="1680" y="0" width="240" height="276" fill="#435369"/>
+    <rect x="1680" y="0" width="240" height="6" class="solid"/>
+    <rect x="1680" y="6" width="240" height="6" class="solid"/>
+    <rect x="1680" y="12" width="240" height="6" class="solid"/>
+    <rect x="1680" y="18" width="240" height="6" class="solid"/>
+    <rect x="1680" y="24" width="240" height="6" class="solid"/>
+    <rect x="1680" y="30" width="240" height="6" class="solid"/>
+    <rect x="1680" y="36" width="240" height="6" class="solid"/>
+    <rect x="1680" y="42" width="240" height="6" class="solid"/>
+    <rect x="1680" y="48" width="240" height="6" class="solid"/>
+    <rect x="1680" y="54" width="240" height="6" class="solid"/>
+    <rect x="1680" y="60" width="240" height="6" class="solid"/>
+    <rect x="1680" y="66" width="240" height="6" class="solid"/>
+    <rect x="1680" y="72" width="6" height="6" class="solid"/>
+    <rect x="1740" y="72" width="180" height="6" class="solid"/>
+    <rect x="1680" y="78" width="6" height="6" class="solid"/>
+    <rect x="1758" y="78" width="162" height="6" class="solid"/>
+    <rect x="1764" y="84" width="156" height="6" class="solid"/>
+    <rect x="1764" y="90" width="156" height="6" class="solid"/>
+    <rect x="1764" y="96" width="156" height="6" class="solid"/>
+    <rect x="1764" y="102" width="156" height="6" class="solid"/>
+    <rect x="1764" y="108" width="156" height="6" class="solid"/>
+    <rect x="1764" y="114" width="156" height="6" class="solid"/>
+    <rect x="1680" y="120" width="30" height="6" class="solid"/>
+    <rect x="1758" y="120" width="162" height="6" class="solid"/>
+    <rect x="1680" y="126" width="30" height="6" class="solid"/>
+    <rect x="1758" y="126" width="162" height="6" class="solid"/>
+    <polygon points="1710.0,126.0 1716.0,132.0 1710.0,132.0" class="solid"/>
+    <polygon points="1752.0,132.0 1758.0,126.0 1758.0,132.0" class="solid"/>
+    <rect x="1680" y="132" width="30" height="6" class="solid"/>
+    <rect x="1758" y="132" width="162" height="6" class="solid"/>
+    <rect x="1680" y="138" width="30" height="6" class="solid"/>
+    <rect x="1752" y="138" width="168" height="6" class="solid"/>
+    <rect x="1680" y="144" width="30" height="6" class="solid"/>
+    <rect x="1752" y="144" width="6" height="6" class="solid"/>
+    <rect x="1758" y="144" width="12" height="6" class="secret"/>
+    <rect x="1680" y="150" width="42" height="6" class="solid"/>
+    <rect x="1758" y="150" width="12" height="6" class="secret"/>
+    <rect x="1680" y="156" width="30" height="6" class="solid"/>
+    <rect x="1758" y="156" width="12" height="6" class="secret"/>
+    <rect x="1680" y="162" width="30" height="6" class="solid"/>
+    <rect x="1758" y="162" width="12" height="6" class="secret"/>
+    <rect x="1680" y="168" width="30" height="6" class="solid"/>
+    <rect x="1758" y="168" width="162" height="6" class="solid"/>
+    <rect x="1680" y="174" width="30" height="6" class="solid"/>
+    <rect x="1758" y="174" width="162" height="6" class="solid"/>
+    <rect x="1680" y="180" width="30" height="6" class="solid"/>
+    <rect x="1758" y="180" width="162" height="6" class="solid"/>
+    <rect x="1680" y="186" width="30" height="6" class="solid"/>
+    <rect x="1746" y="186" width="174" height="6" class="solid"/>
+    <rect x="1680" y="192" width="30" height="6" class="solid"/>
+    <rect x="1758" y="192" width="162" height="6" class="solid"/>
+    <polygon points="1710.0,192.0 1716.0,198.0 1710.0,198.0" class="solid"/>
+    <rect x="1680" y="198" width="30" height="6" class="solid"/>
+    <rect x="1758" y="198" width="162" height="6" class="solid"/>
+    <polygon points="1752.0,204.0 1758.0,198.0 1758.0,204.0" class="solid"/>
+    <rect x="1680" y="204" width="30" height="6" class="solid"/>
+    <rect x="1758" y="204" width="162" height="6" class="solid"/>
+    <rect x="1680" y="210" width="30" height="6" class="solid"/>
+    <rect x="1758" y="210" width="162" height="6" class="solid"/>
+    <rect x="1680" y="216" width="30" height="6" class="solid"/>
+    <rect x="1758" y="216" width="162" height="6" class="solid"/>
+    <rect x="1680" y="222" width="30" height="6" class="solid"/>
+    <rect x="1758" y="222" width="162" height="6" class="solid"/>
+    <rect x="1680" y="228" width="42" height="6" class="solid"/>
+    <rect x="1758" y="228" width="162" height="6" class="solid"/>
+    <rect x="1680" y="234" width="30" height="6" class="solid"/>
+    <rect x="1758" y="234" width="162" height="6" class="solid"/>
+    <rect x="1680" y="240" width="30" height="6" class="solid"/>
+    <rect x="1758" y="240" width="162" height="6" class="solid"/>
+    <rect x="1680" y="246" width="30" height="6" class="solid"/>
+    <rect x="1758" y="246" width="162" height="6" class="solid"/>
+    <rect x="1680" y="252" width="30" height="6" class="solid"/>
+    <rect x="1758" y="252" width="162" height="6" class="solid"/>
+    <rect x="1680" y="258" width="30" height="6" class="solid"/>
+    <rect x="1758" y="258" width="162" height="6" class="solid"/>
+    <rect x="1680" y="264" width="30" height="6" class="solid"/>
+    <rect x="1758" y="264" width="162" height="6" class="solid"/>
+    <rect x="1680" y="270" width="36" height="6" class="solid"/>
+    <rect x="1752" y="270" width="168" height="6" class="solid"/>
+    <rect x="1680" y="0" width="240" height="276" fill="url(#grid)"/>
+    <rect x="1680" y="0" width="240" height="276" class="room-edge"/>
+    <rect x="480" y="72" width="1200" height="204" fill="#476630"/>
+    <rect x="480" y="72" width="1200" height="6" class="solid"/>
+    <rect x="480" y="78" width="138" height="6" class="solid"/>
+    <rect x="654" y="78" width="126" height="6" class="solid"/>
+    <rect x="846" y="78" width="132" height="6" class="solid"/>
+    <rect x="1014" y="78" width="126" height="6" class="solid"/>
+    <rect x="1206" y="78" width="132" height="6" class="solid"/>
+    <rect x="1374" y="78" width="126" height="6" class="solid"/>
+    <rect x="1572" y="78" width="108" height="6" class="solid"/>
+    <rect x="480" y="84" width="6" height="6" class="solid"/>
+    <rect x="480" y="90" width="6" height="6" class="solid"/>
+    <rect x="480" y="96" width="6" height="6" class="solid"/>
+    <rect x="480" y="102" width="6" height="6" class="solid"/>
+    <rect x="480" y="108" width="6" height="6" class="solid"/>
+    <rect x="1296" y="108" width="24" height="6" class="solid"/>
+    <rect x="480" y="114" width="6" height="6" class="solid"/>
+    <rect x="1188" y="114" width="90" height="6" class="solid"/>
+    <rect x="1296" y="114" width="24" height="6" class="solid"/>
+    <polygon points="1182.0,120.0 1188.0,114.0 1188.0,120.0" class="solid"/>
+    <polygon points="1278.0,114.0 1284.0,120.0 1278.0,120.0" class="solid"/>
+    <rect x="480" y="120" width="6" height="6" class="solid"/>
+    <rect x="1296" y="120" width="24" height="6" class="solid"/>
+    <rect x="1560" y="120" width="120" height="6" class="solid"/>
+    <polygon points="1320.0,120.0 1326.0,126.0 1320.0,126.0" class="solid"/>
+    <polygon points="1554.0,126.0 1560.0,120.0 1560.0,126.0" class="solid"/>
+    <rect x="480" y="126" width="6" height="6" class="solid"/>
+    <rect x="1296" y="126" width="24" height="6" class="solid"/>
+    <rect x="1344" y="126" width="84" height="2.7" class="oneway"/>
+    <rect x="1674" y="126" width="6" height="6" class="solid"/>
+    <rect x="480" y="132" width="6" height="6" class="solid"/>
+    <rect x="1296" y="132" width="24" height="6" class="solid"/>
+    <rect x="1452" y="132" width="84" height="2.7" class="oneway"/>
+    <rect x="1674" y="132" width="6" height="6" class="solid"/>
+    <rect x="480" y="138" width="6" height="6" class="solid"/>
+    <rect x="1080" y="138" width="78" height="2.7" class="oneway"/>
+    <rect x="1296" y="138" width="24" height="6" class="solid"/>
+    <rect x="1674" y="138" width="6" height="6" class="solid"/>
+    <rect x="480" y="144" width="6" height="6" class="solid"/>
+    <rect x="852" y="144" width="84" height="6" class="solid"/>
+    <rect x="1296" y="144" width="24" height="6" class="solid"/>
+    <rect x="1674" y="144" width="6" height="6" class="solid"/>
+    <polygon points="846.0,150.0 852.0,144.0 852.0,150.0" class="solid"/>
+    <polygon points="936.0,144.0 942.0,150.0 936.0,150.0" class="solid"/>
+    <rect x="480" y="150" width="6" height="6" class="solid"/>
+    <rect x="1296" y="150" width="24" height="6" class="solid"/>
+    <rect x="1674" y="150" width="6" height="6" class="solid"/>
+    <rect x="480" y="156" width="6" height="6" class="solid"/>
+    <rect x="972" y="156" width="78" height="2.7" class="oneway"/>
+    <rect x="1296" y="156" width="24" height="6" class="solid"/>
+    <rect x="1674" y="156" width="6" height="6" class="solid"/>
+    <rect x="480" y="162" width="6" height="6" class="solid"/>
+    <rect x="1296" y="162" width="24" height="6" class="solid"/>
+    <rect x="1674" y="162" width="6" height="6" class="solid"/>
+    <rect x="480" y="168" width="6" height="6" class="solid"/>
+    <rect x="756" y="168" width="66" height="2.7" class="oneway"/>
+    <rect x="1296" y="168" width="24" height="6" class="solid"/>
+    <rect x="1674" y="168" width="6" height="6" class="solid"/>
+    <rect x="480" y="174" width="6" height="6" class="solid"/>
+    <rect x="1296" y="174" width="24" height="6" class="solid"/>
+    <rect x="1674" y="174" width="6" height="6" class="solid"/>
+    <polygon points="1290.0,180.0 1296.0,174.0 1296.0,180.0" class="solid"/>
+    <rect x="480" y="180" width="6" height="6" class="solid"/>
+    <rect x="1296" y="180" width="24" height="6" class="solid"/>
+    <rect x="1674" y="180" width="6" height="6" class="solid"/>
+    <rect x="480" y="186" width="6" height="6" class="solid"/>
+    <rect x="1296" y="186" width="24" height="6" class="solid"/>
+    <rect x="1674" y="186" width="6" height="6" class="solid"/>
+    <rect x="480" y="192" width="6" height="6" class="solid"/>
+    <rect x="684" y="192" width="60" height="6" class="solid"/>
+    <rect x="1296" y="192" width="24" height="6" class="solid"/>
+    <rect x="1674" y="192" width="6" height="6" class="solid"/>
+    <polygon points="678.0,198.0 684.0,192.0 684.0,198.0" class="solid"/>
+    <polygon points="744.0,192.0 750.0,198.0 744.0,198.0" class="solid"/>
+    <rect x="480" y="198" width="6" height="6" class="solid"/>
+    <rect x="1296" y="198" width="24" height="6" class="solid"/>
+    <rect x="1674" y="198" width="6" height="6" class="solid"/>
+    <rect x="480" y="204" width="6" height="6" class="solid"/>
+    <rect x="1296" y="204" width="24" height="6" class="solid"/>
+    <rect x="1674" y="204" width="6" height="6" class="solid"/>
+    <rect x="480" y="210" width="6" height="6" class="solid"/>
+    <rect x="1296" y="210" width="24" height="6" class="solid"/>
+    <rect x="1674" y="210" width="6" height="6" class="solid"/>
+    <rect x="480" y="216" width="6" height="6" class="solid"/>
+    <rect x="1296" y="216" width="24" height="6" class="solid"/>
+    <rect x="1674" y="216" width="6" height="6" class="solid"/>
+    <rect x="480" y="222" width="6" height="6" class="solid"/>
+    <rect x="1296" y="222" width="24" height="6" class="solid"/>
+    <rect x="1674" y="222" width="6" height="6" class="solid"/>
+    <rect x="480" y="228" width="6" height="6" class="solid"/>
+    <rect x="1296" y="228" width="24" height="6" class="solid"/>
+    <rect x="1674" y="228" width="6" height="6" class="solid"/>
+    <rect x="480" y="234" width="6" height="6" class="solid"/>
+    <rect x="1296" y="234" width="24" height="6" class="solid"/>
+    <rect x="1674" y="234" width="6" height="6" class="solid"/>
+    <path d="M726,240 L729.0,235 L732,240 Z" class="thorn"/>
+    <path d="M732,240 L735.0,235 L738,240 Z" class="thorn"/>
+    <path d="M738,240 L741.0,235 L744,240 Z" class="thorn"/>
+    <path d="M744,240 L747.0,235 L750,240 Z" class="thorn"/>
+    <path d="M750,240 L753.0,235 L756,240 Z" class="thorn"/>
+    <path d="M756,240 L759.0,235 L762,240 Z" class="thorn"/>
+    <path d="M762,240 L765.0,235 L768,240 Z" class="thorn"/>
+    <path d="M768,240 L771.0,235 L774,240 Z" class="thorn"/>
+    <path d="M774,240 L777.0,235 L780,240 Z" class="thorn"/>
+    <path d="M780,240 L783.0,235 L786,240 Z" class="thorn"/>
+    <path d="M786,240 L789.0,235 L792,240 Z" class="thorn"/>
+    <path d="M792,240 L795.0,235 L798,240 Z" class="thorn"/>
+    <path d="M798,240 L801.0,235 L804,240 Z" class="thorn"/>
+    <path d="M804,240 L807.0,235 L810,240 Z" class="thorn"/>
+    <path d="M810,240 L813.0,235 L816,240 Z" class="thorn"/>
+    <path d="M816,240 L819.0,235 L822,240 Z" class="thorn"/>
+    <path d="M822,240 L825.0,235 L828,240 Z" class="thorn"/>
+    <path d="M828,240 L831.0,235 L834,240 Z" class="thorn"/>
+    <path d="M834,240 L837.0,235 L840,240 Z" class="thorn"/>
+    <path d="M840,240 L843.0,235 L846,240 Z" class="thorn"/>
+    <path d="M846,240 L849.0,235 L852,240 Z" class="thorn"/>
+    <path d="M852,240 L855.0,235 L858,240 Z" class="thorn"/>
+    <path d="M858,240 L861.0,235 L864,240 Z" class="thorn"/>
+    <path d="M864,240 L867.0,235 L870,240 Z" class="thorn"/>
+    <path d="M870,240 L873.0,235 L876,240 Z" class="thorn"/>
+    <path d="M876,240 L879.0,235 L882,240 Z" class="thorn"/>
+    <path d="M882,240 L885.0,235 L888,240 Z" class="thorn"/>
+    <path d="M888,240 L891.0,235 L894,240 Z" class="thorn"/>
+    <path d="M894,240 L897.0,235 L900,240 Z" class="thorn"/>
+    <path d="M900,240 L903.0,235 L906,240 Z" class="thorn"/>
+    <path d="M906,240 L909.0,235 L912,240 Z" class="thorn"/>
+    <path d="M912,240 L915.0,235 L918,240 Z" class="thorn"/>
+    <path d="M918,240 L921.0,235 L924,240 Z" class="thorn"/>
+    <path d="M924,240 L927.0,235 L930,240 Z" class="thorn"/>
+    <path d="M930,240 L933.0,235 L936,240 Z" class="thorn"/>
+    <path d="M936,240 L939.0,235 L942,240 Z" class="thorn"/>
+    <path d="M942,240 L945.0,235 L948,240 Z" class="thorn"/>
+    <path d="M948,240 L951.0,235 L954,240 Z" class="thorn"/>
+    <path d="M954,240 L957.0,235 L960,240 Z" class="thorn"/>
+    <path d="M960,240 L963.0,235 L966,240 Z" class="thorn"/>
+    <path d="M966,240 L969.0,235 L972,240 Z" class="thorn"/>
+    <path d="M972,240 L975.0,235 L978,240 Z" class="thorn"/>
+    <path d="M978,240 L981.0,235 L984,240 Z" class="thorn"/>
+    <path d="M984,240 L987.0,235 L990,240 Z" class="thorn"/>
+    <path d="M990,240 L993.0,235 L996,240 Z" class="thorn"/>
+    <path d="M996,240 L999.0,235 L1002,240 Z" class="thorn"/>
+    <path d="M1002,240 L1005.0,235 L1008,240 Z" class="thorn"/>
+    <path d="M1008,240 L1011.0,235 L1014,240 Z" class="thorn"/>
+    <path d="M1014,240 L1017.0,235 L1020,240 Z" class="thorn"/>
+    <path d="M1020,240 L1023.0,235 L1026,240 Z" class="thorn"/>
+    <path d="M1026,240 L1029.0,235 L1032,240 Z" class="thorn"/>
+    <path d="M1032,240 L1035.0,235 L1038,240 Z" class="thorn"/>
+    <path d="M1038,240 L1041.0,235 L1044,240 Z" class="thorn"/>
+    <path d="M1044,240 L1047.0,235 L1050,240 Z" class="thorn"/>
+    <path d="M1050,240 L1053.0,235 L1056,240 Z" class="thorn"/>
+    <path d="M1056,240 L1059.0,235 L1062,240 Z" class="thorn"/>
+    <path d="M1062,240 L1065.0,235 L1068,240 Z" class="thorn"/>
+    <path d="M1068,240 L1071.0,235 L1074,240 Z" class="thorn"/>
+    <path d="M1074,240 L1077.0,235 L1080,240 Z" class="thorn"/>
+    <path d="M1080,240 L1083.0,235 L1086,240 Z" class="thorn"/>
+    <path d="M1086,240 L1089.0,235 L1092,240 Z" class="thorn"/>
+    <path d="M1092,240 L1095.0,235 L1098,240 Z" class="thorn"/>
+    <path d="M1098,240 L1101.0,235 L1104,240 Z" class="thorn"/>
+    <path d="M1104,240 L1107.0,235 L1110,240 Z" class="thorn"/>
+    <path d="M1110,240 L1113.0,235 L1116,240 Z" class="thorn"/>
+    <path d="M1116,240 L1119.0,235 L1122,240 Z" class="thorn"/>
+    <path d="M1122,240 L1125.0,235 L1128,240 Z" class="thorn"/>
+    <path d="M1128,240 L1131.0,235 L1134,240 Z" class="thorn"/>
+    <path d="M1134,240 L1137.0,235 L1140,240 Z" class="thorn"/>
+    <path d="M1140,240 L1143.0,235 L1146,240 Z" class="thorn"/>
+    <path d="M1146,240 L1149.0,235 L1152,240 Z" class="thorn"/>
+    <path d="M1152,240 L1155.0,235 L1158,240 Z" class="thorn"/>
+    <path d="M1158,240 L1161.0,235 L1164,240 Z" class="thorn"/>
+    <path d="M1164,240 L1167.0,235 L1170,240 Z" class="thorn"/>
+    <path d="M1170,240 L1173.0,235 L1176,240 Z" class="thorn"/>
+    <path d="M1176,240 L1179.0,235 L1182,240 Z" class="thorn"/>
+    <path d="M1182,240 L1185.0,235 L1188,240 Z" class="thorn"/>
+    <path d="M1188,240 L1191.0,235 L1194,240 Z" class="thorn"/>
+    <path d="M1194,240 L1197.0,235 L1200,240 Z" class="thorn"/>
+    <path d="M1200,240 L1203.0,235 L1206,240 Z" class="thorn"/>
+    <path d="M1206,240 L1209.0,235 L1212,240 Z" class="thorn"/>
+    <path d="M1212,240 L1215.0,235 L1218,240 Z" class="thorn"/>
+    <path d="M1218,240 L1221.0,235 L1224,240 Z" class="thorn"/>
+    <path d="M1224,240 L1227.0,235 L1230,240 Z" class="thorn"/>
+    <path d="M1230,240 L1233.0,235 L1236,240 Z" class="thorn"/>
+    <path d="M1236,240 L1239.0,235 L1242,240 Z" class="thorn"/>
+    <path d="M1242,240 L1245.0,235 L1248,240 Z" class="thorn"/>
+    <path d="M1248,240 L1251.0,235 L1254,240 Z" class="thorn"/>
+    <path d="M1254,240 L1257.0,235 L1260,240 Z" class="thorn"/>
+    <path d="M1260,240 L1263.0,235 L1266,240 Z" class="thorn"/>
+    <path d="M1266,240 L1269.0,235 L1272,240 Z" class="thorn"/>
+    <path d="M1272,240 L1275.0,235 L1278,240 Z" class="thorn"/>
+    <path d="M1278,240 L1281.0,235 L1284,240 Z" class="thorn"/>
+    <path d="M1284,240 L1287.0,235 L1290,240 Z" class="thorn"/>
+    <path d="M1290,240 L1293.0,235 L1296,240 Z" class="thorn"/>
+    <polygon points="1320.0,237.0 1326.0,240.0 1320.0,240.0" class="solid"/>
+    <path d="M1326,240 L1329.0,235 L1332,240 Z" class="thorn"/>
+    <path d="M1332,240 L1335.0,235 L1338,240 Z" class="thorn"/>
+    <path d="M1338,240 L1341.0,235 L1344,240 Z" class="thorn"/>
+    <path d="M1344,240 L1347.0,235 L1350,240 Z" class="thorn"/>
+    <path d="M1350,240 L1353.0,235 L1356,240 Z" class="thorn"/>
+    <path d="M1356,240 L1359.0,235 L1362,240 Z" class="thorn"/>
+    <path d="M1362,240 L1365.0,235 L1368,240 Z" class="thorn"/>
+    <path d="M1368,240 L1371.0,235 L1374,240 Z" class="thorn"/>
+    <path d="M1374,240 L1377.0,235 L1380,240 Z" class="thorn"/>
+    <path d="M1380,240 L1383.0,235 L1386,240 Z" class="thorn"/>
+    <path d="M1386,240 L1389.0,235 L1392,240 Z" class="thorn"/>
+    <path d="M1392,240 L1395.0,235 L1398,240 Z" class="thorn"/>
+    <path d="M1398,240 L1401.0,235 L1404,240 Z" class="thorn"/>
+    <path d="M1404,240 L1407.0,235 L1410,240 Z" class="thorn"/>
+    <path d="M1410,240 L1413.0,235 L1416,240 Z" class="thorn"/>
+    <path d="M1416,240 L1419.0,235 L1422,240 Z" class="thorn"/>
+    <path d="M1422,240 L1425.0,235 L1428,240 Z" class="thorn"/>
+    <path d="M1428,240 L1431.0,235 L1434,240 Z" class="thorn"/>
+    <path d="M1434,240 L1437.0,235 L1440,240 Z" class="thorn"/>
+    <path d="M1440,240 L1443.0,235 L1446,240 Z" class="thorn"/>
+    <path d="M1446,240 L1449.0,235 L1452,240 Z" class="thorn"/>
+    <path d="M1452,240 L1455.0,235 L1458,240 Z" class="thorn"/>
+    <path d="M1458,240 L1461.0,235 L1464,240 Z" class="thorn"/>
+    <path d="M1464,240 L1467.0,235 L1470,240 Z" class="thorn"/>
+    <path d="M1470,240 L1473.0,235 L1476,240 Z" class="thorn"/>
+    <path d="M1476,240 L1479.0,235 L1482,240 Z" class="thorn"/>
+    <path d="M1482,240 L1485.0,235 L1488,240 Z" class="thorn"/>
+    <path d="M1488,240 L1491.0,235 L1494,240 Z" class="thorn"/>
+    <path d="M1494,240 L1497.0,235 L1500,240 Z" class="thorn"/>
+    <path d="M1500,240 L1503.0,235 L1506,240 Z" class="thorn"/>
+    <path d="M1506,240 L1509.0,235 L1512,240 Z" class="thorn"/>
+    <path d="M1512,240 L1515.0,235 L1518,240 Z" class="thorn"/>
+    <path d="M1518,240 L1521.0,235 L1524,240 Z" class="thorn"/>
+    <path d="M1524,240 L1527.0,235 L1530,240 Z" class="thorn"/>
+    <path d="M1530,240 L1533.0,235 L1536,240 Z" class="thorn"/>
+    <rect x="480" y="240" width="162" height="6" class="solid"/>
+    <rect x="690" y="240" width="990" height="6" class="solid"/>
+    <polygon points="642.0,240.0 648.0,246.0 642.0,246.0" class="solid"/>
+    <polygon points="684.0,246.0 690.0,243.0 690.0,246.0" class="solid"/>
+    <rect x="480" y="246" width="168" height="6" class="solid"/>
+    <rect x="684" y="246" width="996" height="6" class="solid"/>
+    <rect x="480" y="252" width="168" height="6" class="solid"/>
+    <rect x="684" y="252" width="996" height="6" class="solid"/>
+    <rect x="480" y="258" width="168" height="6" class="solid"/>
+    <rect x="684" y="258" width="996" height="6" class="solid"/>
+    <rect x="480" y="264" width="168" height="6" class="solid"/>
+    <rect x="684" y="264" width="996" height="6" class="solid"/>
+    <rect x="480" y="270" width="168" height="6" class="solid"/>
+    <rect x="684" y="270" width="996" height="6" class="solid"/>
+    <rect x="480" y="72" width="1200" height="204" fill="url(#grid)"/>
+    <rect x="480" y="72" width="1200" height="204" class="room-edge"/>
+    <rect x="1920" y="60" width="240" height="138" fill="#2e5c4c"/>
+    <rect x="1920" y="60" width="240" height="6" class="solid"/>
+    <rect x="1920" y="66" width="240" height="6" class="solid"/>
+    <rect x="1920" y="72" width="240" height="6" class="solid"/>
+    <rect x="1920" y="78" width="240" height="6" class="solid"/>
+    <rect x="1920" y="84" width="240" height="6" class="solid"/>
+    <rect x="1920" y="90" width="240" height="6" class="solid"/>
+    <rect x="1920" y="96" width="240" height="6" class="solid"/>
+    <rect x="1920" y="102" width="102" height="6" class="solid"/>
+    <rect x="2058" y="102" width="102" height="6" class="solid"/>
+    <rect x="1920" y="108" width="84" height="6" class="solid"/>
+    <rect x="2076" y="108" width="84" height="6" class="solid"/>
+    <rect x="1920" y="114" width="78" height="6" class="solid"/>
+    <rect x="2088" y="114" width="72" height="6" class="solid"/>
+    <rect x="1920" y="120" width="72" height="6" class="solid"/>
+    <rect x="2094" y="120" width="66" height="6" class="solid"/>
+    <rect x="1920" y="126" width="72" height="6" class="solid"/>
+    <rect x="2094" y="126" width="66" height="6" class="solid"/>
+    <rect x="1920" y="132" width="72" height="6" class="solid"/>
+    <rect x="2100" y="132" width="60" height="6" class="solid"/>
+    <rect x="1920" y="138" width="66" height="6" class="solid"/>
+    <rect x="2100" y="138" width="60" height="6" class="solid"/>
+    <rect x="2100" y="144" width="60" height="6" class="solid"/>
+    <rect x="2100" y="150" width="60" height="6" class="solid"/>
+    <rect x="2100" y="156" width="60" height="6" class="solid"/>
+    <rect x="2100" y="162" width="60" height="6" class="solid"/>
+    <rect x="1920" y="168" width="240" height="6" class="solid"/>
+    <rect x="1920" y="174" width="240" height="6" class="solid"/>
+    <rect x="1920" y="180" width="240" height="6" class="solid"/>
+    <rect x="1920" y="186" width="240" height="6" class="solid"/>
+    <rect x="1920" y="192" width="240" height="6" class="solid"/>
+    <rect x="1920" y="60" width="240" height="138" fill="url(#grid)"/>
+    <rect x="1920" y="60" width="240" height="138" class="room-edge"/>
+    <rect x="420" y="480" width="240" height="138" fill="#7a6230"/>
+    <rect x="420" y="480" width="84" height="6" class="solid"/>
+    <rect x="528" y="480" width="132" height="6" class="solid"/>
+    <rect x="420" y="486" width="84" height="6" class="solid"/>
+    <rect x="528" y="486" width="132" height="6" class="solid"/>
+    <rect x="420" y="492" width="84" height="6" class="solid"/>
+    <rect x="528" y="492" width="132" height="6" class="solid"/>
+    <rect x="420" y="498" width="84" height="6" class="solid"/>
+    <rect x="528" y="498" width="132" height="6" class="solid"/>
+    <rect x="420" y="504" width="84" height="6" class="solid"/>
+    <rect x="528" y="504" width="132" height="6" class="solid"/>
+    <rect x="420" y="510" width="84" height="6" class="solid"/>
+    <rect x="528" y="510" width="132" height="6" class="solid"/>
+    <rect x="420" y="516" width="84" height="6" class="solid"/>
+    <rect x="528" y="516" width="132" height="6" class="solid"/>
+    <rect x="420" y="522" width="48" height="6" class="solid"/>
+    <rect x="612" y="522" width="48" height="6" class="solid"/>
+    <rect x="420" y="528" width="42" height="6" class="solid"/>
+    <rect x="618" y="528" width="42" height="6" class="solid"/>
+    <rect x="420" y="534" width="36" height="6" class="solid"/>
+    <rect x="624" y="534" width="36" height="6" class="solid"/>
+    <rect x="420" y="540" width="36" height="6" class="solid"/>
+    <rect x="624" y="540" width="36" height="6" class="solid"/>
+    <rect x="420" y="546" width="36" height="6" class="solid"/>
+    <rect x="624" y="546" width="36" height="6" class="solid"/>
+    <rect x="420" y="552" width="36" height="6" class="solid"/>
+    <rect x="624" y="552" width="36" height="6" class="solid"/>
+    <rect x="420" y="558" width="36" height="6" class="solid"/>
+    <rect x="624" y="558" width="36" height="6" class="solid"/>
+    <rect x="420" y="564" width="36" height="6" class="solid"/>
+    <rect x="624" y="564" width="36" height="6" class="solid"/>
+    <rect x="420" y="570" width="36" height="6" class="solid"/>
+    <rect x="624" y="570" width="36" height="6" class="solid"/>
+    <rect x="420" y="576" width="36" height="6" class="solid"/>
+    <rect x="624" y="576" width="36" height="6" class="solid"/>
+    <rect x="420" y="582" width="36" height="6" class="solid"/>
+    <rect x="624" y="582" width="36" height="6" class="solid"/>
+    <rect x="420" y="588" width="240" height="6" class="solid"/>
+    <rect x="420" y="594" width="240" height="6" class="solid"/>
+    <rect x="420" y="600" width="240" height="6" class="solid"/>
+    <rect x="420" y="606" width="240" height="6" class="solid"/>
+    <rect x="420" y="612" width="240" height="6" class="solid"/>
+    <rect x="420" y="480" width="240" height="138" fill="url(#grid)"/>
+    <rect x="420" y="480" width="240" height="138" class="room-edge"/>
+    <path d="M720,408 V414" class="join"/><path d="M720,414 V420" class="join"/><path d="M720,420 V426" class="join"/><path d="M720,426 V432" class="join"/><path d="M720,432 V438" class="join"/><path d="M720,438 V444" class="join"/><path d="M504,480 H510" class="join"/><path d="M510,480 H516" class="join"/><path d="M516,480 H522" class="join"/><path d="M522,480 H528" class="join"/><path d="M1200,408 V414" class="join"/><path d="M1200,414 V420" class="join"/><path d="M1200,420 V426" class="join"/><path d="M1200,426 V432" class="join"/><path d="M1200,432 V438" class="join"/><path d="M1200,438 V444" class="join"/><path d="M1680,486 V492" class="join"/><path d="M1680,492 V498" class="join"/><path d="M1680,498 V504" class="join"/><path d="M1680,504 V510" class="join"/><path d="M1680,510 V516" class="join"/><path d="M1680,516 V522" class="join"/><path d="M2040,552 H2046" class="join"/><path d="M2046,552 H2052" class="join"/><path d="M2052,552 H2058" class="join"/><path d="M2058,552 H2064" class="join"/><path d="M2064,552 H2070" class="join"/><path d="M2400,696 V702" class="join"/><path d="M2400,702 V708" class="join"/><path d="M2400,708 V714" class="join"/><path d="M2400,714 V720" class="join"/><path d="M2400,720 V726" class="join"/><path d="M1920,144 V150" class="join"/><path d="M1920,150 V156" class="join"/><path d="M1920,156 V162" class="join"/><path d="M1920,162 V168" class="join"/><path d="M1716,276 H1722" class="join"/><path d="M1722,276 H1728" class="join"/><path d="M1728,276 H1734" class="join"/><path d="M1734,276 H1740" class="join"/><path d="M1740,276 H1746" class="join"/><path d="M1746,276 H1752" class="join"/><path d="M1680,84 V90" class="join"/><path d="M1680,90 V96" class="join"/><path d="M1680,96 V102" class="join"/><path d="M1680,102 V108" class="join"/><path d="M1680,108 V114" class="join"/><path d="M1680,114 V120" class="join"/><path d="M648,276 H654" class="join"/><path d="M654,276 H660" class="join"/><path d="M660,276 H666" class="join"/><path d="M666,276 H672" class="join"/><path d="M672,276 H678" class="join"/><path d="M678,276 H684" class="join"/>
+    <use href="#i-lore" x="249.0" y="372.0"/>
+    <use href="#i-archer" x="87.0" y="390.0"/>
+    <use href="#i-archer" x="531.0" y="396.0"/>
+    <use href="#i-villager" x="555.0" y="420.0"/>
+    <rect x="72" y="426" width="12" height="18" rx="2" class="rey"/>
+    <text x="78" y="422" class="tag">Rey</text>
+    <use href="#i-soldier" x="123.0" y="444.0"/>
+    <use href="#i-villager" x="171.0" y="444.0"/>
+    <use href="#i-save" x="267.0" y="444.0"/>
+    <use href="#i-soldier" x="315.0" y="444.0"/>
+    <use href="#i-villager" x="363.0" y="444.0"/>
+    <use href="#i-kobo" x="411.0" y="444.0"/>
+    <use href="#i-soldier" x="483.0" y="444.0"/>
+    <use href="#i-villager" x="609.0" y="444.0"/>
+    <use href="#i-bug" x="999.0" y="432.0"/>
+    <use href="#i-farmer" x="855.0" y="444.0"/>
+    <use href="#i-bug" x="939.0" y="444.0"/>
+    <use href="#i-bug" x="1143.0" y="444.0"/>
+    <use href="#i-lore" x="1377.0" y="396.0"/>
+    <use href="#i-flyer" x="1539.0" y="429.0"/>
+    <use href="#i-bug" x="1263.0" y="444.0"/>
+    <use href="#i-bug" x="1443.0" y="486.0"/>
+    <use href="#i-bug" x="1599.0" y="522.0"/>
+    <use href="#i-flyer" x="2235.0" y="333.0"/>
+    <use href="#i-lore" x="2319.0" y="342.0"/>
+    <use href="#i-flyer" x="1983.0" y="423.0"/>
+    <use href="#i-flyer" x="1863.0" y="459.0"/>
+    <use href="#i-bug" x="1827.0" y="498.0"/>
+    <use href="#i-bug" x="2307.0" y="504.0"/>
+    <use href="#i-bug" x="1983.0" y="516.0"/>
+    <use href="#i-lock" x="1737.0" y="519.0"/>
+    <use href="#i-flyer" x="2247.0" y="627.0"/>
+    <use href="#i-flyer" x="2139.0" y="639.0"/>
+    <use href="#i-bug" x="2043.0" y="708.0"/>
+    <use href="#i-bug" x="2187.0" y="708.0"/>
+    <use href="#i-nest" x="2235.0" y="708.0"/>
+    <use href="#i-bug" x="2103.0" y="732.0"/>
+    <use href="#i-lore" x="2559.0" y="738.0"/>
+    <use href="#i-walljump" x="2787.0" y="804.0"/>
+    
+    <use href="#i-flyer" x="1383.0" y="99.0"/>
+    <use href="#i-lookout" x="1227.0" y="111.0"/>
+    <use href="#i-flyer" x="1023.0" y="123.0"/>
+    <use href="#i-flyer" x="807.0" y="135.0"/>
+    <use href="#i-bug" x="903.0" y="144.0"/>
+    <use href="#i-upgrade" x="2055.0" y="168.0"/>
+    <use href="#i-lore" x="483.0" y="588.0"/>
+    <use href="#i-map" x="579.0" y="588.0"/>
+    <text x="8" y="294" class="room-name">1 · WEST VILLAGE</text><text x="8" y="309" class="room-size">120 x 34 tiles · 3 x 1.5 screens</text>
+    <text x="728" y="360" class="room-name">2 · FARMLANDS</text><text x="728" y="375" class="room-size">80 x 23 tiles · 2 x 1 screens</text>
+    <text x="1208" y="360" class="room-name">3 · ELDERWOOD EDGE</text><text x="1208" y="375" class="room-size">80 x 34 tiles · 2 x 1.5 screens</text>
+    <text x="1688" y="294" class="room-name">4 · DEEP ELDERWOOD</text><text x="1688" y="309" class="room-size">120 x 46 tiles · 3 x 2 screens</text>
+    <text x="1928" y="570" class="room-name">5 · BUG NEST</text><text x="1928" y="585" class="room-size">80 x 34 tiles · 2 x 1.5 screens</text>
+    <text x="2408" y="630" class="room-name">6 · OLD SHRINE</text><text x="2408" y="645" class="room-size">80 x 34 tiles · 2 x 1.5 screens</text>
+    <text x="1688" y="18" class="room-name">7 · THE CLIFF</text><text x="1688" y="33" class="room-size">40 x 46 tiles · 1 x 2 screens</text>
+    <text x="488" y="90" class="room-name">8 · TREETOP PATH</text><text x="488" y="105" class="room-size">200 x 34 tiles · 5 x 1.5 screens</text>
+    <text x="1928" y="78" class="room-name">9 · SECRET ROOM</text><text x="1928" y="93" class="room-size">40 x 23 tiles · 1 x 1 screens</text>
+    <text x="428" y="498" class="room-name">10 · HIDDEN ROOM</text><text x="428" y="513" class="room-size">40 x 23 tiles · 1 x 1 screens</text>
+  </g>
+  <text x="40" y="1006" class="legend-head">KEY</text>
+  <rect x="54" y="1037" width="12" height="18" rx="2" class="rey"/><text x="84" y="1051" class="legend">Rey (2 x 3 tiles)</text><use href="#i-villager" x="580" y="1046"/><text x="604" y="1051" class="legend">Villager</text><use href="#i-farmer" x="1100" y="1046"/><text x="1124" y="1051" class="legend">Farmer (gives the quest)</text><use href="#i-save" x="1620" y="1046"/><text x="1644" y="1051" class="legend">Save point</text><use href="#i-bug" x="60" y="1076"/><text x="84" y="1081" class="legend">Walker bug</text><use href="#i-flyer" x="580" y="1076"/><text x="604" y="1081" class="legend">Flyer bug</text><use href="#i-soldier" x="1100" y="1076"/><text x="1124" y="1081" class="legend">Walker soldier (attack only)</text><use href="#i-archer" x="1620" y="1076"/><text x="1644" y="1081" class="legend">Ranged soldier (attack only)</text><use href="#i-kobo" x="60" y="1106"/><text x="84" y="1111" class="legend">Kobo (boss, during the attack)</text><use href="#i-nest" x="580" y="1106"/><text x="604" y="1111" class="legend">Bug nest (quest goal)</text><use href="#i-walljump" x="1100" y="1106"/><text x="1124" y="1111" class="legend">Wall jump</text><use href="#i-upgrade" x="1620" y="1106"/><text x="1644" y="1111" class="legend">Upgrade (secret)</text><use href="#i-map" x="60" y="1136"/><text x="84" y="1141" class="legend">Map piece 1</text><use href="#i-lore" x="580" y="1136"/><text x="604" y="1141" class="legend">Lore tablet spot</text><use href="#i-lookout" x="1100" y="1136"/><text x="1124" y="1141" class="legend">Lookout: smoke over the village</text><use href="#i-lock" x="1620" y="1136"/><text x="1644" y="1141" class="legend">Needs the wall jump</text><rect x="48" y="1164.7" width="24" height="2.7" class="oneway"/><text x="84" y="1171" class="legend">Thin platform (jump up through it)</text><path d="M568,1171 l6,-10 l6,10 l6,-10 l6,10 Z" class="thorn"/><text x="604" y="1171" class="legend">Thorns / brambles (hurt)</text><rect x="1088" y="1161.0" width="24" height="10.0" class="trapdoor"/><text x="1124" y="1171" class="legend">Locked trapdoor (Kobo's key)</text><rect x="1608" y="1161.0" width="24" height="10.0" class="secret"/><text x="1644" y="1171" class="legend">Breakable wall (secret)</text><rect x="48" y="1191.0" width="24" height="10.0" class="fire"/><text x="84" y="1201" class="legend">Fire wall (attack only)</text><path d="M568,1196 H592" class="join"/><text x="604" y="1201" class="legend">Where two places connect</text>
+</svg>

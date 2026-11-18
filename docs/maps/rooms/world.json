@@ -1,0 +1,345 @@
+{
+  "tile_size": 16,
+  "rooms": [
+    {
+      "key": "west_village",
+      "number": 1,
+      "name": "West Village",
+      "scene_name": "WestVillage",
+      "file": "01_west_village.txt",
+      "world_x": 0,
+      "world_y": 46,
+      "width": 120,
+      "height": 34,
+      "color": "#6f4c30",
+      "exits": [
+        {
+          "side": "east",
+          "from": 22,
+          "to": 27,
+          "target": "farmlands",
+          "target_position": [
+            40.0,
+            272
+          ]
+        },
+        {
+          "side": "top",
+          "from": 108,
+          "to": 113,
+          "target": "treetop_path",
+          "target_position": [
+            496.0,
+            496
+          ]
+        },
+        {
+          "side": "bottom",
+          "from": 84,
+          "to": 87,
+          "target": "hidden_room",
+          "target_position": [
+            256.0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "key": "farmlands",
+      "number": 2,
+      "name": "Farmlands",
+      "scene_name": "Farmlands",
+      "file": "02_farmlands.txt",
+      "world_x": 120,
+      "world_y": 57,
+      "width": 80,
+      "height": 23,
+      "color": "#69652c",
+      "exits": [
+        {
+          "side": "west",
+          "from": 11,
+          "to": 16,
+          "target": "west_village",
+          "target_position": [
+            1880.0,
+            448
+          ]
+        },
+        {
+          "side": "east",
+          "from": 11,
+          "to": 16,
+          "target": "elderwood_edge",
+          "target_position": [
+            40.0,
+            272
+          ]
+        }
+      ]
+    },
+    {
+      "key": "elderwood_edge",
+      "number": 3,
+      "name": "Elderwood Edge",
+      "scene_name": "ElderwoodEdge",
+      "file": "03_elderwood_edge.txt",
+      "world_x": 200,
+      "world_y": 57,
+      "width": 80,
+      "height": 34,
+      "color": "#2a6552",
+      "exits": [
+        {
+          "side": "west",
+          "from": 11,
+          "to": 16,
+          "target": "farmlands",
+          "target_position": [
+            1240.0,
+            272
+          ]
+        },
+        {
+          "side": "east",
+          "from": 24,
+          "to": 29,
+          "target": "deep_elderwood",
+          "target_position": [
+            40.0,
+            656
+          ]
+        }
+      ]
+    },
+    {
+      "key": "deep_elderwood",
+      "number": 4,
+      "name": "Deep Elderwood",
+      "scene_name": "DeepElderwood",
+      "file": "04_deep_elderwood.txt",
+      "world_x": 280,
+      "world_y": 46,
+      "width": 120,
+      "height": 46,
+      "color": "#23506a",
+      "exits": [
+        {
+          "side": "west",
+          "from": 35,
+          "to": 40,
+          "target": "elderwood_edge",
+          "target_position": [
+            1240.0,
+            480
+          ]
+        },
+        {
+          "side": "top",
+          "from": 6,
+          "to": 11,
+          "target": "the_cliff",
+          "target_position": [
+            144.0,
+            688
+          ]
+        },
+        {
+          "side": "bottom",
+          "from": 60,
+          "to": 64,
+          "target": "bug_nest",
+          "target_position": [
+            360.0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "key": "bug_nest",
+      "number": 5,
+      "name": "Bug Nest",
+      "scene_name": "BugNest",
+      "file": "05_bug_nest.txt",
+      "world_x": 320,
+      "world_y": 92,
+      "width": 80,
+      "height": 34,
+      "color": "#562c66",
+      "exits": [
+        {
+          "side": "top",
+          "from": 20,
+          "to": 24,
+          "target": "deep_elderwood",
+          "target_position": [
+            1000.0,
+            688
+          ]
+        },
+        {
+          "side": "east",
+          "from": 24,
+          "to": 28,
+          "target": "old_shrine",
+          "target_position": [
+            40.0,
+            304
+          ]
+        }
+      ]
+    },
+    {
+      "key": "old_shrine",
+      "number": 6,
+      "name": "Old Shrine",
+      "scene_name": "OldShrine",
+      "file": "06_old_shrine.txt",
+      "world_x": 400,
+      "world_y": 102,
+      "width": 80,
+      "height": 34,
+      "color": "#383c86",
+      "exits": [
+        {
+          "side": "west",
+          "from": 14,
+          "to": 18,
+          "target": "bug_nest",
+          "target_position": [
+            1240.0,
+            464
+          ]
+        }
+      ]
+    },
+    {
+      "key": "the_cliff",
+      "number": 7,
+      "name": "The Cliff",
+      "scene_name": "TheCliff",
+      "file": "07_the_cliff.txt",
+      "world_x": 280,
+      "world_y": 0,
+      "width": 40,
+      "height": 46,
+      "color": "#435369",
+      "exits": [
+        {
+          "side": "bottom",
+          "from": 6,
+          "to": 11,
+          "target": "deep_elderwood",
+          "target_position": [
+            144.0,
+            64
+          ]
+        },
+        {
+          "side": "west",
+          "from": 14,
+          "to": 19,
+          "target": "treetop_path",
+          "target_position": [
+            3160.0,
+            128
+          ]
+        },
+        {
+          "side": "east",
+          "from": 24,
+          "to": 27,
+          "target": "secret_room",
+          "target_position": [
+            40.0,
+            288
+          ]
+        }
+      ]
+    },
+    {
+      "key": "treetop_path",
+      "number": 8,
+      "name": "Treetop Path",
+      "scene_name": "TreetopPath",
+      "file": "08_treetop_path.txt",
+      "world_x": 80,
+      "world_y": 12,
+      "width": 200,
+      "height": 34,
+      "color": "#476630",
+      "exits": [
+        {
+          "side": "east",
+          "from": 2,
+          "to": 7,
+          "target": "the_cliff",
+          "target_position": [
+            40.0,
+            320
+          ]
+        },
+        {
+          "side": "bottom",
+          "from": 28,
+          "to": 33,
+          "target": "west_village",
+          "target_position": [
+            1776.0,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "key": "secret_room",
+      "number": 9,
+      "name": "Secret room",
+      "scene_name": "SecretRoom",
+      "file": "09_secret_room.txt",
+      "world_x": 320,
+      "world_y": 10,
+      "width": 40,
+      "height": 23,
+      "color": "#2e5c4c",
+      "exits": [
+        {
+          "side": "west",
+          "from": 14,
+          "to": 17,
+          "target": "the_cliff",
+          "target_position": [
+            600.0,
+            448
+          ]
+        }
+      ]
+    },
+    {
+      "key": "hidden_room",
+      "number": 10,
+      "name": "Hidden room",
+      "scene_name": "HiddenRoom",
+      "file": "10_hidden_room.txt",
+      "world_x": 70,
+      "world_y": 80,
+      "width": 40,
+      "height": 23,
+      "color": "#7a6230",
+      "exits": [
+        {
+          "side": "top",
+          "from": 14,
+          "to": 17,
+          "target": "west_village",
+          "target_position": [
+            1376.0,
+            496
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -122,7 +122,6 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 - **Lore tablets:** how many there are, and their texts (task 38).
 - **Intro and ending text (task 39):** the demo no longer starts with Rey waking up, so the intro needs a new idea.
 - **Wall jump and secret room:** why Rey can suddenly wall jump after the Old Shrine, and what upgrade the secret room holds.
-
 ## 10. Map screen
 
 Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of the Wisps.
@@ -152,3 +151,106 @@ A *room* in this doc is any place the player moves through, indoors or outdoors,
 | 10 | Hidden room | Ending | Inside the main house, opened with Kobo's key. Map piece 1, then the demo ends |
 
 **Main route:** 1 → 2 → 3 → 4 → 5 → 6 → back to 4 → 7 → 8 → 1 (under attack, Kobo) → 10.
+
+## 12. Level layout
+
+Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a pixel-art concept, and then turned into a tile grid:
+
+- [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
+- [maps/demo_layout.svg](maps/demo_layout.svg): all ten grids fitted together where they sit in the world.
+- [maps/rooms/](maps/rooms/): one grid per place, plus `world.json` (positions and exits), which the Godot builder reads.
+
+### Look of each place
+
+| Place | Mood |
+| --- | --- |
+| West Village | Dusk: warm lanterns, lit windows, a big tree in the square |
+| Farmlands | Golden hour: windmill, haystack, crops, a pond |
+| Elderwood Edge | Afternoon light through a teal-green forest |
+| Deep Elderwood | Pink-violet mist, layered firs, glowing fungi |
+| Bug Nest | Dark purple root cave with glowing pink eggs |
+| Old Shrine | Indigo ruins, cyan runes, a beam of light on the pit |
+| The Cliff | Cold blue rock and glowing crystals |
+| Treetop Path | Sunset over the canopy, smoke rising from the village |
+| Secret room | Emerald grotto full of crystals |
+| Hidden room | Warm stone cellar lit by a lantern |
+
+### Design rules
+
+The movement spec (phase 06) isn't written yet, so the layout assumes the following. If the spec changes them, the layouts get adjusted.
+
+- One tile is 16 x 16 px, and one screen is 40 x 22.5 tiles.
+- Rey is 2 x 3 tiles, and every passage is at least 4 tiles tall.
+- Rey jumps up to 4 tiles high and across gaps of up to 6 tiles.
+- The wall jump lets Rey climb a single wall.
+- Thin platforms can be jumped up through from below.
+- Hills and curves become slope tiles, so Rey can walk up them.
+- A short fade plays when Rey moves from one place to the next.
+
+### Defaults used
+
+These were suggested earlier and are open to change:
+
+- Rey's home and the main house are open cutaways you walk through. Only the hidden room is a separate place.
+- During the attack the village comes back on fire, full of soldiers, and a fire wall blocks the way east.
+- The quest is to destroy the bug nest.
+- Bugs (walker and flyer) live in the forest, and soldiers (walker and ranged) attack the village.
+- Thorns hurt and send Rey back to the last safe ground.
+- There are five lore tablet spots. Task 38 picks 2 or 3 of them.
+
+### Places
+
+| # | Place | Size in tiles | Screens | Connects to | What's there |
+| --- | --- | --- | --- | --- | --- |
+| 1 | West Village | 120 x 34 | 3 x 1.5 | Farmlands, Treetop Path (top of the watchtower), Hidden room (trapdoor) | Rey's start, 4 villagers, the save point, a tree to climb with a lore tablet on top, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roofs, the fire wall, and Kobo in front of the main house |
+| 2 | Farmlands | 80 x 23 | 2 x 1 | West Village, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
+| 3 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
+| 4 | Deep Elderwood | 120 x 46 | 3 x 2 | Elderwood Edge, The Cliff (needs the wall jump), Bug Nest (hole in the floor) | The foot of the cliff, root mounds, branches climbing east to a lore tablet, 3 walker bugs and 3 flyers |
+| 5 | Bug Nest | 80 x 34 | 2 x 1.5 | Deep Elderwood (a drop: no way back up without the wall jump), Old Shrine | Root cave arena, the nest, an egg pit, 3 walker bugs and 2 flyers |
+| 6 | Old Shrine | 80 x 34 | 2 x 1.5 | Bug Nest | Quiet ruins with a lore tablet. Rey drops into a pit, takes the wall jump, and climbs out |
+| 7 | The Cliff | 40 x 46 | 1 x 2 | Deep Elderwood, Treetop Path, Secret room | A wall-jump climb with small ledges to rest on, and a breakable wall halfway up |
+| 8 | Treetop Path | 200 x 34 | 5 x 1.5 | The Cliff, West Village (a drop into the watchtower) | A branch run west over brambles, a trunk to wall-jump over, the lookout, 3 flyers and 1 walker bug |
+| 9 | Secret room | 40 x 23 | 1 x 1 | The Cliff | The hidden upgrade |
+| 10 | Hidden room | 40 x 23 | 1 x 1 | West Village | Map piece 1 and a lore tablet. The demo ends here |
+
+In total that's about 33 screens of space.
+
+### Tile legend for the grids
+
+| Tile | Meaning | Tile | Meaning |
+| --- | --- | --- | --- |
+| `#` | Solid ground or wall | `R` | Rey's start (where his feet are) |
+| `.` | Open space | `S` | Save point |
+| `=` | Thin platform | `N` | Villager |
+| `^` | Thorns or brambles | `F` | Farmer |
+| `~` | Shallow water (look only) | `E` | Walker bug |
+| `D` | Locked trapdoor (Kobo's key) | `V` | Flyer bug |
+| `X` | Breakable wall (secret) | `s` | Walker soldier (attack only) |
+| `f` | Fire wall (attack only) | `g` | Ranged soldier (attack only) |
+| `K` | Kobo | `B` | Bug nest |
+| `W` | Wall jump | `U` | Upgrade |
+| `M` | Map piece | `L` | Lore tablet spot |
+| `O` | Lookout | `P` | Needs the wall jump |
+| `/` | Steep slope rising to the right | `\` | Steep slope rising to the left |
+| `a` | Gentle slope rising to the right, low half | `b` | Gentle slope rising to the right, high half |
+| `c` | Gentle slope rising to the left, high half | `d` | Gentle slope rising to the left, low half |
+
+### In Godot
+
+The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts/tools/room_builder.gd` builds the places from the grids:
+
+- `scenes/rooms/<place>.tscn`: one scene per place, with these nodes:
+  - `ConceptReference`: the painted concept, behind everything
+  - `Terrain`: the gray-box tiles, drawn see-through over the concept
+  - `Markers`: start, villagers, enemies, pickups
+  - `AttackOnly`: the soldiers, Kobo and the fire wall, hidden until the attack
+  - `Exits`: an area at each opening, with the place it leads to and where Rey arrives
+- `scenes/rooms/demo_world.tscn`: every place fitted together. Open it and press F6 to see the whole map.
+- `assets/tiles/graybox_tileset.tres`: the gray-box tiles. Ground and slopes collide on physics layer 1 and thorns on layer 2. The exits watch layer 3, which is for the player.
+
+After changing a grid, rebuild from the project folder:
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --script res://scripts/tools/room_builder.gd
+```
