@@ -8,3 +8,7 @@
 # OS / editor junk
 .DS_Store
 *.tmp
+
+# Blender build previews and scratch files
+/blender/build/
+__pycache__/

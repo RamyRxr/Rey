@@ -158,7 +158,7 @@ Every place uses the same stack, from back to front. Far layers repeat sideways 
 
 ## 11. Art assets
 
-Everything below is real painted art. Generate it with an AI image tool or paint it, then save it at the path given. Until an asset exists, the build uses a placeholder marked `TEMP` in its node name.
+Everything below is real painted art. Generate it with an AI image tool or paint it, then save it at the path given. Section 13 tests rendering these layers in Blender instead. Until an asset exists, the build uses a placeholder marked `TEMP` in its node name.
 
 **How to generate.** Paste the style block first, then the asset's own prompt.
 
@@ -244,3 +244,42 @@ For each step: make one focused change, capture screenshots, critique them again
 8. **Roll-out:** the same treatment for the other nine places as their art arrives.
 
 The quality of the final look depends mostly on the painted art. Steps 1 and 4–7 are code and can make big progress right away. Steps 2, 3 and 8 need the assets in section 11.
+
+## 13. Blender pipeline (tested on the Deep Elderwood)
+
+Tested on 2026-11-18. Instead of painting or generating every image, Blender builds a place in 3D from its level grid and renders it as the layers of section 4. The game itself stays 2D.
+
+**How it works**
+- `blender/build_deep_elderwood_test.py` builds one screen of the Deep Elderwood (the "deep" spot of `docs/visual`: tiles x 7.5–47.5, y 23.5–46) and renders it in about 30 seconds. Run it from the project folder:
+  `blender -b --factory-startup --python blender/build_deep_elderwood_test.py`
+  Options after `--`: `--only LAYER` (re-render one layer), `--samples N`, `--save-blend PATH` (to open the scene in Blender).
+- **Ground:** the room grid's solid tiles are merged into one rounded mesh (`blender/rey_art/terrain.py`), so the walkable tops follow the collision. A teal band under each lip fades into dark earth.
+- **Everything else is made by code** (`blender/rey_art/flora.py`): trees, the trunk and branch platforms, grass, ferns, moss, mushrooms, rocks, leaves and fireflies. The materials use the palette of section 3 (`blender/rey_art/materials.py`).
+- **Each layer** is an orthographic render at 48 px per tile. Layers with light sources also get a glow image. Haze, a low mist tinted spore pink, and the moonlight come from the Deep Elderwood mood in section 3.
+- **Light shafts:** a thin fog lit through gaps in a hidden canopy. EEVEE only draws fog through a perspective camera, so that layer uses a far-away telephoto camera.
+- **Output:** the PNG layers and `layers.json` go to `assets/art/deep_elderwood/test/`, and a quick preview to `blender/build/preview.png` (not in git).
+- **In Godot:** `scenes/tools/art_test.tscn` stacks the layers over the real room. Each layer is a `Parallax2D` at its scroll speed. Glow images are added on top, boosted above white, so the `WorldEnvironment` glow blooms them. The move keys pan a little; attack shows the collision tiles.
+- **Tests:** the grid reader has unit tests: `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -m unittest discover blender/tests`.
+
+| Layer | Scroll | Content |
+| --- | --- | --- |
+| `sky` | 0.02 | Night gradient, a soft moon and faint stars, plus glow |
+| `far` | 0.15 | Layered firs and giant trunks, deep in the haze |
+| `mid_far` | 0.35 | Giant trunks with beards of hanging moss |
+| `light_shafts` | 0.45 | Moonlight shafts, added as light |
+| `mid` | 0.6 | Twisted trees, ferns, glowing mushrooms and fireflies, plus glow |
+| `near` | 0.85 | A massive trunk on the left, vines, seed pods and fireflies, plus glow |
+| `gameplay_back` | 1.0 | Ferns behind the walkable edges |
+| `gameplay` | 1.0 | The ground, the trunk with both branch platforms, rocks and mushrooms, plus glow |
+| `front_grass` | 1.0 | Sparse grass in front of Rey's feet |
+| `foreground` | 1.3 | Dark leaves hanging into the top corners |
+
+**Result**
+- Before: `docs/visual/step_3_1/deep.png`. After: `docs/visual/blender_test/after.png`. `after_collision.png` adds the collision tiles and Rey's size to show the art lines up with the level.
+- The test scene runs at 60 FPS (measured over 240 frames after start-up).
+
+**Limits and next steps**
+- The grid's one-tile steps show as rounded ledges. Smoother hills need slope tiles in the grid, and the smooth collision shapes of step 3.3 should be traced from the same rounded outline.
+- The giant trunks and firs are simple shapes. More detailed tree models, or CC0 assets, would add richness.
+- One screen only. A whole place needs each layer rendered across the full room, and the room builder must add the layers to the room scene.
+- Rey and the enemies aren't drawn yet (section 11.4).

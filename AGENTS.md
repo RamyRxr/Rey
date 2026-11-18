@@ -18,12 +18,14 @@ Rules for every AI agent working in this repo. Read this file fully before doing
 - Base resolution 1920x1080, fullscreen, stretch mode `viewport` (2D drawn at a fixed 1080p, then scaled, for a steady 60 FPS on high-res screens), aspect `keep`, texture filter Linear with mipmaps, HDR 2D on. No pixel snapping.
 - Level grids use 16-unit design tiles, built at 48 px in the game (x3). Rey's hitbox is 96x144 px.
 - Art direction, palette, layers and the list of art assets: `docs/visual_plan.md`.
+- Painted layers can be rendered with Blender 5.3 from the Python scripts in `blender/` (`docs/visual_plan.md`, section 13). They are typed Python with unit tests in `blender/tests/`.
 
 ## Folders
 ```
 scenes/    player/ enemies/ rooms/ boss/ ui/ tools/   (.tscn files; scenes/main.tscn is the entry scene; tools/ = dev-only scenes like map_explorer.tscn)
 scripts/   components/ states/ autoload/ tools/   (.gd files; tools/ = editor-time scripts like room_builder.gd)
-assets/    sprites/ tiles/ audio/ fonts/
+assets/    sprites/ tiles/ audio/ fonts/ art/   (art/ = painted layers, e.g. the Blender renders)
+blender/   Python scripts that build and render the painted layers in Blender (ignored by Godot via blender/.gdignore)
 docs/      GDD.md, story_bible.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
 ```
 A script that belongs to one scene lives next to it with the same name (`scenes/player/player.tscn` + `scenes/player/player.gd`). Reusable scripts (components, states, autoloads) go in `scripts/`.

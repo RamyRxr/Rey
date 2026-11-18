@@ -1,0 +1,170 @@
+{
+  "room": "deep_elderwood",
+  "pixels_per_tile": 48,
+  "screen": [
+    360.0,
+    1128.0,
+    1920.0,
+    1080.0
+  ],
+  "margin": [
+    192,
+    96
+  ],
+  "layers": [
+    {
+      "name": "sky",
+      "scroll": 0.02,
+      "size": [
+        1928,
+        1084
+      ],
+      "top_left": [
+        356.0,
+        1126.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "sky.png",
+      "glow": "sky_glow.png"
+    },
+    {
+      "name": "far",
+      "scroll": 0.15,
+      "size": [
+        1978,
+        1108
+      ],
+      "top_left": [
+        331.0,
+        1114.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "far.png"
+    },
+    {
+      "name": "mid_far",
+      "scroll": 0.35,
+      "size": [
+        2054,
+        1148
+      ],
+      "top_left": [
+        293.0,
+        1094.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "mid_far.png"
+    },
+    {
+      "name": "light_shafts",
+      "scroll": 0.45,
+      "size": [
+        2092,
+        1166
+      ],
+      "top_left": [
+        274.0,
+        1085.0
+      ],
+      "additive": true,
+      "front": false,
+      "color": "light_shafts.png"
+    },
+    {
+      "name": "mid",
+      "scroll": 0.6,
+      "size": [
+        2150,
+        1196
+      ],
+      "top_left": [
+        245.0,
+        1070.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "mid.png",
+      "glow": "mid_glow.png"
+    },
+    {
+      "name": "near",
+      "scroll": 0.85,
+      "size": [
+        2246,
+        1244
+      ],
+      "top_left": [
+        197.0,
+        1046.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "near.png",
+      "glow": "near_glow.png"
+    },
+    {
+      "name": "gameplay_back",
+      "scroll": 1.0,
+      "size": [
+        2304,
+        1272
+      ],
+      "top_left": [
+        168.0,
+        1032.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "gameplay_back.png"
+    },
+    {
+      "name": "gameplay",
+      "scroll": 1.0,
+      "size": [
+        2304,
+        1272
+      ],
+      "top_left": [
+        168.0,
+        1032.0
+      ],
+      "additive": false,
+      "front": false,
+      "color": "gameplay.png",
+      "glow": "gameplay_glow.png"
+    },
+    {
+      "name": "front_grass",
+      "scroll": 1.0,
+      "size": [
+        2304,
+        1272
+      ],
+      "top_left": [
+        168.0,
+        1032.0
+      ],
+      "additive": false,
+      "front": true,
+      "color": "front_grass.png"
+    },
+    {
+      "name": "foreground",
+      "scroll": 1.3,
+      "size": [
+        2420,
+        1330
+      ],
+      "top_left": [
+        110.0,
+        1003.0
+      ],
+      "additive": false,
+      "front": true,
+      "color": "foreground.png"
+    }
+  ]
+}
