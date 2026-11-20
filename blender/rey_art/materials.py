@@ -151,72 +151,101 @@ def set_mist(floor_z: float, height: float) -> None:
     group.nodes[MIST_HEIGHT_NODE].outputs[0].default_value = height
 
 
-def _new_material(name: str) -> tuple[bpy.types.Material, Graph]:
+def new_material(name: str) -> tuple[bpy.types.Material, Graph]:
     material = bpy.data.materials.new(name)
     tree = material.node_tree
     tree.nodes.clear()
     return material, Graph(tree)
 
 
-def _finish(g: Graph, surface: Socket, glow: object = palette.BLACK) -> None:
+def finish(g: Graph, surface: Socket, glow: object = palette.BLACK) -> None:
     group = g.node("ShaderNodeGroup", node_tree=finish_group())
     g.set(group.inputs["Surface"], surface)
     g.set(group.inputs["Glow"], glow)
     g.set(g.node("ShaderNodeOutputMaterial").inputs["Surface"], group.outputs["Shader"])
 
 
-def _principled(g: Graph, color: object, roughness: float, normal: Socket | None = None) -> Socket:
+def principled(g: Graph, color: object, roughness: float, normal: Socket | None = None) -> Socket:
     inputs: Inputs = {"Base Color": color, "Roughness": roughness, "Specular IOR Level": 0.25}
     if normal is not None:
         inputs["Normal"] = normal
     return g.node("ShaderNodeBsdfPrincipled", inputs).outputs["BSDF"]
 
 
-def _bump(g: Graph, height: Socket, strength: float, distance: float) -> Socket:
+def bump(g: Graph, height: Socket, strength: float, distance: float) -> Socket:
     return g.node("ShaderNodeBump", {"Height": height, "Strength": strength, "Distance": distance}).outputs["Normal"]
 
 
-def _moss_on_top(g: Graph, under: Socket, moss: Socket, start: float, end: float) -> Socket:
+def moss_on_top(g: Graph, under: Socket, moss: Socket, start: float, end: float) -> Socket:
     """Moss colour on surfaces that face up."""
     return g.mix(g.remap(g.normal_z(), start, end), under, moss)
 
 
-def earth() -> bpy.types.Material:
-    """Terrain: layered dark earth, a teal band under the lip that sinks into darkness, moss on top."""
-    material, g = _new_material("Earth")
+@dataclass(frozen=True)
+class GroundLook:
+    """Colours of a terrain material, from deep inside the ground to what grows on top."""
+
+    deep: Color
+    body: Color
+    streak: Color
+    lighter: Color
+    band: Color                      # The band right under a walkable lip (or above an underside).
+    top_low: Color                   # What grows on top (moss, grass): darker tone...
+    top_high: Color                  # ...and lighter tone. Use band-like colours for bare rock.
+    sparkle: Color = palette.BLACK   # Tiny glowing specks on top; black for none.
+    deep_shade: float = 0.55         # Brightness deep inside, relative to the surface.
+
+
+def ground(name: str, look: GroundLook) -> bpy.types.Material:
+    """Terrain: layered body, a lighter band under the lip that sinks into darkness, growth on top."""
+    material, g = new_material(name)
     coordinates = g.node("ShaderNodeTexCoord").outputs["Object"]
     strata = g.noise(g.stretched((0.35, 1.0, 1.4)), 1.1, 5.0, 0.55)
-    earth_color = g.ramp(strata, [(0.32, palette.ABYSS), (0.5, palette.DEEP_NIGHT), (0.62, palette.SHADOW_BLUE),
-                                  (0.75, palette.TEAL_SHADOW)])
+    body = g.ramp(strata, [(0.32, look.deep), (0.5, look.body), (0.62, look.streak), (0.75, look.lighter)])
     depth = g.attribute("surface_depth").outputs["Fac"]
-    band = g.mix(g.remap(depth, 0.15, 2.0), palette.TEAL_MID, earth_color)
+    band = g.mix(g.remap(depth, 0.15, 2.0), look.band, body)
     patches = g.remap(g.noise(coordinates, 0.12, 2.0), 0.35, 0.65, 0.75, 1.25)  # Big, soft light and dark areas.
-    earth_color = g.mix(1.0, band, g.math("MULTIPLY", g.remap(depth, 0.6, 4.0, 1.0, 0.55), patches),
-                        blend="MULTIPLY")
-    moss = g.ramp(g.noise(coordinates, 2.2), [(0.35, palette.TEAL_MID), (0.55, palette.MOSS_TEAL),
-                                              (0.78, palette.SAGE)])
-    color = _moss_on_top(g, earth_color, moss, 0.15, 0.7)
-    normal = _bump(g, g.noise(coordinates, 2.5, 8.0, 0.65), 0.5, 0.12)
-    sparkle = g.node("ShaderNodeTexVoronoi", {"Vector": coordinates, "Scale": 4.0}).outputs["Distance"]
-    glow_mask = g.math("MULTIPLY", g.remap(sparkle, 0.045, 0.0), g.remap(g.normal_z(), 0.6, 0.95))
-    glow = g.mix(glow_mask, palette.BLACK, palette.scaled(palette.SPIRIT_CYAN, 1.5))
-    _finish(g, _principled(g, color, 0.95, normal), glow)
+    shade = g.math("MULTIPLY", g.remap(depth, 0.6, 4.0, 1.0, look.deep_shade), patches)
+    body = g.mix(1.0, band, shade, blend="MULTIPLY")
+    top = g.ramp(g.noise(coordinates, 2.2), [(0.35, look.band), (0.55, look.top_low), (0.78, look.top_high)])
+    color = moss_on_top(g, body, top, 0.15, 0.7)
+    normal = bump(g, g.noise(coordinates, 2.5, 8.0, 0.65), 0.5, 0.12)
+    finish(g, principled(g, color, 0.95, normal), _sparkle(g, coordinates, look.sparkle))
     return material
 
 
-def bark() -> bpy.types.Material:
-    """Tree bark: long vertical streaks, mossy where it faces up or near the roots."""
-    material, g = _new_material("Bark")
+def _sparkle(g: Graph, coordinates: Socket, color: Color) -> object:
+    """Sparse glowing specks on surfaces that face up (spirit moss); none for black."""
+    if color == palette.BLACK:
+        return palette.BLACK
+    cells = g.node("ShaderNodeTexVoronoi", {"Vector": coordinates, "Scale": 4.0}).outputs["Distance"]
+    mask = g.math("MULTIPLY", g.remap(cells, 0.045, 0.0), g.remap(g.normal_z(), 0.6, 0.95))
+    return g.mix(mask, palette.BLACK, color)
+
+
+@dataclass(frozen=True)
+class BarkLook:
+    """Colours of bark, dark to light, and of the moss on it."""
+
+    darkest: Color
+    dark: Color
+    mid: Color
+    light: Color
+    moss_low: Color
+    moss_high: Color
+
+
+def bark(name: str, look: BarkLook) -> bpy.types.Material:
+    """Tree bark (and other wood in the wild): long streaks, mossy where it faces up or near the roots."""
+    material, g = new_material(name)
     streaks = g.stretched((1.8, 1.8, 0.22))
     grain = g.noise(streaks, 2.6, 8.0, 0.62)
-    color = g.ramp(grain, [(0.32, palette.ABYSS), (0.5, palette.DEEP_NIGHT), (0.66, palette.SHADOW_BLUE),
-                           (0.82, palette.TEAL_SHADOW)])
-    moss = g.ramp(g.noise(g.stretched((1.0, 1.0, 1.0)), 1.6), [(0.4, palette.TEAL_SHADOW),
-                                                                 (0.7, palette.MOSS_TEAL)])
+    color = g.ramp(grain, [(0.32, look.darkest), (0.5, look.dark), (0.66, look.mid), (0.82, look.light)])
+    moss = g.ramp(g.noise(g.stretched((1.0, 1.0, 1.0)), 1.6), [(0.4, look.moss_low), (0.7, look.moss_high)])
     near_ground = g.remap(g.attribute("along").outputs["Fac"], 0.12, 0.0)
     color = g.mix(g.math("MAXIMUM", near_ground, g.remap(g.normal_z(), 0.35, 0.8)), color, moss)
-    normal = _bump(g, grain, 0.7, 0.18)
-    _finish(g, _principled(g, color, 0.85, normal))
+    normal = bump(g, grain, 0.7, 0.18)
+    finish(g, principled(g, color, 0.85, normal))
     return material
 
 
@@ -232,22 +261,22 @@ class FoliageLook:
 
 def foliage(name: str, look: FoliageLook) -> bpy.types.Material:
     """Grass, ferns, leaves and moss strands: lighter toward the tips and lit from behind."""
-    material, g = _new_material(name)
+    material, g = new_material(name)
     tip = g.attribute("tip").outputs["Fac"]
     variation = g.attribute("variation").outputs["Fac"]
     color = g.mix(g.math("POWER", tip, 1.4), look.base, look.tip)
     color = g.mix(g.math("MULTIPLY", variation, 0.45), color, palette.scaled(look.base, 0.5))
-    bsdf = _principled(g, color, 0.7)
+    bsdf = principled(g, color, 0.7)
     translucent = g.node("ShaderNodeBsdfTranslucent", {"Color": color}).outputs[0]
     surface = g.node("ShaderNodeMixShader", {0: look.translucency, 1: bsdf, 2: translucent}).outputs[0]
     glow = g.mix(g.math("POWER", tip, 6.0), palette.BLACK, look.glow)
-    _finish(g, surface, glow)
+    finish(g, surface, glow)
     return material
 
 
 def mushroom() -> bpy.types.Material:
     """Glowing fungi: pale stems, caps that glow in the object's "glow_color"."""
-    material, g = _new_material("Mushroom")
+    material, g = new_material("Mushroom")
     cap = g.attribute("cap").outputs["Fac"]
     glow_color = g.attribute("glow_color", "OBJECT").outputs["Color"]
     stem = palette.mix(palette.TEAL_MID, palette.PALE_HAZE, 0.35)
@@ -255,77 +284,82 @@ def mushroom() -> bpy.types.Material:
     underside = g.remap(g.normal_z(), 0.2, -0.6, 0.45, 1.0)
     strength = g.math("MULTIPLY", cap, g.math("MULTIPLY", underside, 1.3))
     glow = g.mix(1.0, glow_color, strength, blend="MULTIPLY")
-    _finish(g, _principled(g, color, 0.5), glow)
+    finish(g, principled(g, color, 0.5), glow)
     return material
 
 
-def rock() -> bpy.types.Material:
-    """Rounded stones: cracked teal-grey, moss on top."""
-    material, g = _new_material("Rock")
+def rock(name: str, look: GroundLook) -> bpy.types.Material:
+    """Rounded stones and rock formations in a terrain's colours, with its growth on top."""
+    material, g = new_material(name)
     coordinates = g.node("ShaderNodeTexCoord").outputs["Object"]
     grain = g.noise(coordinates, 2.0, 6.0, 0.6)
-    color = g.ramp(grain, [(0.3, palette.DEEP_NIGHT), (0.55, palette.SHADOW_BLUE), (0.75, palette.TEAL_SHADOW)])
-    moss = g.ramp(g.noise(coordinates, 3.0), [(0.4, palette.TEAL_MID), (0.7, palette.SAGE)])
-    color = _moss_on_top(g, color, moss, 0.35, 0.8)
-    _finish(g, _principled(g, color, 0.9, _bump(g, grain, 0.5, 0.06)))
+    color = g.ramp(grain, [(0.3, look.body), (0.55, look.streak), (0.75, look.lighter)])
+    growth = g.ramp(g.noise(coordinates, 3.0), [(0.4, look.top_low), (0.7, look.top_high)])
+    color = moss_on_top(g, color, growth, 0.35, 0.8)
+    finish(g, principled(g, color, 0.9, bump(g, grain, 0.5, 0.06)))
     return material
 
 
-def glow_dots(color: Color, strength: float) -> bpy.types.Material:
-    """Fireflies, spores and seed pods: pure light."""
-    material, g = _new_material("GlowDots")
+def light_surface(name: str, color: Color, strength: float) -> bpy.types.Material:
+    """Pure light: fireflies, spores, seed pods, lit windows, runes."""
+    material, g = new_material(name)
     light = palette.scaled(color, strength)
     surface = g.node("ShaderNodeEmission", {"Color": light}).outputs[0]
-    _finish(g, surface, light)
+    finish(g, surface, light)
     return material
 
 
 @dataclass(frozen=True)
 class SkyLook:
-    """Where things are on the sky plane, in tiles from its centre (x right, z up)."""
+    """A sky plane's gradient and its sun or moon, in tiles from the plane's centre (x right, z up)."""
 
     half_height: float
-    moon: tuple[float, float]
-    moon_radius: float        # Radius of the soft glow around the moon.
-    star_scale: float = 0.8   # Star cells per tile.
+    stops: tuple[tuple[float, Color], ...]   # Gradient from the bottom (0) to the top (1).
+    sun: tuple[float, float]
+    sun_radius: float                        # Radius of the soft glow around the sun or moon.
+    sun_color: Color = palette.PALE_CYAN
+    stars: float = 1.0                       # How many stars show: 0 for a day sky.
+    star_scale: float = 0.8                  # Star cells per tile.
 
 
-def sky(look: SkyLook) -> bpy.types.Material:
-    """The sky plane: a night gradient, a soft moon glow and faint stars."""
-    material, g = _new_material("Sky")
+def sky(name: str, look: SkyLook) -> bpy.types.Material:
+    """The sky plane: a gradient, a soft sun or moon with a bright disc, and faint stars."""
+    material, g = new_material(name)
     coordinates = g.node("ShaderNodeTexCoord").outputs["Object"]
     height = g.remap(g.node("ShaderNodeSeparateXYZ", {"Vector": coordinates}).outputs["Z"],
                      -look.half_height, look.half_height, interpolation="LINEAR")
-    gradient = g.ramp(height, [(0.0, palette.MIST), (0.3, palette.PALE_HAZE),
-                               (0.65, palette.FAR_HAZE), (1.0, palette.SHADOW_BLUE)])
-    moon_offset = g.node("ShaderNodeVectorMath", {0: coordinates, 1: (look.moon[0], 0.0, look.moon[1])},
-                         operation="SUBTRACT").outputs[0]
-    distance = g.node("ShaderNodeVectorMath", {0: moon_offset}, operation="LENGTH").outputs["Value"]
-    halo = g.math("POWER", g.remap(distance, look.moon_radius, 0.0, interpolation="LINEAR"), 2.2)
-    disc = g.remap(distance, look.moon_radius * 0.1, look.moon_radius * 0.075)
-    color = g.mix(halo, gradient, palette.scaled(palette.PALE_CYAN, 1.3), blend="ADD")
-    stars = g.node("ShaderNodeTexVoronoi", {"Vector": coordinates, "Scale": look.star_scale})
-    star_mask = g.math("MULTIPLY", g.remap(stars.outputs["Distance"], 0.045, 0.0),
-                       g.remap(g.node("ShaderNodeSeparateColor", {"Color": stars.outputs["Color"]}).outputs[0],
-                               0.7, 0.95))
-    star_mask = g.math("MULTIPLY", star_mask, g.remap(height, 0.45, 0.9))
-    color = g.mix(star_mask, color, palette.PALE_CYAN, blend="ADD")
-    color = g.mix(disc, color, palette.scaled(palette.PALE_CYAN, 2.0))
+    color = g.ramp(height, list(look.stops))
+    offset = g.node("ShaderNodeVectorMath", {0: coordinates, 1: (look.sun[0], 0.0, look.sun[1])},
+                    operation="SUBTRACT").outputs[0]
+    distance = g.node("ShaderNodeVectorMath", {0: offset}, operation="LENGTH").outputs["Value"]
+    halo = g.math("POWER", g.remap(distance, look.sun_radius, 0.0, interpolation="LINEAR"), 2.2)
+    disc = g.remap(distance, look.sun_radius * 0.1, look.sun_radius * 0.075)
+    color = g.mix(halo, color, palette.scaled(look.sun_color, 1.3), blend="ADD")
+    if look.stars > 0.0:
+        color = g.mix(_stars(g, coordinates, height, look), color, palette.PALE_CYAN, blend="ADD")
+    color = g.mix(disc, color, palette.scaled(look.sun_color, 2.0))
     surface = g.node("ShaderNodeEmission", {"Color": color}).outputs[0]
-    _finish(g, surface, g.mix(disc, palette.BLACK, palette.scaled(palette.PALE_CYAN, 2.5)))
+    finish(g, surface, g.mix(disc, palette.BLACK, palette.scaled(look.sun_color, 2.5)))
     return material
 
 
-def silhouette(color: Color) -> bpy.types.Material:
+def _stars(g: Graph, coordinates: Socket, height: Socket, look: SkyLook) -> Socket:
+    cells = g.node("ShaderNodeTexVoronoi", {"Vector": coordinates, "Scale": look.star_scale})
+    random_value = g.node("ShaderNodeSeparateColor", {"Color": cells.outputs["Color"]}).outputs[0]
+    mask = g.math("MULTIPLY", g.remap(cells.outputs["Distance"], 0.045, 0.0), g.remap(random_value, 0.7, 0.95))
+    return g.math("MULTIPLY", g.math("MULTIPLY", mask, g.remap(height, 0.45, 0.9)), look.stars)
+
+
+def silhouette(name: str, color: Color) -> bpy.types.Material:
     """Near-black foreground shapes, lit only at their rims."""
-    material, g = _new_material("Silhouette")
-    _finish(g, _principled(g, color, 0.8))
+    material, g = new_material(name)
+    finish(g, principled(g, color, 0.8))
     return material
 
 
-def light_shafts(color: Color, density: float) -> bpy.types.Material:
+def light_shafts(name: str, color: Color, density: float) -> bpy.types.Material:
     """A thin scattering volume: it shows the light shafts of the god-ray layer."""
-    material, g = _new_material("LightShafts")
+    material, g = new_material(name)
     volume = g.node("ShaderNodeVolumePrincipled", {"Color": color, "Density": density, "Anisotropy": 0.55})
     g.set(g.node("ShaderNodeOutputMaterial").inputs["Volume"], volume.outputs[0])
     return material

@@ -1,21 +1,25 @@
 """Scene setup and rendering: one orthographic render per parallax layer, plus layers.json.
 
 Each layer is a collection. Rendering a layer hides every other layer's collection, frames an
-orthographic camera on the screen (one tile = 48 px), and writes:
-- <layer>.png: the colour layer (transparent, except the sky),
-- <layer>_glow.png: its glowing parts as light on black, for layers with has_glow.
+orthographic camera on the layer's whole extent (one tile = 48 px), and writes:
+- <layer>_<n>.webp: the colour layer (transparent, except the sky), in strips at most 4096 px wide,
+- <layer>_glow_<n>.webp: its glowing parts as light on black, for layers with has_glow.
 """
 from __future__ import annotations
 
 import json
 import math
+import os
+import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 from . import materials
-from .layout import PIXELS_PER_TILE, LayerSpec, ScreenView
+from .layout import PIXELS_PER_TILE, LayerSpec, RoomView
 from .palette import Color
 
 CAMERA_DEPTH = -200.0   # The camera's Y: in front of every layer.
@@ -26,10 +30,18 @@ LIGHTS = "Lights"
 COMPOSITOR = "ReyComposite"
 MANIFEST = "layers.json"
 HAZE_OFFSET = "haze_offset"
-VOLUME_TILE_PX = "4"   # Size of EEVEE's volume cells on screen: smaller makes sharper shafts.
+VOLUME_TILE_PX = "8"   # Size of EEVEE's volume cells on screen (the shafts are blurred anyway).
 VOLUME_SLICES = 64
 TELEPHOTO_DISTANCE = 2000.0  # So far that the fog's depth barely changes its size on screen.
 VOLUME_PADDING = 1.0
+FILE_FORMAT = "WEBP"     # About five times smaller than PNG; Godot imports it directly.
+FILE_EXTENSION = "webp"
+FILE_QUALITY = 92
+STRIP_PX = 4096          # The widest a saved image gets; wider layers are saved as several strips.
+SECTION_PAD = 64         # Extra pixels rendered on each side of a strip, then cut off.
+RENDER_SUFFIX = ".png"   # Each section renders losslessly to a temporary file first.
+PARTIAL_SUFFIX = ".part"  # Strips are written under this suffix, then renamed when complete.
+CHANNELS = 4
 
 
 def reset_scene(samples: int) -> bpy.types.Scene:
@@ -122,31 +134,38 @@ def add_point_light(collection: bpy.types.Collection, position: Vector, color: C
     return lamp
 
 
-def render_layer(scene: bpy.types.Scene, spec: LayerSpec, view: ScreenView, out_dir: Path) -> dict[str, object]:
-    """Renders one layer and returns its layers.json entry."""
+def render_layer(scene: bpy.types.Scene, spec: LayerSpec, view: RoomView, out_dir: Path,
+                 mist: tuple[float, float]) -> dict[str, object] | None:
+    """Renders one layer of a room and returns its layers.json entry; None if the layer is empty.
+
+    mist is (floor_z, height): where this layer's low mist sits (materials.set_mist).
+    """
+    collection = bpy.data.collections.get(LAYER_PREFIX + spec.name)
+    if collection is None or not collection.all_objects:
+        return None
     _show_only(scene, spec.name)
     _apply_haze(spec)
-    width, height = view.size_px(spec.scroll)
-    _frame_camera(scene, width, height, view.window.center, spec.volume_depth)
+    materials.set_mist(*mist)
+    full_width, full_height = view.size_px(spec.scroll)
+    frame = Frame(math.ceil(full_width * spec.resolution), math.ceil(full_height * spec.resolution),
+                  PIXELS_PER_TILE * spec.resolution)
     entry: dict[str, object] = {
-        "name": spec.name, "scroll": spec.scroll, "size": [width, height],
-        "top_left": list(view.top_left_px(spec.scroll)), "additive": spec.is_additive, "front": spec.is_front,
-        "color": _render_pass(scene, spec, out_dir / f"{spec.name}.png", is_glow=False),
+        "name": spec.name, "scroll": spec.scroll, "size": [full_width, full_height],
+        "scale": 1.0 / spec.resolution, "additive": spec.is_additive,
+        "front": spec.is_front, "color": _render_pass(scene, spec, out_dir, spec.name, frame, False),
     }
     if spec.has_glow:
-        entry["glow"] = _render_pass(scene, spec, out_dir / f"{spec.name}_glow.png", is_glow=True)
+        entry["glow"] = _render_pass(scene, spec, out_dir, f"{spec.name}_glow", frame, True)
     return entry
 
 
-def write_manifest(out_dir: Path, room_key: str, view: ScreenView, entries: list[dict[str, object]]) -> Path:
-    """layers.json: what Godot needs to place each layer (see scenes/tools/art_test.gd)."""
-    window = view.window
+def write_manifest(out_dir: Path, room_key: str, view: RoomView, entries: list[dict[str, object]]) -> Path:
+    """layers.json: what Godot needs to stack a room's layers (see scripts/components/room_art.gd)."""
     manifest = {
         "room": room_key,
         "pixels_per_tile": PIXELS_PER_TILE,
-        "screen": [window.left * PIXELS_PER_TILE, window.top * PIXELS_PER_TILE,
-                   window.width * PIXELS_PER_TILE, window.height * PIXELS_PER_TILE],
-        "margin": [view.margin_x, view.margin_y],
+        "room_tiles": [view.width, view.height],
+        "screen_tiles": list(view.screen),
         "layers": entries,
     }
     path = out_dir / MANIFEST
@@ -174,18 +193,34 @@ def _apply_haze(spec: LayerSpec) -> None:
         obj["mist_color"] = mist_color[:3]
 
 
-def _frame_camera(scene: bpy.types.Scene, width: int, height: int, center: tuple[float, float],
+@dataclass(frozen=True)
+class Frame:
+    """A layer image's size in rendered pixels, and how many of them make a tile."""
+
+    width: int
+    height: int
+    pixels_per_tile: float
+
+    def sections(self) -> list[tuple[int, int]]:
+        """The [left, right) pixel ranges rendered one at a time: none wider than STRIP_PX."""
+        return [(left, min(self.width, left + STRIP_PX)) for left in range(0, self.width, STRIP_PX)]
+
+
+def _frame_camera(scene: bpy.types.Scene, frame: Frame, left: int, right: int,
                   volume_depth: tuple[float, float] | None) -> None:
-    """Frames the layer: orthographic, or a telephoto camera aimed at the layer's fog volume."""
-    scene.render.resolution_x = width
-    scene.render.resolution_y = height
+    """Frames the pixel columns [left, right) of a layer: orthographic, or a telephoto camera
+    aimed at the layer's fog volume."""
+    scene.render.resolution_x = right - left
+    scene.render.resolution_y = frame.height
     camera = scene.camera
-    view_width = max(width, height) / PIXELS_PER_TILE
+    view_width = max(right - left, frame.height) / frame.pixels_per_tile
+    center_x = (left + right) / 2.0 / frame.pixels_per_tile
+    center_y = frame.height / 2.0 / frame.pixels_per_tile
     if volume_depth is None:
         camera.data.type = "ORTHO"
         camera.data.ortho_scale = view_width
         camera.data.clip_end = CAMERA_CLIP
-        camera.location = (center[0], CAMERA_DEPTH, -center[1])
+        camera.location = (center_x, CAMERA_DEPTH, -center_y)
         return
     nearest, farthest = volume_depth
     middle = (nearest + farthest) / 2.0
@@ -193,17 +228,24 @@ def _frame_camera(scene: bpy.types.Scene, width: int, height: int, center: tuple
     camera.data.sensor_fit = "AUTO"
     camera.data.lens = camera.data.sensor_width * TELEPHOTO_DISTANCE / view_width
     camera.data.clip_end = TELEPHOTO_DISTANCE + CAMERA_CLIP
-    camera.location = (center[0], middle - TELEPHOTO_DISTANCE, -center[1])
+    camera.location = (center_x, middle - TELEPHOTO_DISTANCE, -center_y)
     scene.eevee.volumetric_start = TELEPHOTO_DISTANCE - (middle - nearest) - VOLUME_PADDING
     scene.eevee.volumetric_end = TELEPHOTO_DISTANCE + (farthest - middle) + VOLUME_PADDING
 
 
-def _render_pass(scene: bpy.types.Scene, spec: LayerSpec, path: Path, is_glow: bool) -> str:
-    """Renders the colour or the glow of a layer to path and returns the file name."""
+def _render_pass(scene: bpy.types.Scene, spec: LayerSpec, out_dir: Path, stem: str, frame: Frame,
+                 is_glow: bool) -> list[dict[str, object]]:
+    """Renders the colour or the glow of a layer, one section at a time, saved as strips.
+
+    Each section is rendered with SECTION_PAD extra pixels on both sides, cut off afterwards, so
+    the painterly filter and blur see across the joins and leave no seams. Rendering sections
+    also avoids very wide renders, which crash Blender 5.3 when it writes them.
+    """
+    for old in [*out_dir.glob(f"{stem}_[0-9]*.{FILE_EXTENSION}"), out_dir / f"{stem}.{FILE_EXTENSION}"]:
+        old.unlink(missing_ok=True)
     is_black_backed = is_glow or spec.is_additive
     background = scene.world.node_tree.nodes["Background"].inputs["Strength"]
     ambient = background.default_value
-    path.unlink(missing_ok=True)  # So an old render can't pass for a new one.
     try:
         materials.set_glow_pass(is_glow)
         scene.render.film_transparent = not (is_black_backed or spec.is_opaque)
@@ -211,14 +253,61 @@ def _render_pass(scene: bpy.types.Scene, spec: LayerSpec, path: Path, is_glow: b
         if is_black_backed:
             background.default_value = 0.0
         _set_compositor(scene, 0.0 if is_glow else spec.painterly, spec.blur)
-        scene.render.filepath = str(path)
-        bpy.ops.render.render(write_still=True, scene=scene.name)
+        return [_render_strip(scene, spec, out_dir, f"{stem}_{index}", frame, section)
+                for index, section in enumerate(frame.sections())]
     finally:
         background.default_value = ambient
         materials.set_glow_pass(False)
-    if not path.is_file():
-        raise RuntimeError(f"Blender did not write {path}")
-    return path.name
+
+
+def _render_strip(scene: bpy.types.Scene, spec: LayerSpec, out_dir: Path, name: str, frame: Frame,
+                  section: tuple[int, int]) -> dict[str, object]:
+    left, right = section
+    padded_left, padded_right = max(0, left - SECTION_PAD), min(frame.width, right + SECTION_PAD)
+    _frame_camera(scene, frame, padded_left, padded_right, spec.volume_depth)
+    # Rendered outside the project, so an open Godot editor never imports a half-written file.
+    path = Path(tempfile.gettempdir()) / f"rey_{os.getpid()}_{name}{RENDER_SUFFIX}"
+    path.unlink(missing_ok=True)  # So an old render can't pass for a new one.
+    scene.render.filepath = str(path)
+    try:
+        bpy.ops.render.render(write_still=True, scene=scene.name)
+        if not path.is_file():
+            raise RuntimeError(f"Blender did not write {path}")
+        pixels = _load_pixels(path)
+    finally:
+        path.unlink(missing_ok=True)
+    file_name = f"{name}.{FILE_EXTENSION}"
+    _save_webp(pixels[:, left - padded_left:right - padded_left], out_dir / file_name)
+    return {"file": file_name, "x": left}
+
+
+def _load_pixels(path: Path) -> np.ndarray:
+    """An image's pixels as rows (bottom row first, as Blender stores them) of RGBA values."""
+    image = bpy.data.images.load(str(path), check_existing=False)
+    try:
+        width, height = image.size
+        pixels = np.empty(width * height * CHANNELS, dtype=np.float32)
+        image.pixels.foreach_get(pixels)
+    finally:
+        bpy.data.images.remove(image)
+    return pixels.reshape(height, width, CHANNELS)
+
+
+def _save_webp(pixels: np.ndarray, path: Path) -> None:
+    """Saves under a name Godot ignores, then renames: an open editor only sees finished files."""
+    height, width = pixels.shape[:2]
+    partial = path.with_name(path.name + PARTIAL_SUFFIX)
+    image = bpy.data.images.new(path.stem, width, height, alpha=True)
+    try:
+        image.pixels.foreach_set(np.ascontiguousarray(pixels).ravel())
+        image.filepath_raw = str(partial)
+        image.file_format = FILE_FORMAT
+        image.save(quality=FILE_QUALITY)
+    finally:
+        bpy.data.images.remove(image)
+    if not partial.is_file():
+        raise RuntimeError(f"Blender did not write {partial}")
+    os.replace(partial, path)
 
 
 def _set_compositor(scene: bpy.types.Scene, painterly: float, blur: float) -> None:
@@ -230,7 +319,8 @@ def _set_compositor(scene: bpy.types.Scene, painterly: float, blur: float) -> No
     g = materials.Graph(tree)
     image = g.node("CompositorNodeRLayers").outputs["Image"]
     if painterly > 0.0:
-        image = g.node("CompositorNodeKuwahara", {"Image": image, "Size": painterly}).outputs["Image"]
+        image = g.node("CompositorNodeKuwahara", {"Image": image, "Size": painterly,
+                                                  "High Precision": True}).outputs["Image"]  # No banding.
     if blur > 0.0:
         image = g.node("CompositorNodeBlur", {"Image": image, "Size": (blur, blur)}).outputs["Image"]
     g.set(g.node("NodeGroupOutput").inputs[0], image)

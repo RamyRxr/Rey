@@ -168,13 +168,47 @@ class RoomGrid:
         fill = left_fill + (right_fill - left_fill) * (x - column)
         return min(float(MAX_SURFACE_SEARCH), max(0.0, y - (top + 1.0 - fill)))
 
-    def surface_below(self, x: float, y: float) -> float | None:
+    def ceiling_depth(self, x: float, y: float) -> float:
+        """How far a point inside an overhead mass is above the open space under it, in tiles.
+
+        Capped at MAX_SURFACE_SEARCH, like surface_depth().
+        """
+        column, row = math.floor(x), math.floor(y)
+        if not self.is_ground(column, row):
+            return 0.0
+        bottom = row
+        while bottom - row < MAX_SURFACE_SEARCH and self.is_ground(column, bottom + 1):
+            bottom += 1
+        return min(float(MAX_SURFACE_SEARCH), max(0.0, bottom + 1.0 - y))
+
+    def is_overhead(self, x: int, y: int) -> bool:
+        """Whether a solid cell hangs over open space (a ceiling, or a wall's upper part) rather
+        than being ground under it: its nearest open cell is below it, not above."""
+        return self._open_distance(x, y, 1) < self._open_distance(x, y, -1)
+
+    def _open_distance(self, x: int, y: int, step: int) -> int:
+        """Cells from (x, y) to the first open one, going down (step 1) or up (step -1)."""
+        for distance in range(1, MAX_SURFACE_SEARCH + 1):
+            if not self.is_ground(x, y + step * distance):
+                return distance
+        return MAX_SURFACE_SEARCH + 1
+
+    def cells(self, characters: str, window: Window | None = None) -> list[tuple[int, int]]:
+        """Every cell holding one of the characters, in reading order (in the window, if given)."""
+        rows = range(self.height) if window is None else window.rows()
+        columns = range(self.width) if window is None else window.columns()
+        return [(x, y) for y in rows if 0 <= y < self.height
+                for x in columns if 0 <= x < self.width and self.rows[y][x] in characters]
+
+    def surface_below(self, x: float, y: float, include_platforms: bool = False) -> float | None:
         """The y of the first ground surface at or below the point (x, y); None if there is none.
 
-        Thin platforms are skipped: this finds the ground that props and plants stand on.
+        Thin platforms are skipped unless include_platforms is set (for props that stand on them).
         """
         column = math.floor(x)
         for row in range(max(math.floor(y), 0), self.height):
+            if include_platforms and self.char_at(column, row) == PLATFORM:
+                return float(row)
             profile = GROUND_PROFILES.get(self.char_at(column, row))
             if profile is None:
                 continue

@@ -1,0 +1,219 @@
+{
+  "room": "west_village",
+  "pixels_per_tile": 48,
+  "room_tiles": [
+    120.0,
+    34.0
+  ],
+  "screen_tiles": [
+    40.0,
+    22.5
+  ],
+  "layers": [
+    {
+      "name": "sky",
+      "scroll": 0.02,
+      "size": [
+        1997,
+        1092
+      ],
+      "scale": 2.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "sky_0.webp",
+          "x": 0
+        }
+      ],
+      "glow": [
+        {
+          "file": "sky_glow_0.webp",
+          "x": 0
+        }
+      ]
+    },
+    {
+      "name": "far",
+      "scroll": 0.15,
+      "size": [
+        2496,
+        1163
+      ],
+      "scale": 2.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "far_0.webp",
+          "x": 0
+        }
+      ]
+    },
+    {
+      "name": "mid_far",
+      "scroll": 0.35,
+      "size": [
+        3264,
+        1274
+      ],
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "mid_far_0.webp",
+          "x": 0
+        }
+      ]
+    },
+    {
+      "name": "light_shafts",
+      "scroll": 0.45,
+      "size": [
+        3648,
+        1329
+      ],
+      "scale": 1.0,
+      "additive": true,
+      "front": false,
+      "color": [
+        {
+          "file": "light_shafts_0.webp",
+          "x": 0
+        }
+      ]
+    },
+    {
+      "name": "mid",
+      "scroll": 0.6,
+      "size": [
+        4224,
+        1412
+      ],
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "mid_0.webp",
+          "x": 0
+        },
+        {
+          "file": "mid_1.webp",
+          "x": 4096
+        }
+      ],
+      "glow": [
+        {
+          "file": "mid_glow_0.webp",
+          "x": 0
+        },
+        {
+          "file": "mid_glow_1.webp",
+          "x": 4096
+        }
+      ]
+    },
+    {
+      "name": "near",
+      "scroll": 0.85,
+      "size": [
+        5184,
+        1550
+      ],
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "near_0.webp",
+          "x": 0
+        },
+        {
+          "file": "near_1.webp",
+          "x": 4096
+        }
+      ],
+      "glow": [
+        {
+          "file": "near_glow_0.webp",
+          "x": 0
+        },
+        {
+          "file": "near_glow_1.webp",
+          "x": 4096
+        }
+      ]
+    },
+    {
+      "name": "gameplay",
+      "scroll": 1.0,
+      "size": [
+        5760,
+        1632
+      ],
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
+      "color": [
+        {
+          "file": "gameplay_0.webp",
+          "x": 0
+        },
+        {
+          "file": "gameplay_1.webp",
+          "x": 4096
+        }
+      ],
+      "glow": [
+        {
+          "file": "gameplay_glow_0.webp",
+          "x": 0
+        },
+        {
+          "file": "gameplay_glow_1.webp",
+          "x": 4096
+        }
+      ]
+    },
+    {
+      "name": "front_grass",
+      "scroll": 1.0,
+      "size": [
+        5760,
+        1632
+      ],
+      "scale": 1.0,
+      "additive": false,
+      "front": true,
+      "color": [
+        {
+          "file": "front_grass_0.webp",
+          "x": 0
+        },
+        {
+          "file": "front_grass_1.webp",
+          "x": 4096
+        }
+      ]
+    },
+    {
+      "name": "foreground",
+      "scroll": 1.25,
+      "size": [
+        6720,
+        1770
+      ],
+      "scale": 2.0,
+      "additive": false,
+      "front": true,
+      "color": [
+        {
+          "file": "foreground_0.webp",
+          "x": 0
+        }
+      ]
+    }
+  ]
+}

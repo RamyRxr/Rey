@@ -1,4 +1,4 @@
-"""A quick preview: stacks the rendered layers as Godot would at the test camera.
+"""A quick preview: stacks a room's rendered layers as Godot would, for one camera position.
 
 It is only for judging the look while working in Blender; the real result is the capture
 from Godot. Like Godot with HDR 2D, it blends in linear colour, adds each glow image right
@@ -14,30 +14,52 @@ import numpy as np
 CHANNELS = 4
 BLOOM_RADIUS = 16       # Box-blur radius in px; three passes approximate a Gaussian.
 BLOOM_PASSES = 3
-GLOW_BOOST = 1.8        # Matches glow_boost in scenes/tools/art_test.gd.
-BLOOM_THRESHOLD = 1.0   # Matches glow_threshold there.
+GLOW_BOOST = 1.8        # Matches GLOW_BOOST in scripts/tools/room_builder.gd.
+BLOOM_THRESHOLD = 1.0   # Matches GLOW_THRESHOLD in scripts/components/room_art.gd.
 BLOOM_STRENGTH = 0.9
 _SRGB_KNEE = 0.04045
 _LINEAR_KNEE = 0.0031308
 
 
-def write_preview(out_dir: Path, manifest: dict[str, object], path: Path) -> Path:
-    width, height = (int(value) for value in manifest["screen"][2:])
-    margin_x, margin_y = manifest["margin"]
+def write_preview(out_dir: Path, manifest: dict[str, object], camera: tuple[float, float], path: Path) -> Path:
+    """One screen of a room, with the camera's top-left at camera (room tiles)."""
+    pixels_per_tile = int(manifest["pixels_per_tile"])
+    screen = manifest["screen_tiles"]
+    width, height = round(screen[0] * pixels_per_tile), round(screen[1] * pixels_per_tile)
     canvas = np.zeros((height, width, 3), dtype=np.float32)
     for layer in manifest["layers"]:
-        crop = _crop_box(layer, margin_x, margin_y, width, height)
-        pixels = _load(out_dir / layer["color"])[crop]
+        scroll, scale = float(layer["scroll"]), round(float(layer.get("scale", 1.0)))
+        left, top = round(camera[0] * scroll * pixels_per_tile), round(camera[1] * scroll * pixels_per_tile)
+        pixels = _crop(_load_strips(out_dir, layer["color"]), left, top, width, height, scale)
         if layer["additive"]:
             canvas += pixels[..., :3]
         else:
             alpha = pixels[..., 3:4]
             canvas = canvas * (1.0 - alpha) + pixels[..., :3] * alpha
         if "glow" in layer:
-            canvas += _load(out_dir / layer["glow"])[crop][..., :3] * GLOW_BOOST
+            canvas += _crop(_load_strips(out_dir, layer["glow"]), left, top, width, height, scale)[..., :3] \
+                * GLOW_BOOST
     canvas += _blur(np.maximum(canvas - BLOOM_THRESHOLD, 0.0)) * BLOOM_STRENGTH
     _save(_to_srgb(np.clip(canvas, 0.0, 1.0)), path)
     return path
+
+
+def _crop(image: np.ndarray, left: int, top: int, width: int, height: int, scale: int) -> np.ndarray:
+    """A screen-sized piece of an image drawn scale times its size, padded where the image ends."""
+    if scale > 1:
+        image = image[top // scale:(top + height) // scale + 1, left // scale:(left + width) // scale + 1]
+        image = np.repeat(np.repeat(image, scale, axis=0), scale, axis=1)
+        top, left = top % scale, left % scale
+    piece = np.zeros((height, width, CHANNELS), dtype=np.float32)
+    part = image[top:top + height, left:left + width]
+    piece[:part.shape[0], :part.shape[1]] = part
+    return piece
+
+
+def _load_strips(out_dir: Path, strips: list[dict[str, object]]) -> np.ndarray:
+    """A layer image put back together from its strips (left to right)."""
+    ordered = sorted(strips, key=lambda strip: int(strip["x"]))
+    return np.concatenate([_load(out_dir / str(strip["file"])) for strip in ordered], axis=1)
 
 
 def _to_linear(srgb: np.ndarray) -> np.ndarray:
@@ -46,14 +68,6 @@ def _to_linear(srgb: np.ndarray) -> np.ndarray:
 
 def _to_srgb(linear: np.ndarray) -> np.ndarray:
     return np.where(linear <= _LINEAR_KNEE, linear * 12.92, 1.055 * np.power(linear, 1.0 / 2.4) - 0.055)
-
-
-def _crop_box(layer: dict[str, object], margin_x: int, margin_y: int, width: int,
-              height: int) -> tuple[slice, slice]:
-    """The part of a layer image that the test camera sees."""
-    scroll = float(layer["scroll"])
-    left, top = round(margin_x * scroll), round(margin_y * scroll)
-    return slice(top, top + height), slice(left, left + width)
 
 
 def _load(path: Path) -> np.ndarray:

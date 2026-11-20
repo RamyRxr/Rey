@@ -2,6 +2,8 @@ extends Node2D
 ## Map explorer: fly a camera through the demo map at exactly the player's view size.
 ##
 ## A development tool, not part of the game. Open scenes/tools/map_explorer.tscn and press F6.
+## Places with painted layers (assets/art/) show them, with glow. Only the place the camera is in
+## shows its backgrounds, so neighbouring places' skies don't overlap.
 ## Controls use the game's input actions:
 ## - move_left / move_right / up / down: move the camera (hold roll to go faster)
 ## - interact / heal: jump to the next / previous place
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_title = _create_hud()
 	_overview_zoom = _fit_zoom()
 	_apply_terrain_visibility()
+	add_child(RoomArt.make_glow())
 	_jump_to_room(0)
 
 
@@ -217,6 +220,7 @@ func _toggle_overview() -> void:
 		_camera.zoom = Vector2(_overview_zoom, _overview_zoom)
 		_camera.position = _world_rect.get_center()
 		_set_limits(NO_LIMITS)
+		_show_room_art(null)
 	else:
 		_camera.zoom = Vector2(_player_zoom, _player_zoom)
 		_camera.position = _return_position
@@ -234,11 +238,20 @@ func _update_room_limits() -> void:
 	if room == _limited_room:
 		return
 	_limited_room = room
+	_show_room_art(room)
 	if room == null:
 		_set_limits(NO_LIMITS)
 	else:
 		_set_limits(Rect2i(_room_rect(room)))
 		_room_index = _rooms.find(room)
+
+
+## Shows the backgrounds of one place (null: none) and hides the others'.
+func _show_room_art(current: Node2D) -> void:
+	for room: Node2D in _rooms:
+		var art: RoomArt = room.get_node_or_null("Art") as RoomArt
+		if art != null:
+			art.set_backgrounds_visible(room == current)
 
 
 func _set_limits(bounds: Rect2i) -> void:

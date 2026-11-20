@@ -245,41 +245,48 @@ For each step: make one focused change, capture screenshots, critique them again
 
 The quality of the final look depends mostly on the painted art. Steps 1 and 4–7 are code and can make big progress right away. Steps 2, 3 and 8 need the assets in section 11.
 
-## 13. Blender pipeline (tested on the Deep Elderwood)
+## 13. Blender pipeline (every place of the demo)
 
-Tested on 2026-11-18. Instead of painting or generating every image, Blender builds a place in 3D from its level grid and renders it as the layers of section 4. The game itself stays 2D.
+Blender builds each place in 3D from its level grid and renders it as the layers of section 4. The game itself stays 2D. First tested on one Deep Elderwood screen (2026-11-18; before: `docs/visual/step_3_1/deep.png`, after: `docs/visual/blender_test/after.png`), then extended to whole rooms for all ten places.
+
+**Build the art.** From the project folder (a few minutes per place):
+- Every place: `blender -b --factory-startup --python blender/build_places.py -- --all`
+- One place: `... -- --place deep_elderwood`. Other options: `--only LAYER` (re-render one layer), `--samples N`, `--save-blend PATH` (open the 3D scene in Blender).
+- Then add the layers to the rooms: `godot --headless --path . --import` and `godot --headless --path . --script res://scripts/tools/room_builder.gd`.
 
 **How it works**
-- `blender/build_deep_elderwood_test.py` builds one screen of the Deep Elderwood (the "deep" spot of `docs/visual`: tiles x 7.5–47.5, y 23.5–46) and renders it in about 30 seconds. Run it from the project folder:
-  `blender -b --factory-startup --python blender/build_deep_elderwood_test.py`
-  Options after `--`: `--only LAYER` (re-render one layer), `--samples N`, `--save-blend PATH` (to open the scene in Blender).
-- **Ground:** the room grid's solid tiles are merged into one rounded mesh (`blender/rey_art/terrain.py`), so the walkable tops follow the collision. A teal band under each lip fades into dark earth.
-- **Everything else is made by code** (`blender/rey_art/flora.py`): trees, the trunk and branch platforms, grass, ferns, moss, mushrooms, rocks, leaves and fireflies. The materials use the palette of section 3 (`blender/rey_art/materials.py`).
-- **Each layer** is an orthographic render at 48 px per tile. Layers with light sources also get a glow image. Haze, a low mist tinted spore pink, and the moonlight come from the Deep Elderwood mood in section 3.
-- **Light shafts:** a thin fog lit through gaps in a hidden canopy. EEVEE only draws fog through a perspective camera, so that layer uses a far-away telephoto camera.
-- **Output:** the PNG layers and `layers.json` go to `assets/art/deep_elderwood/test/`, and a quick preview to `blender/build/preview.png` (not in git).
-- **In Godot:** `scenes/tools/art_test.tscn` stacks the layers over the real room. Each layer is a `Parallax2D` at its scroll speed. Glow images are added on top, boosted above white, so the `WorldEnvironment` glow blooms them. The move keys pan a little; attack shows the collision tiles.
-- **Tests:** the grid reader has unit tests: `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -m unittest discover blender/tests`.
+- **Whole rooms.** A layer that scrolls at speed s covers one screen plus s times the camera's travel across the room (`blender/rey_art/layout.py`, `RoomView`), so far layers stay small and the gameplay layer covers the room exactly.
+- **The grid drives everything.** The solid tiles become rounded terrain (`terrain.py`), split into ground (open space above) and overhead masses (ceilings and upper walls, drawn as leafy canopy outdoors, rock in caves, stone blocks in halls). Grass, moss and fungi grow on the walkable tops, moss, roots and stalactites hang from the undersides, and the thin platforms become mossy branches, planks, roots or stone slabs.
+- **Markers become props:** lore tablets (`L`), the save crystal (`S`), the bug nest (`B`), relics on pedestals (`U`, `W`, `M`), the trapdoor (`D`), the breakable wall (`X`), brambles (`^`), water (`~`) and the lookout (`O`).
+- **Each place has a style** (`places.py`): the palette and mood of section 3, its lights, fog and low mist, its sky (or a cave wall), its family of scenery and its landmarks (the village's houses, watchtower and big tree, the farm's windmill, haystack and fences, the cellar's shelves and lantern).
+- **Scenery by family** (`scenery.py`): forest (Elderwood Edge, Deep Elderwood), canopy (Treetop Path), open land (West Village, Farmlands), cave (Bug Nest, The Cliff, Secret room), hall (Old Shrine) and cellar (Hidden room). The gameplay and front layers are in `stage.py`.
+- **Light shafts** are fog lit through gaps in a hidden canopy, or through single openings in a ceiling (the nest's hole, the shrine's beam on the pit, the cellar's trapdoor). EEVEE only draws fog through a perspective camera, so that layer uses a far-away telephoto camera.
+- **Output:** `assets/art/<place>/` holds the layers as WebP (about five times smaller than PNG) and `layers.json`. Preview screens go to `blender/build/` (not in git).
+- **In Godot:** `scripts/tools/room_builder.gd` adds an `Art` node (`scripts/components/room_art.gd`) to each room scene: one `Parallax2D` per layer, with its glow image added on top and boosted above white so a `WorldEnvironment` glow blooms it. The gray tiles are hidden but still collide. The map explorer shows the art with glow, and only the backgrounds of the place the camera is in.
+- **Tests:** `/Applications/Blender.app/Contents/Resources/5.3/python/bin/python3.13 -m unittest discover blender/tests`.
 
 | Layer | Scroll | Content |
 | --- | --- | --- |
-| `sky` | 0.02 | Night gradient, a soft moon and faint stars, plus glow |
-| `far` | 0.15 | Layered firs and giant trunks, deep in the haze |
-| `mid_far` | 0.35 | Giant trunks with beards of hanging moss |
-| `light_shafts` | 0.45 | Moonlight shafts, added as light |
-| `mid` | 0.6 | Twisted trees, ferns, glowing mushrooms and fireflies, plus glow |
-| `near` | 0.85 | A massive trunk on the left, vines, seed pods and fireflies, plus glow |
-| `gameplay_back` | 1.0 | Ferns behind the walkable edges |
-| `gameplay` | 1.0 | The ground, the trunk with both branch platforms, rocks and mushrooms, plus glow |
-| `front_grass` | 1.0 | Sparse grass in front of Rey's feet |
-| `foreground` | 1.3 | Dark leaves hanging into the top corners |
+| `sky` | 0.02 | Sky with its sun or moon (or the far wall of a cave or hall), plus glow |
+| `far` | 0.15 | Distant firs, hills, canopy tops, rock columns or arches, deep in the haze |
+| `mid_far` | 0.35 | Giant trunks with hanging moss, big trees, the windmill, columns |
+| `light_shafts` | 0.45 | Light shafts, added as light (places with a light source) |
+| `mid` | 0.6 | Trees, houses, fields, stalactites, crystals, broken columns, fireflies, plus glow |
+| `near` | 0.85 | Big trunks, lanterns, rock columns or great columns framing the view, plus glow |
+| `gameplay` | 1.0 | The terrain, platforms, props and landmarks, plus glow |
+| `front_grass` | 1.0 | Sparse grass in front of Rey's feet (outdoors) |
+| `foreground` | 1.25 | Dark leaves or stalactites hanging into the top of the screen |
 
-**Result**
-- Before: `docs/visual/step_3_1/deep.png`. After: `docs/visual/blender_test/after.png`. `after_collision.png` adds the collision tiles and Rey's size to show the art lines up with the level.
-- The test scene runs at 60 FPS (measured over 240 frames after start-up).
+**Result (2026-11-19)**
+- All ten places render in Godot with their painted layers: `docs/visual/blender_map/` has one screen of each place (`01_west_village.png` to `10_hidden_room.png`), and `before_after.png` pairs the old pixel concepts (left) with the new art (right) at the six spots of `docs/visual/step_3_1/`.
+- The map explorer holds 60 FPS with every place loaded (measured over 240 frames after start-up at three spots). It uses about 3 GB of video memory, because it loads all ten rooms with uncompressed textures; the game loads one room at a time.
+- The art is 9.4 MB of WebP strips for the whole demo (in Git LFS).
+- Blender 5.3 quirks the build works around: renders about 9600 px wide crash it, its WebP writer corrupts images wider than about 8000 px, and several places in one process run the GPU out of memory. So each layer renders in padded sections saved as strips at most 4096 px wide, and each place builds in its own Blender process. Renders are written outside the project and strips under a temporary name, so an open Godot editor never imports a half-written file.
 
 **Limits and next steps**
+- Video memory: VRAM-compressed texture imports (BPTC) would cut the textures to about a quarter. It is a project-wide import setting, to decide before the game loads several rooms at once.
+- The whole-map view of the map explorer shows only the gameplay layers: parallax backgrounds can't be placed for a camera that far out.
+- The game's main scene needs `RoomArt.make_glow()` (a `WorldEnvironment` with glow) when it starts showing rooms, or the glow images show as flat white.
 - The grid's one-tile steps show as rounded ledges. Smoother hills need slope tiles in the grid, and the smooth collision shapes of step 3.3 should be traced from the same rounded outline.
-- The giant trunks and firs are simple shapes. More detailed tree models, or CC0 assets, would add richness.
-- One screen only. A whole place needs each layer rendered across the full room, and the room builder must add the layers to the room scene.
+- The props are simple shapes, so the haze, light and painterly filter carry the look. Detailed models (or CC0 assets) would add richness where the camera lingers.
 - Rey and the enemies aren't drawn yet (section 11.4).

@@ -18,6 +18,14 @@ const GRIDS_DIR: String = "res://docs/maps/rooms/"
 const SCENES_DIR: String = "res://scenes/rooms/"
 const TILESET_PATH: String = "res://assets/tiles/graybox_tileset.tres"
 const CONCEPTS_DIR: String = "res://assets/concepts/"
+## Painted layers rendered by blender/build_places.py, one folder per place, with a layers.json.
+const ART_DIR: String = "res://assets/art/"
+const ART_MANIFEST: String = "layers.json"
+const ROOM_ART_SCRIPT: String = "res://scripts/components/room_art.gd"
+const ART_BACK_Z: int = -30  ## Art layers behind Rey are drawn from here up, back to front.
+const ART_FRONT_Z: int = 30  ## Art layers in front of Rey (grass, framing) from here up.
+## Glow images are drawn this much brighter than white, so a WorldEnvironment glow blooms them.
+const GLOW_BOOST: float = 1.8
 const WORLD_SCENE_PATH: String = "res://scenes/rooms/demo_world.tscn"
 
 ## Pixels per design tile in the game. The grids use 16-unit tiles, built x3 for 1080p.
@@ -77,6 +85,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_design_scale = float(TILE_SIZE) / design_tile
+	var rooms: Array = world["rooms"]
+	if not _all_art_valid(rooms):
+		quit(1)
+		return
 	var tile_set: TileSet = _build_tileset()
 	var error: Error = ResourceSaver.save(tile_set, TILESET_PATH, ResourceSaver.FLAG_CHANGE_PATH)
 	if error != OK:
@@ -84,7 +96,6 @@ func _initialize() -> void:
 		quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(SCENES_DIR)
-	var rooms: Array = world["rooms"]
 	for room: Dictionary in rooms:
 		if not _build_and_save_room(room, tile_set):
 			quit(1)
@@ -222,6 +233,8 @@ func _build_and_save_room(room: Dictionary, tile_set: TileSet) -> bool:
 	if rows.is_empty():
 		return false
 	var room_root: Node2D = _build_room(room, rows, tile_set)
+	if room_root == null:
+		return false
 	var terrain: TileMapLayer = room_root.get_node("Terrain")
 	print("Built %s: %d tiles" % [room["name"], terrain.get_used_cells().size()])
 	var saved: bool = _save_scene(room_root, _scene_path(str(room["key"])))
@@ -238,15 +251,25 @@ func _exits_valid(room: Dictionary) -> bool:
 	return true
 
 
+## The room's scene, or null if its painted layers exist but can't be used.
 func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -> Node2D:
 	var room_root: Node2D = Node2D.new()
 	room_root.name = str(room["key"]).to_pascal_case()
 	_set_room_meta(room_root, room)
-	var concept: Sprite2D = _concept_sprite(str(room["key"]))
-	if concept != null:
+	var key: String = str(room["key"])
+	var has_art: bool = FileAccess.file_exists(_art_folder(key) + ART_MANIFEST)
+	var art: Node2D = _build_art(room) if has_art else null
+	if has_art and art == null:
+		room_root.free()
+		return null
+	var concept: Sprite2D = null if has_art else _concept_sprite(key)
+	if art != null:
+		room_root.add_child(art)
+	elif concept != null:
 		room_root.add_child(concept)
 	var terrain: TileMapLayer = _new_layer("Terrain", tile_set)
-	terrain.modulate = TERRAIN_OVER_CONCEPT if concept != null else Color(str(room["color"]))
+	terrain.modulate = TERRAIN_OVER_CONCEPT if has_art or concept != null else Color(str(room["color"]))
+	terrain.visible = not has_art  # The painted layers replace the gray tiles, which still collide.
 	room_root.add_child(terrain)
 	var markers: Node2D = _new_group("Markers")
 	room_root.add_child(markers)
@@ -413,6 +436,127 @@ func _overview_camera(extent: Vector2) -> Camera2D:
 	var fit: float = minf(viewport.x / extent.x, viewport.y / extent.y)
 	camera.zoom = Vector2(fit, fit)
 	return camera
+
+
+# --- Painted layers -------------------------------------------------------
+
+func _art_folder(key: String) -> String:
+	return ART_DIR + key + "/"
+
+
+## Builds every room's painted layers once before anything is saved, so a broken or outdated
+## layers.json stops the build before it can leave some rooms rebuilt and others not.
+func _all_art_valid(rooms: Array) -> bool:
+	var is_valid: bool = true
+	for room: Dictionary in rooms:
+		if not FileAccess.file_exists(_art_folder(str(room["key"])) + ART_MANIFEST):
+			continue
+		var art: Node2D = _build_art(room)
+		if art == null:
+			is_valid = false
+		else:
+			art.free()
+	return is_valid
+
+
+## An "Art" node (RoomArt) with one Parallax2D per layer in the place's layers.json; null on errors.
+func _build_art(room: Dictionary) -> Node2D:
+	var key: String = str(room["key"])
+	var path: String = _art_folder(key) + ART_MANIFEST
+	var manifest: Dictionary = _read_json(path)
+	var layers: Variant = manifest.get("layers")
+	if not layers is Array or (layers as Array).is_empty():
+		push_error("%s has no layers" % path)
+		return null
+	if not _art_fits_room(manifest, room, path):
+		return null
+	var script: Script = load(ROOM_ART_SCRIPT) as Script
+	if script == null:
+		push_error("Could not load %s" % ROOM_ART_SCRIPT)
+		return null
+	var art: Node2D = Node2D.new()
+	art.name = "Art"
+	art.set_script(script)
+	var additive: CanvasItemMaterial = CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var counts: Dictionary = {true: 0, false: 0}
+	for entry: Variant in layers:
+		var layer: Parallax2D = _art_layer(entry, _art_folder(key), additive)
+		if layer == null:
+			art.free()
+			return null
+		var is_front: bool = bool((entry as Dictionary).get("front", false))
+		layer.z_index = (ART_FRONT_Z if is_front else ART_BACK_Z) + int(counts[is_front])
+		counts[is_front] = int(counts[is_front]) + 1
+		art.add_child(layer)
+	return art
+
+
+## Whether layers.json was rendered for this room's grid size and tile size.
+func _art_fits_room(manifest: Dictionary, room: Dictionary, path: String) -> bool:
+	var size: Variant = manifest.get("room_tiles")
+	var expected: Vector2i = Vector2i(int(room["width"]), int(room["height"]))
+	if not size is Array or (size as Array).size() != 2 or Vector2i(int(size[0]), int(size[1])) != expected:
+		push_error("%s was rendered for a room of %s tiles, but the grid is %s: render it again" % [path, size, expected])
+		return false
+	if int(manifest.get("pixels_per_tile", 0)) != TILE_SIZE:
+		push_error("%s was rendered at %s px per tile, not %d: render it again" % [path, manifest.get("pixels_per_tile"),
+				TILE_SIZE])
+		return false
+	return true
+
+
+func _art_layer(entry: Variant, folder: String, additive: CanvasItemMaterial) -> Parallax2D:
+	if not entry is Dictionary or not (entry as Dictionary).has_all(["name", "scroll", "color"]):
+		push_error("A layer in %s%s is missing its name, scroll or color" % [folder, ART_MANIFEST])
+		return null
+	var layer_data: Dictionary = entry as Dictionary
+	var layer: Parallax2D = Parallax2D.new()
+	layer.name = str(layer_data["name"]).to_pascal_case()
+	var scroll: float = float(layer_data["scroll"])
+	layer.scroll_scale = Vector2(scroll, scroll)
+	var is_additive: bool = bool(layer_data.get("additive", false))
+	var scale: float = float(layer_data.get("scale", 1.0))  # Soft layers are rendered smaller.
+	var is_built: bool = _add_strips(layer, layer_data["color"], folder, additive if is_additive else null, 1.0, scale)
+	if is_built and layer_data.has("glow"):
+		is_built = _add_strips(layer, layer_data["glow"], folder, additive, GLOW_BOOST, scale)
+	if not is_built:
+		layer.free()
+		return null
+	return layer
+
+
+## One sprite per strip of a layer image (wide layers are saved in strips); false on errors.
+func _add_strips(layer: Parallax2D, strips: Variant, folder: String, material: CanvasItemMaterial,
+		brightness: float, scale: float) -> bool:
+	if not strips is Array or (strips as Array).is_empty():
+		push_error("The %s layer in %s%s has no image strips" % [layer.name, folder, ART_MANIFEST])
+		return false
+	for strip: Variant in strips:
+		if not strip is Dictionary or not (strip as Dictionary).has_all(["file", "x"]):
+			push_error("A strip of the %s layer in %s%s needs a file and an x" % [layer.name, folder, ART_MANIFEST])
+			return false
+		var sprite: Sprite2D = _art_sprite(folder + str(strip["file"]), material, brightness, scale)
+		if sprite == null:
+			return false
+		sprite.position = Vector2(float(strip["x"]) * scale, 0.0)
+		layer.add_child(sprite)
+	return true
+
+
+func _art_sprite(path: String, material: CanvasItemMaterial, brightness: float, scale: float) -> Sprite2D:
+	var texture: Texture2D = load(path) as Texture2D
+	if texture == null:
+		push_error("Could not load %s (import the project first)" % path)
+		return null
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.name = path.get_file().get_basename().to_pascal_case()
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.scale = Vector2(scale, scale)
+	sprite.self_modulate = Color(brightness, brightness, brightness)
+	sprite.material = material
+	return sprite
 
 
 # --- Helpers ---------------------------------------------------------------

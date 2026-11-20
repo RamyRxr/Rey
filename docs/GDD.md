@@ -154,7 +154,7 @@ A *room* in this doc is any place the player moves through, indoors or outdoors,
 
 ## 12. Level layout
 
-Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept (now a placeholder until the HD art in [visual_plan.md](visual_plan.md) exists), and then turned into a tile grid:
+Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept, and then turned into a tile grid. The HD art of every place is now rendered in Blender from its grid ([visual_plan.md](visual_plan.md), section 13):
 
 - [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
 - [maps/demo_layout.svg](maps/demo_layout.svg): all ten grids fitted together where they sit in the world.
@@ -240,13 +240,13 @@ In total that's about 33 screens of space.
 The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts/tools/room_builder.gd` builds the places from the grids:
 
 - `scenes/rooms/<place>.tscn`: one scene per place, with these nodes:
-  - `TempConceptReference`: the pixel-art concept, scaled x3, as a placeholder until the HD layers exist
-  - `Terrain`: the gray-box tiles, drawn see-through over the concept
+  - `Art`: the painted layers from `assets/art/<place>/` (rendered by `blender/build_places.py`), one `Parallax2D` per layer. Places without art show the pixel concept instead (`TempConceptReference`)
+  - `Terrain`: the gray-box tiles. Hidden under the painted layers but still colliding
   - `Markers`: start, villagers, enemies, pickups
   - `AttackOnly`: the soldiers, Kobo and the fire wall, hidden until the attack
   - `Exits`: an area at each opening, with the place it leads to and where Rey arrives
 - `scenes/rooms/demo_world.tscn`: every place fitted together. Open it and press F6 to see the whole map.
-- `scenes/tools/map_explorer.tscn`: a development tool for flying a camera through the map at the player's view size (640 x 360). Like the game camera, the view stops at the edges of the place you're in, and a ghost shows Rey's size. Open it and press F6. Controls:
+- `scenes/tools/map_explorer.tscn`: a development tool for flying a camera through the map at the player's view size (1920 x 1080). Like the game camera, the view stops at the edges of the place you're in, and a ghost shows Rey's size. It shows the painted layers with glow, and the backgrounds of the place you're in. Open it and press F6. Controls:
   - **Move:** WASD or the arrow keys. Hold Shift to go faster.
   - **Places:** E for the next place, Q for the previous one.
   - **Whole map:** Space switches to it and back.

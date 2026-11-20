@@ -140,8 +140,40 @@ class SurfaceBelowTest(unittest.TestCase):
         # Column 6 has a thin platform in row 1 and solid ground from row 3.
         self.assertEqual(hill().surface_below(6.5, 0.0), 3.0)
 
+    def test_can_stand_on_platforms(self) -> None:
+        # Column 6 has a thin platform in row 1: its top is the row's top.
+        self.assertEqual(hill().surface_below(6.5, 0.0, include_platforms=True), 1.0)
+
     def test_none_when_there_is_no_ground_below(self) -> None:
         self.assertIsNone(RoomGrid("air", ("..", "..")).surface_below(0.5, 0.0))
+
+
+class OverheadTest(unittest.TestCase):
+    def test_ceiling_cells_hang_over_open_space(self) -> None:
+        self.assertTrue(hill().is_overhead(0, 0))  # Two rows down to open space, none above.
+        self.assertTrue(hill().is_overhead(1, 0))
+
+    def test_ground_cells_have_open_space_above(self) -> None:
+        self.assertFalse(hill().is_overhead(4, 3))
+        self.assertFalse(hill().is_overhead(3, 4))
+
+    def test_a_wall_from_top_to_bottom_counts_as_ground(self) -> None:
+        self.assertFalse(RoomGrid("wall", ("#.", "#.", "#.")).is_overhead(0, 1))
+
+
+class CeilingDepthTest(unittest.TestCase):
+    def test_depth_above_the_open_space_below(self) -> None:
+        self.assertAlmostEqual(hill().ceiling_depth(0.5, 0.5), 1.5)  # Column 0 opens at row 2.
+
+    def test_open_space_has_no_ceiling_depth(self) -> None:
+        self.assertEqual(hill().ceiling_depth(2.5, 1.5), 0.0)
+
+
+class CellsTest(unittest.TestCase):
+    def test_finds_markers_in_reading_order(self) -> None:
+        room = RoomGrid("marks", ("L..", ".SL"))
+        self.assertEqual(room.cells("L"), [(0, 0), (2, 1)])
+        self.assertEqual(room.cells("LS", Window(1.0, 0.0, 3.0, 2.0)), [(1, 1), (2, 1)])
 
 
 class RoomBuilderMatchTest(unittest.TestCase):

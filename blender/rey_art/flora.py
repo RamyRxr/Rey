@@ -348,3 +348,37 @@ def add_motes(builder: MeshBuilder, low: Vector, high: Vector, count: int, size:
             following = corners[(index + 1) % 4]
             builder.add_face(top, corners[index], following)
             builder.add_face(bottom, following, corners[index])
+
+
+def add_crown(builder: MeshBuilder, center: Vector, size: Vector, clumps: int, rng: random.Random) -> None:
+    """A broadleaf crown (or a bush, a hill of leaves): lumpy clumps packed inside an egg shape."""
+    for _ in range(clumps):
+        offset = Vector((rng.uniform(-1.0, 1.0) * size.x, rng.uniform(-0.6, 0.6) * size.y,
+                         rng.uniform(-0.7, 1.0) * size.z)) * 0.55
+        clump = size * rng.uniform(0.45, 0.7)
+        add_rock(builder, center + offset, clump, rng)
+
+
+def add_broadleaf(trunk: MeshBuilder, crown: MeshBuilder, base: Vector, height: float, radius: float,
+                  rng: random.Random) -> None:
+    """A tree with a round leafy crown: a short trunk with two branches into the crown."""
+    shape = TreeShape(height=height, radius=radius, lean=rng.uniform(-1.0, 1.0), wander=0.5, roots=4,
+                      branches=(Branch(0.62, -1.0, height * 0.3, 0.6), Branch(0.7, 1.0, height * 0.28, 0.7)))
+    add_tree(trunk, base, shape, rng)
+    top = base + Vector((shape.lean, 0.0, height))
+    add_crown(crown, top + Vector((0.0, 0.0, height * 0.05)), Vector((height * 0.42, height * 0.3, height * 0.3)),
+              rng.randint(6, 9), rng)
+
+
+def add_brambles(builder: MeshBuilder, cells: list[tuple[int, int]], depth: float, rng: random.Random) -> None:
+    """Thorny vines filling the thorn cells: dark stems ("tip" 0) with red-tipped spikes ("tip" 1)."""
+    for x, y in cells:
+        for _ in range(2):
+            start = Vector((x + rng.uniform(-0.2, 0.4), depth + rng.uniform(-0.4, 0.4), -y - 1.0))
+            peak = Vector((x + rng.uniform(0.2, 0.8), start.y, -y - rng.uniform(0.15, 0.45)))
+            end = Vector((x + 1.0 + rng.uniform(-0.2, 0.3), start.y, -y - 1.0))
+            stem = catmull_rom([start, peak, end], 4)
+            add_tube(builder, stem, [0.06] * len(stem), 5, tip=0.0)
+            for point in stem[1:-1]:
+                spike = Vector((rng.uniform(-1.0, 1.0), rng.uniform(-0.5, 0.5), rng.uniform(-0.2, 1.0))).normalized()
+                add_tube(builder, [point, point + spike * rng.uniform(0.12, 0.22)], [0.035, 0.005], 4, tip=1.0)

@@ -63,6 +63,7 @@ SPIRIT_CYAN = hex_color("#7FF3FF")
 PALE_CYAN = hex_color("#C8FBFF")
 FIREFLY_GOLD = hex_color("#FFD86B")
 SPORE_PINK = hex_color("#FF8FD1")
+RUNE_BLUE = hex_color("#6FB8FF")
 
 # Deep Elderwood key light.
 MOONLIGHT = hex_color("#9DE6FF")
