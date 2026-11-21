@@ -2,8 +2,32 @@
   "tile_size": 16,
   "rooms": [
     {
-      "key": "west_village",
+      "key": "reys_home",
       "number": 1,
+      "name": "Rey's Home",
+      "scene_name": "ReysHome",
+      "file": "00_reys_home.txt",
+      "world_x": -60,
+      "world_y": 56,
+      "width": 60,
+      "height": 23,
+      "color": "#5a4632",
+      "exits": [
+        {
+          "side": "east",
+          "from": 13,
+          "to": 17,
+          "target": "west_village",
+          "target_position": [
+            56.0,
+            448
+          ]
+        }
+      ]
+    },
+    {
+      "key": "west_village",
+      "number": 2,
       "name": "West Village",
       "scene_name": "WestVillage",
       "file": "01_west_village.txt",
@@ -13,6 +37,16 @@
       "height": 34,
       "color": "#6f4c30",
       "exits": [
+        {
+          "side": "west",
+          "from": 23,
+          "to": 27,
+          "target": "reys_home",
+          "target_position": [
+            920.0,
+            288
+          ]
+        },
         {
           "side": "east",
           "from": 22,
@@ -47,7 +81,7 @@
     },
     {
       "key": "farmlands",
-      "number": 2,
+      "number": 5,
       "name": "Farmlands",
       "scene_name": "Farmlands",
       "file": "02_farmlands.txt",
@@ -81,7 +115,7 @@
     },
     {
       "key": "elderwood_edge",
-      "number": 3,
+      "number": 6,
       "name": "Elderwood Edge",
       "scene_name": "ElderwoodEdge",
       "file": "03_elderwood_edge.txt",
@@ -115,7 +149,7 @@
     },
     {
       "key": "deep_elderwood",
-      "number": 4,
+      "number": 7,
       "name": "Deep Elderwood",
       "scene_name": "DeepElderwood",
       "file": "04_deep_elderwood.txt",
@@ -159,7 +193,7 @@
     },
     {
       "key": "bug_nest",
-      "number": 5,
+      "number": 8,
       "name": "Bug Nest",
       "scene_name": "BugNest",
       "file": "05_bug_nest.txt",
@@ -193,7 +227,7 @@
     },
     {
       "key": "old_shrine",
-      "number": 6,
+      "number": 9,
       "name": "Old Shrine",
       "scene_name": "OldShrine",
       "file": "06_old_shrine.txt",
@@ -217,7 +251,7 @@
     },
     {
       "key": "the_cliff",
-      "number": 7,
+      "number": 10,
       "name": "The Cliff",
       "scene_name": "TheCliff",
       "file": "07_the_cliff.txt",
@@ -261,7 +295,7 @@
     },
     {
       "key": "treetop_path",
-      "number": 8,
+      "number": 11,
       "name": "Treetop Path",
       "scene_name": "TreetopPath",
       "file": "08_treetop_path.txt",
@@ -295,7 +329,7 @@
     },
     {
       "key": "secret_room",
-      "number": 9,
+      "number": 12,
       "name": "Secret room",
       "scene_name": "SecretRoom",
       "file": "09_secret_room.txt",
@@ -319,7 +353,7 @@
     },
     {
       "key": "hidden_room",
-      "number": 10,
+      "number": 4,
       "name": "Hidden room",
       "scene_name": "HiddenRoom",
       "file": "10_hidden_room.txt",

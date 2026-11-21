@@ -8,7 +8,9 @@ extends SceneTree
 ##     --camera=4912,1312 --zoom=1 --frames=30
 ## [/codeblock]
 ## --camera (world pixels) and --zoom move the scene's current camera, or a new one, before
-## the capture. Every argument is optional, but an unknown or malformed one stops the run.
+## the capture. --player=X,Y puts the node in group "player" there (world pixels, its feet), and
+## --hold=ACTION keeps an input action pressed for the whole run (move_right, say). Every argument
+## is optional, but an unknown or malformed one stops the run.
 ## It exits with code 1 if anything fails.
 
 const DEFAULT_SCENE: String = "res://scenes/main.tscn"
@@ -17,7 +19,7 @@ const DEFAULT_FRAMES: int = 30
 ## The first frame places the camera and the next one draws it, so fewer than 2 is blank.
 const MIN_FRAMES: int = 2
 const ARGUMENT_PREFIX: String = "--"
-const KNOWN_OPTIONS: PackedStringArray = ["scene", "out", "camera", "zoom", "frames"]
+const KNOWN_OPTIONS: PackedStringArray = ["scene", "out", "camera", "zoom", "frames", "player", "hold"]
 const EXIT_FAILURE: int = 1
 
 var _out_path: String = DEFAULT_OUT
@@ -50,7 +52,7 @@ func _process(_delta: float) -> bool:
 	# The scene's _ready() has run by the first frame, so its camera exists now.
 	if not _is_camera_placed:
 		_is_camera_placed = true
-		if not _place_camera(_options):
+		if not _place_player(_options) or not _place_camera(_options):
 			return true
 	_frames_left -= 1
 	_time_frame()
@@ -126,6 +128,28 @@ func _parse_arguments(arguments: PackedStringArray) -> Dictionary:
 	_frames_left = maxi(MIN_FRAMES, frames_text.to_int())
 	_frames_total = _frames_left
 	return options
+
+
+## Puts the player at --player and presses --hold. False if they are invalid.
+func _place_player(options: Dictionary) -> bool:
+	if options.has("hold"):
+		var action: String = str(options["hold"])
+		if not InputMap.has_action(action):
+			_fail("--hold needs an input action, got %s" % action)
+			return false
+		Input.action_press(action)
+	if not options.has("player"):
+		return true
+	var parts: PackedStringArray = str(options["player"]).split(",")
+	var player: Node2D = get_first_node_in_group("player") as Node2D
+	if parts.size() != 2 or not parts[0].is_valid_float() or not parts[1].is_valid_float() or player == null:
+		_fail("--player must look like 400,860 and the scene needs a node in group player")
+		return false
+	player.global_position = Vector2(parts[0].to_float(), parts[1].to_float())
+	for child: Node in player.get_children():
+		if child is Camera2D:
+			(child as Camera2D).reset_smoothing()
+	return true
 
 
 ## Moves the current camera (or a new one) to --camera and --zoom. False if they are invalid.

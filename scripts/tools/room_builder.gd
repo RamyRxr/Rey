@@ -27,6 +27,8 @@ const ART_FRONT_Z: int = 30  ## Art layers in front of Rey (grass, framing) from
 ## Glow images are drawn this much brighter than white, so a WorldEnvironment glow blooms them.
 const GLOW_BOOST: float = 1.8
 const WORLD_SCENE_PATH: String = "res://scenes/rooms/demo_world.tscn"
+## Adds a room's moving extras (plants, lights, smoke, water, animals) from its layers.json.
+const LIFE_BUILDER: GDScript = preload("res://scripts/tools/room_life_builder.gd")
 
 ## Pixels per design tile in the game. The grids use 16-unit tiles, built x3 for 1080p.
 const TILE_SIZE: int = 48
@@ -489,6 +491,9 @@ func _build_art(room: Dictionary) -> Node2D:
 		layer.z_index = (ART_FRONT_Z if is_front else ART_BACK_Z) + int(counts[is_front])
 		counts[is_front] = int(counts[is_front]) + 1
 		art.add_child(layer)
+	if not LIFE_BUILDER.add_to(art, manifest, _art_folder(key)):
+		art.free()
+		return null
 	return art
 
 

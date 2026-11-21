@@ -290,3 +290,47 @@ Blender builds each place in 3D from its level grid and renders it as the layers
 - The grid's one-tile steps show as rounded ledges. Smoother hills need slope tiles in the grid, and the smooth collision shapes of step 3.3 should be traced from the same rounded outline.
 - The props are simple shapes, so the haze, light and painterly filter carry the look. Detailed models (or CC0 assets) would add richness where the camera lingers.
 - Rey and the enemies aren't drawn yet (section 11.4).
+
+## 14. The ink look (from Rey's Home on)
+
+On 2026-11-21 Ramy chose a darker, moodier look, closer to Hollow Knight's kind of art than the painted layers of section 13. The rooms are being redone in it one at a time, each after his OK on the last. Rey's Home (room 1) is the first. Every design stays our own: no Hollow Knight art, characters or places.
+
+**The look**
+- A low light behind the scene, in haze (teal for the West Village). Shapes are near-black fills with a soft two-tone (lit side a little lighter), a thin pale edge where they face the light, and drawn detail lines (planks, shingles, bark).
+- Outlines are an inverted hull: ink all round, pale on the sun-facing side.
+- Shading is worked out in the shaders from each surface's normal, never from Blender lights: shadow maps and bounce light turned into a visible grid once snapped into bands.
+- Foliage is big pointed leaves, flat-shaded one by one, each in its own shade of green, never round puffs (puffs looked like cartoon balls).
+- Trees fork the way real ones do. Bark has drawn lines running along each branch and moss where the wood faces up. The big trees carry details: flared roots (some crossing the ground's edge), knots, shelf fungi, climbing ivy, and moss and vines hanging from their branches.
+- A big tree's crown is two sprites: the leaves behind its branches, and a few lighter clumps in front of them. The front clumps never hide a platform.
+- Ground faces are near black with a pale lip on top and on sun-facing banks, and with faint strata.
+- Fog layers pale with distance: sky, far (0.15), mid_far (0.35), mid (0.6), near (0.85), gameplay (1.0) and foreground (1.25).
+
+**Closer to Ori and Hollow Knight (2026-11-21)**
+After Ramy compared it with screenshots of both games, Rey's Home took on more of their techniques. Only the techniques, never their designs:
+- Foliage is masses of hundreds of small outlined leaves, in three hues, lighter toward the top, over a dark backing, with glowing specks of pollen.
+- The big trunks twist like braided strands.
+- The ground has a leafy, sparkling top edge.
+- Backgrounds are softer (more blur with distance), with four slow-breathing light shafts and two sizes of drifting glowing spores.
+- **Colour schemes**: the same room renders as `teal` (a cool teal dusk: warm hues become teal-blue and greens teal-green, while lamp and window light stays warm) or `golden` (a hazy golden afternoon). `blender/rey_art/schemes.py` does the recolouring, and `--scheme` picks one. Ramy chose **teal** for the West Village on 2026-11-21, so it is the default.
+
+**How it is built**
+- `blender/rey_art/ink.py` holds the materials and `shapes.py` the shapes. `trees.py` builds the trees (the climbing tree, willow, broadleaf trees and distant firs), and `village_parts.py` the West Village's other pieces (huts, jetty, boat, fence, lantern, swing, signpost, windmill). `home_sprites.py` holds the moving sprites. `home_common.py` holds the room's shared settings and materials, `home_layers.py` its background and foreground layers, and `home_stage.py` its gameplay layer.
+- `blender/build_reys_home.py` renders the layers, the moving sprites and `layers.json` in about 10 seconds. With `--preview CAMERA_X` it renders one stacked screen to `blender/build/reys_home_preview.png` for quick checks.
+- Besides its layers, `layers.json` now lists extras that Godot builds (`scripts/tools/room_life_builder.gd`):
+  - **props**: sprites placed many times that sway in the wind (grass tufts, reeds, flowers), hang and swing (willow fronds, moss, vines, the rope swing), rustle (the big tree's crown) or turn (the windmill's sails). The box player pushes plants aside as he passes, through the global shader parameter `player_position` (`assets/shaders/wind_sway.gdshader`).
+  - **lights**: soft additive glows on windows, lanterns (flickering) and the sun. **beams**: slow-breathing light shafts.
+  - **emitters**: chimney smoke, floating motes, falling leaves and drifting mist.
+  - **water**: a `WaterSurface` (`assets/shaders/water.gdshader`) drawn over whoever wades in. It slows the player and splashes and ripples when the player or a frog goes in.
+  - **life**: birds that fly off when the player comes close and come back later, frogs that hop into the river, butterflies that dart away (`scenes/life/`), and flocks crossing the far sky.
+- Rebuild Rey's Home after a change:
+
+```bash
+blender -b --factory-startup --python blender/build_reys_home.py
+godot --headless --path . --import
+godot --headless --path . --script res://scripts/tools/room_builder.gd
+```
+
+**Result (2026-11-21)**
+- Rey's Home runs in `scenes/main.tscn` with the temporary box player and everything above moving. Captures are in `docs/visual/reys_home/`.
+- It runs at the same frame rate as the map explorer under the capture tool.
+- The art is about 1 MB.

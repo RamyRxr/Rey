@@ -159,14 +159,54 @@ def render_layer(scene: bpy.types.Scene, spec: LayerSpec, view: RoomView, out_di
     return entry
 
 
-def write_manifest(out_dir: Path, room_key: str, view: RoomView, entries: list[dict[str, object]]) -> Path:
-    """layers.json: what Godot needs to stack a room's layers (see scripts/components/room_art.gd)."""
+def render_sprite(scene: bpy.types.Scene, spec: LayerSpec, box: tuple[float, float, float, float],
+                  path: Path) -> dict[str, object]:
+    """Renders one sprite: the collection of spec (Layer_<spec.name>) alone, hazed like its layer,
+    framed on box (left, top, right, bottom in tiles, y down), on a transparent background.
+
+    Returns its size in pixels and where its top-left sits, in tiles.
+    """
+    left, top, right, bottom = box
+    if right <= left or bottom <= top:
+        raise ValueError(f"The sprite box {box} is empty")
+    _show_only(scene, spec.name)
+    _apply_haze(spec)
+    width, height = (math.ceil((right - left) * PIXELS_PER_TILE), math.ceil((bottom - top) * PIXELS_PER_TILE))
+    scene.render.resolution_x, scene.render.resolution_y = width, height
+    camera = scene.camera
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = max(width, height) / PIXELS_PER_TILE
+    camera.data.clip_end = CAMERA_CLIP
+    camera.location = ((left + right) / 2.0, CAMERA_DEPTH, -(top + bottom) / 2.0)
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    _set_compositor(scene, 0.0, spec.blur)
+    temporary = Path(tempfile.gettempdir()) / f"rey_{os.getpid()}_{path.stem}{RENDER_SUFFIX}"
+    temporary.unlink(missing_ok=True)
+    scene.render.filepath = str(temporary)
+    try:
+        bpy.ops.render.render(write_still=True, scene=scene.name)
+        if not temporary.is_file():
+            raise RuntimeError(f"Blender did not write {temporary}")
+        pixels = _load_pixels(temporary)
+    finally:
+        temporary.unlink(missing_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _save_webp(pixels, path)
+    return {"size": [width, height], "origin": [left, top]}
+
+
+def write_manifest(out_dir: Path, room_key: str, view: RoomView, entries: list[dict[str, object]],
+                   extras: dict[str, object] | None = None) -> Path:
+    """layers.json: what Godot needs to stack a room's layers (see scripts/components/room_art.gd),
+    plus any extras (moving props, lights, smoke, water, animals: scripts/tools/room_life_builder.gd)."""
     manifest = {
         "room": room_key,
         "pixels_per_tile": PIXELS_PER_TILE,
         "room_tiles": [view.width, view.height],
         "screen_tiles": list(view.screen),
         "layers": entries,
+        **(extras or {}),
     }
     path = out_dir / MANIFEST
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/player/box_player.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(96, 144)
+
+[node name="BoxPlayer" type="CharacterBody2D" groups=["player"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="Hitbox" type="CollisionShape2D" parent="."]
+position = Vector2(0, -72)
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(0, -150)
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0

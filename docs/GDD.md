@@ -39,12 +39,12 @@ Every feature has to serve at least one pillar. If it serves none, it gets cut.
 | Reference | What we take | What we leave out |
 | --- | --- | --- |
 | Dead Cells | The game style and combat: fast, fluid, punchy movement and fighting | Its roguelite structure: procedural levels, permadeath runs, starting over after death |
-| Ori and the Will of the Wisps | The world and map: one connected forest made of distinct areas that flow into each other. Also the main art reference: its painted, glowing, layered look (see Art below) | Its actual art and characters: we paint our own world |
-| Hollow Knight | The map and mood: interconnected rooms, paths locked behind abilities, backtracking, a dark atmosphere | Its combat: Rey's combat follows Dead Cells |
+| Ori and the Will of the Wisps | The world and map: one connected forest made of distinct areas that flow into each other, each with its own theme and colours, and its glowing light | Its actual art and characters: we draw our own world |
+| Hollow Knight | The map and mood: interconnected rooms, paths locked behind abilities, backtracking, a dark atmosphere. Also the main art reference: dark, moody, drawn 2D art (see Art below) | Its combat (Rey's follows Dead Cells), and its actual art, characters and places: we draw our own |
 
 ### Art
 
-The game has an HD painted 2.5D look inspired by Ori: many parallax layers, glowing light, soft gradients and organic shapes, at 1920x1080. The full plan (palette, layers, lighting, shaders, particles and every art asset) is in [visual_plan.md](visual_plan.md). It replaced the first pixel-art direction. The goal is:
+The game has a dark, moody, drawn 2D look in the spirit of Hollow Knight, at 1920x1080 (decided on 2026-11-21, replacing the painted Ori-like look, which had replaced pixel art). The West Village is a cool teal dusk. Near-black shapes have pale edges and drawn detail lines. Foliage is masses of small outlined leaves in teal, green and violet with glowing specks. Fog layers pale with distance, light shafts and spores drift, and warm window and lamp light is the accent. Each area keeps its own theme and colours, like Ori's areas. Every design is our own: we never copy Hollow Knight's art, characters or places. The art is rendered in Blender as parallax layers and small moving sprites, and Godot adds the motion: plants in the wind, turning sails, smoke, water, flickering light and small animals that react to Rey ([visual_plan.md](visual_plan.md), section 14). The goal is:
 
 - a dark, deep forest lit by glowing light sources
 - layered backgrounds that give the world depth
@@ -137,20 +137,26 @@ Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of th
 
 A *room* in this doc is any place the player moves through, indoors or outdoors, like a stretch of forest in Ori. The map is [maps/demo_map.svg](maps/demo_map.svg), drawn the way the map screen will look once everything is explored.
 
+The West Village area has 12 rooms, the most the demo scope allows (approved on 2026-11-21). The village itself is split into rooms like Ori's areas:
+
 | # | Place | Purpose | What happens |
 | --- | --- | --- | --- |
-| 1 | West Village | Start, story, rest | Rey's home (the start), the villagers, the save point, and the main house with its locked hidden room. During the attack it burns and fills with soldiers, and Rey fights Kobo in front of the main house |
-| 2 | Farmlands | Story, combat | A farmer asks Rey to deal with the bugs. The first easy bugs |
-| 3 | Elderwood Edge | Combat | More bugs. Teaches the combo and the roll |
-| 4 | Deep Elderwood | Platforming, combat | Flying bugs, and the foot of a cliff Rey can't climb yet (the locked path, seen early) |
-| 5 | Bug Nest | Combat | A small arena under the forest. Clearing it finishes the quest |
-| 6 | Old Shrine | Ability | The deepest place. Rey gets the wall jump here |
-| 7 | The Cliff | Shortcut | Rey wall-jumps up from the Deep Elderwood |
-| 8 | Treetop Path | Shortcut, story | Runs back west high above the forest and drops into the village. From up here Rey sees the smoke: the village is under attack |
-| 9 | Secret room | Secret | Off the side of the cliff, reachable only with the wall jump. Holds the hidden upgrade |
-| 10 | Hidden room | Ending | Inside the main house, opened with Kobo's key. Map piece 1, then the demo ends |
+| 1 | Rey's Home | Start | Rey's hut by the river (the start), his garden, the jetty and the old boat he was found in. Leads east into the village |
+| 2 | Village Lane | Story | Houses, the 4 villagers, and the big tree to climb with a lore tablet on top |
+| 3 | Village Square | Story, rest, boss | The main house with its locked trapdoor, the save point, the watchtower (the Treetop Path drops in here) and the windmill in the background. During the attack it burns and fills with soldiers, and Rey fights Kobo in front of the main house |
+| 4 | Storage Cellar | Ending | The underground storage under the main house (the old "Hidden room"), opened with Kobo's key. Map piece 1, then the demo ends |
+| 5 | Farmlands | Story, combat | A farmer asks Rey to deal with the bugs. The first easy bugs |
+| 6 | Elderwood Edge | Combat | A little forest. More bugs. Teaches the combo and the roll |
+| 7 | Deep Elderwood | Platforming, combat | Flying bugs, and the foot of a cliff Rey can't climb yet (the locked path, seen early) |
+| 8 | Bug Nest | Combat | A small arena under the forest. Clearing it finishes the quest |
+| 9 | Old Shrine | Ability | The deepest place. Rey gets the wall jump here |
+| 10 | The Cliff | Shortcut | Rey wall-jumps up from the Deep Elderwood |
+| 11 | Treetop Path | Shortcut, story | Runs back west high above the forest and drops into the village. From up here Rey sees the smoke: the village is under attack |
+| 12 | Secret room | Secret | Off the side of the cliff, reachable only with the wall jump. Holds the hidden upgrade |
 
-**Main route:** 1 → 2 → 3 → 4 → 5 → 6 → back to 4 → 7 → 8 → 1 (under attack, Kobo) → 10.
+**Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → 9 → back to 7 → 10 → 11 → 3 (under attack, Kobo) → 4.
+
+The rooms are redone in the new look one at a time, each after the last is approved. Until Village Lane and Village Square are built, they are still one gray-box place, the West Village, and the grid files keep their old numbers.
 
 ## 12. Level layout
 
@@ -164,7 +170,8 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 
 | Place | Mood |
 | --- | --- |
-| West Village | Dusk: warm lanterns, lit windows, a big tree in the square |
+| Rey's Home | Teal dusk: blue-green haze, a weeping willow over the river, Rey's tall hut with warm windows, the climbing tree with its rope swing, the village and its windmill in the fog |
+| Village Lane, Village Square | Teal dusk, like Rey's Home (to be built) |
 | Farmlands | Golden hour: windmill, haystack, crops, a pond |
 | Elderwood Edge | Afternoon light through a teal-green forest |
 | Deep Elderwood | Pink-violet mist, layered firs, glowing fungi |
@@ -173,7 +180,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | The Cliff | Cold blue rock and glowing crystals |
 | Treetop Path | Sunset over the canopy, smoke rising from the village |
 | Secret room | Emerald grotto full of crystals |
-| Hidden room | Warm stone cellar lit by a lantern |
+| Storage Cellar | Warm stone cellar lit by a lantern |
 
 ### Design rules
 
@@ -181,7 +188,7 @@ The movement spec (phase 06) isn't written yet, so the layout assumes the follow
 
 - A design tile is 16 units in the grids and 48 px in the game, and one screen is 40 x 22.5 tiles (1920 x 1080 px).
 - Rey is 2 x 3 tiles, and every passage is at least 4 tiles tall.
-- Rey jumps up to 4 tiles high and across gaps of up to 6 tiles.
+- Rey jumps up to 4 tiles high and across gaps of up to 6 tiles (the temporary box player jumps 4.5 tiles).
 - The wall jump lets Rey climb a single wall.
 - Thin platforms can be jumped up through from below.
 - Hills and curves become slope tiles, so Rey can walk up them.
@@ -191,7 +198,7 @@ The movement spec (phase 06) isn't written yet, so the layout assumes the follow
 
 These were suggested earlier and are open to change:
 
-- Rey's home and the main house are open cutaways you walk through. Only the hidden room is a separate place.
+- Rey's hut stands in its own room, the main house is an open cutaway you walk through, and only the storage cellar under it is a separate place.
 - During the attack the village comes back on fire, full of soldiers, and a fire wall blocks the way east.
 - The quest is to destroy the bug nest.
 - Bugs (walker and flyer) live in the forest, and soldiers (walker and ranged) attack the village.
@@ -202,16 +209,17 @@ These were suggested earlier and are open to change:
 
 | # | Place | Size in tiles | Screens | Connects to | What's there |
 | --- | --- | --- | --- | --- | --- |
-| 1 | West Village | 120 x 34 | 3 x 1.5 | Farmlands, Treetop Path (top of the watchtower), Hidden room (trapdoor) | Rey's start, 4 villagers, the save point, a tree to climb with a lore tablet on top, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roofs, the fire wall, and Kobo in front of the main house |
-| 2 | Farmlands | 80 x 23 | 2 x 1 | West Village, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
-| 3 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
-| 4 | Deep Elderwood | 120 x 46 | 3 x 2 | Elderwood Edge, The Cliff (needs the wall jump), Bug Nest (hole in the floor) | The foot of the cliff, root mounds, branches climbing east to a lore tablet, 3 walker bugs and 3 flyers |
-| 5 | Bug Nest | 80 x 34 | 2 x 1.5 | Deep Elderwood (a drop: no way back up without the wall jump), Old Shrine | Root cave arena, the nest, an egg pit, 3 walker bugs and 2 flyers |
-| 6 | Old Shrine | 80 x 34 | 2 x 1.5 | Bug Nest | Quiet ruins with a lore tablet. Rey drops into a pit, takes the wall jump, and climbs out |
-| 7 | The Cliff | 40 x 46 | 1 x 2 | Deep Elderwood, Treetop Path, Secret room | A wall-jump climb with small ledges to rest on, and a breakable wall halfway up |
-| 8 | Treetop Path | 200 x 34 | 5 x 1.5 | The Cliff, West Village (a drop into the watchtower) | A branch run west over brambles, a trunk to wall-jump over, the lookout, 3 flyers and 1 walker bug |
-| 9 | Secret room | 40 x 23 | 1 x 1 | The Cliff | The hidden upgrade |
-| 10 | Hidden room | 40 x 23 | 1 x 1 | West Village | Map piece 1 and a lore tablet. The demo ends here |
+| 1 | Rey's Home | 60 x 23 | 1.5 x 1 | West Village (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a tree with two branch platforms, and the way east under a rock overhang |
+| 2-3 | West Village (to be split into Village Lane and Village Square) | 120 x 34 | 3 x 1.5 | Rey's Home, Farmlands, Treetop Path (top of the watchtower), Hidden room (trapdoor) | 4 villagers, the save point, a tree to climb with a lore tablet on top, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roofs, the fire wall, and Kobo in front of the main house |
+| 5 | Farmlands | 80 x 23 | 2 x 1 | West Village, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
+| 6 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
+| 7 | Deep Elderwood | 120 x 46 | 3 x 2 | Elderwood Edge, The Cliff (needs the wall jump), Bug Nest (hole in the floor) | The foot of the cliff, root mounds, branches climbing east to a lore tablet, 3 walker bugs and 3 flyers |
+| 8 | Bug Nest | 80 x 34 | 2 x 1.5 | Deep Elderwood (a drop: no way back up without the wall jump), Old Shrine | Root cave arena, the nest, an egg pit, 3 walker bugs and 2 flyers |
+| 9 | Old Shrine | 80 x 34 | 2 x 1.5 | Bug Nest | Quiet ruins with a lore tablet. Rey drops into a pit, takes the wall jump, and climbs out |
+| 10 | The Cliff | 40 x 46 | 1 x 2 | Deep Elderwood, Treetop Path, Secret room | A wall-jump climb with small ledges to rest on, and a breakable wall halfway up |
+| 11 | Treetop Path | 200 x 34 | 5 x 1.5 | The Cliff, West Village (a drop into the watchtower) | A branch run west over brambles, a trunk to wall-jump over, the lookout, 3 flyers and 1 walker bug |
+| 12 | Secret room | 40 x 23 | 1 x 1 | The Cliff | The hidden upgrade |
+| 4 | Storage Cellar (Hidden room) | 40 x 23 | 1 x 1 | West Village | Map piece 1 and a lore tablet. The demo ends here |
 
 In total that's about 33 screens of space.
 
@@ -253,6 +261,8 @@ The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts
   - **Collision tiles:** J shows or hides them.
   - **Zoom:** the mouse wheel.
   - **Quit:** Esc.
+- `scenes/main.tscn`: the entry scene (F5). For now it starts in Rey's Home with a temporary box player: A and D or the arrow keys run, Space jumps (hold it to jump higher). Walking into an exit fades to the room it leads to.
+- The moving parts of a room's art (swaying plants, lights, smoke, water, animals) come from the extras in its `layers.json`, added by `scripts/tools/room_life_builder.gd` ([visual_plan.md](visual_plan.md), section 14).
 - `assets/tiles/graybox_tileset.tres`: the gray-box tiles. Ground and slopes collide on physics layer 1 and thorns on layer 2. The exits watch layer 3, which is for the player.
 
 After changing a grid, rebuild from the project folder:
