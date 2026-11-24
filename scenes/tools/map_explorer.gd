@@ -9,6 +9,7 @@ extends Node2D
 ## - interact / heal: jump to the next / previous place
 ## - jump: switch between the player's view and the whole map
 ## - attack: show or hide the gray collision tiles
+## - secondary: show or hide the text and Rey's ghost
 ## - mouse wheel: zoom
 ## - pause: quit
 
@@ -29,7 +30,7 @@ const TEXT_OUTLINE: int = 8
 const HUD_MARGIN: float = 18.0
 ## Camera2D's own default limits: effectively none.
 const NO_LIMITS: Rect2i = Rect2i(-10000000, -10000000, 20000000, 20000000)
-const HELP_TEXT: String = "WASD/arrows move  Shift faster  E/Q next/previous place  Space whole map  J collision tiles  wheel zoom  Esc quit"
+const HELP_TEXT: String = "WASD/arrows move  Shift faster  E/Q next/previous place  Space whole map  J collision tiles  K hide this  wheel zoom  Esc quit"
 
 var _rooms: Array[Node2D] = []
 var _room_index: int = 0
@@ -43,6 +44,8 @@ var _limited_room: Node2D = null
 var _camera: Camera2D
 var _ghost: Polygon2D
 var _title: Label
+var _hud: CanvasLayer
+var _is_clean: bool = false  ## Only the map: no text and no ghost.
 
 @onready var _world: Node2D = $DemoWorld
 
@@ -85,6 +88,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("attack"):
 		_is_terrain_shown = not _is_terrain_shown
 		_apply_terrain_visibility()
+	elif event.is_action_pressed("secondary"):
+		_is_clean = not _is_clean
+		_hud.visible = not _is_clean
+		_update_ghost()
 	elif event.is_action_pressed("pause"):
 		get_tree().quit()
 	elif event is InputEventMouseButton:
@@ -155,12 +162,12 @@ func _create_ghost() -> Polygon2D:
 
 
 func _create_hud() -> Label:
-	var hud: CanvasLayer = CanvasLayer.new()
-	hud.name = "Hud"
-	add_child(hud)
+	_hud = CanvasLayer.new()
+	_hud.name = "Hud"
+	add_child(_hud)
 	var title: Label = _new_label(TITLE_FONT_SIZE)
 	title.position = Vector2(HUD_MARGIN, HUD_MARGIN)
-	hud.add_child(title)
+	_hud.add_child(title)
 	var help: Label = _new_label(HELP_FONT_SIZE)
 	help.text = HELP_TEXT
 	help.anchor_top = 1.0
@@ -169,7 +176,7 @@ func _create_hud() -> Label:
 	help.offset_top = -HUD_MARGIN
 	help.offset_bottom = -HUD_MARGIN
 	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hud.add_child(help)
+	_hud.add_child(help)
 	return title
 
 
@@ -226,7 +233,11 @@ func _toggle_overview() -> void:
 		_camera.position = _return_position
 		_limited_room = null
 	_camera.reset_smoothing()
-	_ghost.visible = not _is_overview
+	_update_ghost()
+
+
+func _update_ghost() -> void:
+	_ghost.visible = not _is_overview and not _is_clean
 
 
 ## Like the game camera, the view stops at the edges of the place the camera is in.

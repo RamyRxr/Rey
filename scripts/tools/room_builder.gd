@@ -29,6 +29,8 @@ const GLOW_BOOST: float = 1.8
 const WORLD_SCENE_PATH: String = "res://scenes/rooms/demo_world.tscn"
 ## Adds a room's moving extras (plants, lights, smoke, water, animals) from its layers.json.
 const LIFE_BUILDER: GDScript = preload("res://scripts/tools/room_life_builder.gd")
+## Moves the layers of rooms cut from a painting, and adds their ledges.
+const PAINTED_BUILDER: GDScript = preload("res://scripts/tools/painted_layer_builder.gd")
 
 ## Pixels per design tile in the game. The grids use 16-unit tiles, built x3 for 1080p.
 const TILE_SIZE: int = 48
@@ -273,6 +275,9 @@ func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -
 	terrain.modulate = TERRAIN_OVER_CONCEPT if has_art or concept != null else Color(str(room["color"]))
 	terrain.visible = not has_art  # The painted layers replace the gray tiles, which still collide.
 	room_root.add_child(terrain)
+	if has_art and not _add_painted_parts(room_root, key):
+		room_root.free()
+		return null
 	var markers: Node2D = _new_group("Markers")
 	room_root.add_child(markers)
 	var attack: Node2D = _new_group("AttackOnly")
@@ -285,6 +290,19 @@ func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -
 	room_root.add_child(_build_exits(room))
 	_set_owner_recursive(room_root, room_root)
 	return room_root
+
+
+## What only rooms cut from a painting have: their one-way platforms, and the "is_painted" mark.
+func _add_painted_parts(room_root: Node2D, key: String) -> bool:
+	var manifest: Dictionary = _read_json(_art_folder(key) + ART_MANIFEST)
+	if not bool(manifest.get("painted", false)):
+		return true
+	var ledges: StaticBody2D = PAINTED_BUILDER.ledges(manifest, _art_folder(key))
+	if ledges == null:
+		return false
+	room_root.add_child(ledges)
+	room_root.set_meta("is_painted", true)
+	return true
 
 
 func _set_room_meta(room_root: Node2D, room: Dictionary) -> void:
@@ -523,12 +541,25 @@ func _art_layer(entry: Variant, folder: String, additive: CanvasItemMaterial) ->
 	var is_additive: bool = bool(layer_data.get("additive", false))
 	var scale: float = float(layer_data.get("scale", 1.0))  # Soft layers are rendered smaller.
 	var is_built: bool = _add_strips(layer, layer_data["color"], folder, additive if is_additive else null, 1.0, scale)
+	if is_built and layer_data.has("motion"):
+		is_built = _add_motion(layer, layer_data, folder)
 	if is_built and layer_data.has("glow"):
 		is_built = _add_strips(layer, layer_data["glow"], folder, additive, GLOW_BOOST, scale)
 	if not is_built:
 		layer.free()
 		return null
 	return layer
+
+
+## Gives each image of a layer the material that moves it (its "motion" in layers.json).
+func _add_motion(layer: Parallax2D, layer_data: Dictionary, folder: String) -> bool:
+	for child: Node in layer.get_children():
+		var sprite: Sprite2D = child as Sprite2D
+		var material: ShaderMaterial = PAINTED_BUILDER.material_for(layer_data["motion"], sprite.position, folder)
+		if material == null:
+			return false
+		sprite.material = material
+	return true
 
 
 ## One sprite per strip of a layer image (wide layers are saved in strips); false on errors.
@@ -544,7 +575,7 @@ func _add_strips(layer: Parallax2D, strips: Variant, folder: String, material: C
 		var sprite: Sprite2D = _art_sprite(folder + str(strip["file"]), material, brightness, scale)
 		if sprite == null:
 			return false
-		sprite.position = Vector2(float(strip["x"]) * scale, 0.0)
+		sprite.position = Vector2(float(strip["x"]), float(strip.get("y", 0.0))) * scale
 		layer.add_child(sprite)
 	return true
 

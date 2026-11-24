@@ -209,7 +209,7 @@ These were suggested earlier and are open to change:
 
 | # | Place | Size in tiles | Screens | Connects to | What's there |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Rey's Home | 60 x 23 | 1.5 x 1 | West Village (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a tree with two branch platforms, and the way east under a rock overhang |
+| 1 | Rey's Home | 60 x 23 | 1.5 x 1 | West Village (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a swing, fungi and two branches to climb on the big tree, and the way east under a rock overhang. Its jetty, boat and tree platforms are ledges from its painting ([visual_plan.md](visual_plan.md), section 15) |
 | 2-3 | West Village (to be split into Village Lane and Village Square) | 120 x 34 | 3 x 1.5 | Rey's Home, Farmlands, Treetop Path (top of the watchtower), Hidden room (trapdoor) | 4 villagers, the save point, a tree to climb with a lore tablet on top, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roofs, the fire wall, and Kobo in front of the main house |
 | 5 | Farmlands | 80 x 23 | 2 x 1 | West Village, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
 | 6 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
@@ -259,6 +259,7 @@ The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts
   - **Places:** E for the next place, Q for the previous one.
   - **Whole map:** Space switches to it and back.
   - **Collision tiles:** J shows or hides them.
+  - **Only the map:** K hides or shows the text and the ghost.
   - **Zoom:** the mouse wheel.
   - **Quit:** Esc.
 - `scenes/main.tscn`: the entry scene (F5). For now it starts in Rey's Home with a temporary box player: A and D or the arrow keys run, Space jumps (hold it to jump higher). Walking into an exit fades to the room it leads to.

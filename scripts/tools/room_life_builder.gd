@@ -18,6 +18,8 @@ const LIFE_SCENES: Dictionary = {
 	"frog": "res://scenes/life/frog.tscn",
 	"butterfly": "res://scenes/life/butterfly.tscn",
 }
+const PAINTED_BUILDER: GDScript = preload("res://scripts/tools/painted_layer_builder.gd")
+const PIECE_MOTIONS: PackedStringArray = ["pendulum", "bob", "flicker"]
 const FLOCK_SCENE: String = "res://scenes/life/flock.tscn"
 const FRONT_PROPS_Z: int = 29  ## In front of Rey (z 0), behind the foreground layers (30 and up).
 const WATER_Z: int = 1         ## Just in front of Rey, so he wades in it.
@@ -94,6 +96,8 @@ static func _add_prop(art: Node2D, prop: Dictionary, index: int, sprites: Dictio
 		node.set_script(SPINNER)
 		node.set("speed", float(prop.get("speed", 0.3)))
 		node.add_child(sprite)
+	elif PIECE_MOTIONS.has(motion):
+		node = PAINTED_BUILDER.moving_piece(sprite, prop)
 	elif materials.has(motion):
 		sprite.material = materials[motion]
 	node.name = "%s%d" % [sprite_name.to_pascal_case(), index]
@@ -167,7 +171,7 @@ static func _add_emitter(art: Node2D, emitter: Dictionary, sprites: Dictionary, 
 		"smoke":
 			layer.add_child(_smoke(emitter, soft))
 		"motes":
-			layer.add_child(_motes(emitter, soft, additive))
+			layer.add_child(_motes(emitter, soft, additive), true)
 		"leaves":
 			var leaf: Sprite2D = _sprite(folder, sprites.get(str(emitter.get("texture", "leaf")), {}))
 			if leaf == null:
@@ -184,7 +188,9 @@ static func _add_emitter(art: Node2D, emitter: Dictionary, sprites: Dictionary, 
 
 
 static func _smoke(emitter: Dictionary, soft: GradientTexture2D) -> CPUParticles2D:
-	var smoke: CPUParticles2D = _particles("Smoke", SMOKE, soft, _color(emitter, SMOKE_COLOR))
+	var settings: Dictionary = SMOKE.duplicate()
+	settings["peak"] = float(SMOKE["peak"]) * float(emitter.get("strength", 1.0))
+	var smoke: CPUParticles2D = _particles("Smoke", settings, soft, _color(emitter, SMOKE_COLOR))
 	smoke.position = _tiles(emitter, "x", "y")
 	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
 	smoke.emission_sphere_radius = float(SMOKE["radius"])
@@ -282,6 +288,7 @@ static func _add_water(art: Node2D, water: Dictionary, index: int) -> void:
 	node.name = "Water%d" % index
 	node.set_script(WATER)
 	node.set("area", _rect(water))
+	node.set("is_painted", bool(water.get("painted", false)))
 	if water.has("color"):
 		node.set("surface_color", Color(str(water["color"])))
 	node.z_index = WATER_Z

@@ -293,6 +293,8 @@ Blender builds each place in 3D from its level grid and renders it as the layers
 
 ## 14. The ink look (from Rey's Home on)
 
+(Rey's Home itself is now a painted room: see section 15.)
+
 On 2026-11-21 Ramy chose a darker, moodier look, closer to Hollow Knight's kind of art than the painted layers of section 13. The rooms are being redone in it one at a time, each after his OK on the last. Rey's Home (room 1) is the first. Every design stays our own: no Hollow Knight art, characters or places.
 
 **The look**
@@ -334,3 +336,32 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 - Rey's Home runs in `scenes/main.tscn` with the temporary box player and everything above moving. Captures are in `docs/visual/reys_home/`.
 - It runs at the same frame rate as the map explorer under the capture tool.
 - The art is about 1 MB.
+
+## 15. Painted rooms (Rey's Home, from 2026-11-25)
+
+Ramy generated a painting of Rey's Home and asked for the room to look exactly like it. It replaces section 14's version of the room. The painting itself is the art: it is cut into layers that move, never redrawn.
+
+**How it is built**
+1. `blender/build_painted_home.py` (about 2 minutes) reads `blender/paintings/reys_home.png`:
+   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in the painting is listed in `painted_home.py`.
+   - `painted_export.py` writes them to `assets/art/reys_home/` at the game's size, with `layers.json` and the motion maps (`painted_motion.py`).
+2. The room builder turns them into the Godot room, as for the other rooms.
+3. `blender/animate_painted_home.py` builds the same moving room as a Blender scene, `blender/build/reys_home.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
+
+```bash
+blender -b --factory-startup --python blender/build_painted_home.py
+godot --headless --path . --import
+godot --headless --path . --script res://scripts/tools/room_builder.gd
+blender -b --factory-startup --python blender/animate_painted_home.py -- --video
+```
+
+**What moves**
+- A motion map says how much each spot sways (red), rustles (green) and is pushed by Rey (blue). `painted_wind.gdshader` looks the picture up a little to the side by that much: fronds, leaves, moss, flowers, grass and distant treetops move, and trunks, walls and rocks stay still. With `strength` 0 the painting shows as it was painted.
+- The river ripples and glints (`painted_water.gdshader`) and the smoke drifts (`painted_smoke.gdshader`). The sails turn, the swing and the lantern swing, and the boat bobs.
+- Depth: the sky scrolls at 0.86, the forest at 0.92, the room at 1 and the corner's leaves at 1.08. They line up as painted when the camera is in mid-room. The shifts are small on purpose, to keep the painting's composition.
+- In front of Rey: the ground's leafy lip, the river (he wades in it) and the near bank.
+- `scenes/main.gd` draws no vignette over painted rooms, which frame themselves.
+
+**Where Rey walks**: the ground is in the level grid. The jetty, boat, swing seat, branches, fungi and overhang are one-way ledges, listed in `painted_home.py` (`LEDGES`) and exported in `layers.json`. The climb is swing, fungi, low branch, fungus, high branch, then across to the overhang.
+
+**Result**: standing still, the Blender render differs from the painting by 1% on average, most of it the sharpening that makes up for enlarging it (2012 px wide to 2880). A larger painting (2880 px or more) would be crisper. `PAINTING_SIZE` and the outlines would need the same scaling.

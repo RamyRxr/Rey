@@ -27,6 +27,7 @@ const DROPS: Dictionary = {
 
 @export var area: Rect2 = Rect2(0.0, 0.0, 480.0, 240.0)  ## In this node's pixels; the top edge is the surface.
 @export var surface_color: Color = Color(0.86, 0.7, 0.46)  ## The bright surface line and the glints.
+@export var is_painted: bool = false  ## The room's painted layers show the water, so this draws none.
 
 var _drops: CPUParticles2D
 var _ripple_texture: GradientTexture2D
@@ -36,7 +37,8 @@ var _wade_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("water")
-	_add_body()
+	if not is_painted:
+		_add_body()
 	_add_trigger()
 	_drops = _make_drops()
 	add_child(_drops)
@@ -90,11 +92,11 @@ func _add_body() -> void:
 	body.name = "Body"
 	body.polygon = PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end,
 			Vector2(area.position.x, area.end.y)])
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = SHADER
-	material.set_shader_parameter("surface_y", area.position.y)
-	material.set_shader_parameter("surface_color", surface_color)
-	body.material = material
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = SHADER
+	look.set_shader_parameter("surface_y", area.position.y)
+	look.set_shader_parameter("surface_color", surface_color)
+	body.material = look
 	add_child(body)
 
 

@@ -1,5 +1,6 @@
 {
   "room": "reys_home",
+  "painted": true,
   "pixels_per_tile": 48,
   "room_tiles": [
     60.0,
@@ -12,369 +13,211 @@
   "layers": [
     {
       "name": "sky",
-      "scroll": 0.02,
-      "size": [
-        1940,
-        1081
-      ],
-      "scale": 2.0,
+      "scroll": 0.86,
+      "scale": 1.0,
       "additive": false,
       "front": false,
+      "size": [
+        2746,
+        1101
+      ],
       "color": [
         {
           "file": "sky_0.webp",
-          "x": 0
-        }
-      ],
-      "glow": [
-        {
-          "file": "sky_glow_0.webp",
-          "x": 0
+          "x": -67.2,
+          "y": -1.68
         }
       ]
     },
     {
-      "name": "far",
-      "scroll": 0.15,
-      "size": [
-        2064,
-        1084
-      ],
-      "scale": 2.0,
-      "additive": false,
-      "front": false,
-      "color": [
-        {
-          "file": "far_0.webp",
-          "x": 0
-        }
-      ]
-    },
-    {
-      "name": "mid_far",
-      "scroll": 0.35,
-      "size": [
-        2256,
-        1089
-      ],
+      "name": "forest",
+      "scroll": 0.92,
       "scale": 1.0,
       "additive": false,
       "front": false,
-      "color": [
-        {
-          "file": "mid_far_0.webp",
-          "x": 0
-        }
-      ],
-      "glow": [
-        {
-          "file": "mid_far_glow_0.webp",
-          "x": 0
-        }
-      ]
-    },
-    {
-      "name": "mid",
-      "scroll": 0.6,
       "size": [
-        2496,
-        1095
+        2803,
+        1102
       ],
-      "scale": 1.0,
-      "additive": false,
-      "front": false,
       "color": [
         {
-          "file": "mid_0.webp",
-          "x": 0
+          "file": "forest_0.webp",
+          "x": -38.4,
+          "y": 102.04
         }
       ],
-      "glow": [
-        {
-          "file": "mid_glow_0.webp",
-          "x": 0
-        }
-      ]
+      "motion": {
+        "kind": "wind",
+        "map": "motion_forest.png",
+        "push": 0.0,
+        "rect": [
+          -38.39999999999998,
+          -10.959999999999999,
+          2880.0,
+          1117.9324055666004
+        ]
+      }
     },
     {
-      "name": "near",
-      "scroll": 0.85,
-      "size": [
-        2736,
-        1101
-      ],
-      "scale": 1.0,
-      "additive": false,
-      "front": false,
-      "color": [
-        {
-          "file": "near_0.webp",
-          "x": 0
-        }
-      ]
-    },
-    {
-      "name": "gameplay",
+      "name": "river",
       "scroll": 1.0,
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
       "size": [
         2880,
         1104
       ],
+      "color": [
+        {
+          "file": "river_0.webp",
+          "x": 152.0,
+          "y": 868.0
+        }
+      ],
+      "motion": {
+        "kind": "water",
+        "top": 887.5,
+        "bottom": 1070.72
+      }
+    },
+    {
+      "name": "air",
+      "scroll": 1.0,
       "scale": 1.0,
       "additive": false,
       "front": false,
+      "size": [
+        2880,
+        1104
+      ],
+      "color": [
+        {
+          "file": "air_0.webp",
+          "x": 935.0,
+          "y": 85.0
+        }
+      ],
+      "motion": {
+        "kind": "smoke",
+        "top": 104.51,
+        "bottom": 342.13
+      }
+    },
+    {
+      "name": "gameplay",
+      "scroll": 1.0,
+      "scale": 1.0,
+      "additive": false,
+      "front": false,
+      "size": [
+        2880,
+        1104
+      ],
       "color": [
         {
           "file": "gameplay_0.webp",
-          "x": 0
+          "x": 0.0,
+          "y": 0.0
         }
       ],
-      "glow": [
+      "motion": {
+        "kind": "wind",
+        "map": "motion_room.png",
+        "push": 1.0,
+        "rect": [
+          -0.0,
+          -10.0,
+          2880.0,
+          1117.9324055666004
+        ]
+      }
+    },
+    {
+      "name": "river_front",
+      "scroll": 1.0,
+      "scale": 1.0,
+      "additive": false,
+      "front": true,
+      "size": [
+        2880,
+        1104
+      ],
+      "color": [
         {
-          "file": "gameplay_glow_0.webp",
-          "x": 0
+          "file": "river_front_0.webp",
+          "x": 239.0,
+          "y": 913.0
         }
-      ]
+      ],
+      "motion": {
+        "kind": "water",
+        "top": 887.5,
+        "bottom": 1070.72
+      }
+    },
+    {
+      "name": "shore",
+      "scroll": 1.0,
+      "scale": 1.0,
+      "additive": false,
+      "front": true,
+      "size": [
+        2880,
+        1104
+      ],
+      "color": [
+        {
+          "file": "shore_0.webp",
+          "x": 0.0,
+          "y": 851.0
+        }
+      ],
+      "motion": {
+        "kind": "wind",
+        "map": "motion_room.png",
+        "push": 1.0,
+        "rect": [
+          -0.0,
+          -10.0,
+          2880.0,
+          1117.9324055666004
+        ]
+      }
     },
     {
       "name": "foreground",
-      "scroll": 1.25,
-      "size": [
-        3120,
-        1110
-      ],
-      "scale": 2.0,
+      "scroll": 1.08,
+      "scale": 1.0,
       "additive": false,
       "front": true,
+      "size": [
+        2957,
+        1106
+      ],
       "color": [
         {
           "file": "foreground_0.webp",
-          "x": 0
+          "x": -47.48,
+          "y": -94.92
         }
-      ]
+      ],
+      "motion": {
+        "kind": "wind",
+        "map": "",
+        "push": 0.0,
+        "sway": 0.35,
+        "rustle": 0.5,
+        "rect": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ]
+      }
     }
   ],
   "sprites": {
-    "tuft_0": {
-      "file": "sprites/tuft_0.webp",
-      "size": [
-        106,
-        92
-      ],
-      "origin": [
-        -1.1,
-        -1.7
-      ]
-    },
-    "tuft_1": {
-      "file": "sprites/tuft_1.webp",
-      "size": [
-        106,
-        92
-      ],
-      "origin": [
-        -1.1,
-        -1.7
-      ]
-    },
-    "tuft_2": {
-      "file": "sprites/tuft_2.webp",
-      "size": [
-        106,
-        92
-      ],
-      "origin": [
-        -1.1,
-        -1.7
-      ]
-    },
-    "tuft_3": {
-      "file": "sprites/tuft_3.webp",
-      "size": [
-        106,
-        92
-      ],
-      "origin": [
-        -1.1,
-        -1.7
-      ]
-    },
-    "tuft_4": {
-      "file": "sprites/tuft_4.webp",
-      "size": [
-        106,
-        92
-      ],
-      "origin": [
-        -1.1,
-        -1.7
-      ]
-    },
-    "reeds_0": {
-      "file": "sprites/reeds_0.webp",
-      "size": [
-        125,
-        183
-      ],
-      "origin": [
-        -1.3,
-        -3.6
-      ]
-    },
-    "reeds_1": {
-      "file": "sprites/reeds_1.webp",
-      "size": [
-        125,
-        183
-      ],
-      "origin": [
-        -1.3,
-        -3.6
-      ]
-    },
-    "reeds_2": {
-      "file": "sprites/reeds_2.webp",
-      "size": [
-        125,
-        183
-      ],
-      "origin": [
-        -1.3,
-        -3.6
-      ]
-    },
-    "flower_0": {
-      "file": "sprites/flower_0.webp",
-      "size": [
-        125,
-        154
-      ],
-      "origin": [
-        -1.3,
-        -3.0
-      ]
-    },
-    "flower_1": {
-      "file": "sprites/flower_1.webp",
-      "size": [
-        125,
-        154
-      ],
-      "origin": [
-        -1.3,
-        -3.0
-      ]
-    },
-    "frond_0": {
-      "file": "sprites/frond_0.webp",
-      "size": [
-        135,
-        149
-      ],
-      "origin": [
-        -1.4,
-        -0.3
-      ]
-    },
-    "frond_1": {
-      "file": "sprites/frond_1.webp",
-      "size": [
-        135,
-        178
-      ],
-      "origin": [
-        -1.4,
-        -0.3
-      ]
-    },
-    "frond_2": {
-      "file": "sprites/frond_2.webp",
-      "size": [
-        135,
-        207
-      ],
-      "origin": [
-        -1.4,
-        -0.3
-      ]
-    },
-    "frond_3": {
-      "file": "sprites/frond_3.webp",
-      "size": [
-        135,
-        236
-      ],
-      "origin": [
-        -1.4,
-        -0.3
-      ]
-    },
-    "moss_0": {
-      "file": "sprites/moss_0.webp",
-      "size": [
-        87,
-        106
-      ],
-      "origin": [
-        -0.9,
-        -0.2
-      ]
-    },
-    "moss_1": {
-      "file": "sprites/moss_1.webp",
-      "size": [
-        87,
-        106
-      ],
-      "origin": [
-        -0.9,
-        -0.2
-      ]
-    },
-    "moss_2": {
-      "file": "sprites/moss_2.webp",
-      "size": [
-        87,
-        106
-      ],
-      "origin": [
-        -0.9,
-        -0.2
-      ]
-    },
-    "vine_0": {
-      "file": "sprites/vine_0.webp",
-      "size": [
-        96,
-        140
-      ],
-      "origin": [
-        -1.0,
-        -0.2
-      ]
-    },
-    "vine_1": {
-      "file": "sprites/vine_1.webp",
-      "size": [
-        96,
-        188
-      ],
-      "origin": [
-        -1.0,
-        -0.2
-      ]
-    },
-    "swing": {
-      "file": "sprites/swing.webp",
-      "size": [
-        96,
-        140
-      ],
-      "origin": [
-        -1.0,
-        -0.2
-      ]
-    },
     "leaf": {
       "file": "sprites/leaf.webp",
       "size": [
@@ -386,1618 +229,263 @@
         -0.45
       ]
     },
+    "lamplight": {
+      "file": "sprites/lamplight.webp",
+      "size": [
+        211,
+        211
+      ],
+      "origin": [
+        -2.181784294234594,
+        -2.1870444002650777
+      ]
+    },
+    "boat": {
+      "file": "sprites/boat.webp",
+      "size": [
+        269,
+        133
+      ],
+      "origin": [
+        -2.8784791252485094,
+        -2.157803180914513
+      ]
+    },
+    "swing": {
+      "file": "sprites/swing.webp",
+      "size": [
+        140,
+        256
+      ],
+      "origin": [
+        -1.4127319416832336,
+        -0.3932654075546722
+      ]
+    },
+    "lantern": {
+      "file": "sprites/lantern.webp",
+      "size": [
+        91,
+        131
+      ],
+      "origin": [
+        -0.9466948310139193,
+        -0.4227137176938385
+      ]
+    },
     "sails": {
       "file": "sprites/sails.webp",
       "size": [
-        432,
-        432
+        157,
+        163
       ],
       "origin": [
-        -4.5,
-        -4.5
-      ]
-    },
-    "crown": {
-      "file": "sprites/crown.webp",
-      "size": [
-        995,
-        693
-      ],
-      "origin": [
-        37.279492950439455,
-        -0.09384761524882057
-      ]
-    },
-    "crown_front": {
-      "file": "sprites/crown_front.webp",
-      "size": [
-        925,
-        529
-      ],
-      "origin": [
-        38.578144836425786,
-        0.3836877871465654
+        -1.5750911199469897,
+        -1.6674950298210736
       ]
     }
   },
   "props": [
     {
-      "sprite": "sails",
-      "layer": "far",
-      "x": 35.0,
-      "y": 8.749042510986328,
-      "motion": "spin",
-      "speed": 0.35
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 3.311,
-      "y": 11.634,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.101,
-      "y": 10.881,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.905,
-      "y": 10.488,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 5.738,
-      "y": 10.399,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.65,
-      "y": 10.714,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.644,
-      "y": 11.477,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 8.651,
-      "y": 12.311,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.782,
-      "y": 10.008,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.25,
-      "y": 9.669,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 6.718,
-      "y": 9.695,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.186,
-      "y": 10.086,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.654,
-      "y": 10.531,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 3.991,
-      "y": 9.283,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.963,
-      "y": 8.298,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.952,
-      "y": 7.784,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 6.978,
-      "y": 7.667,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.1,
-      "y": 8.079,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 9.324,
-      "y": 9.077,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 10.563,
-      "y": 10.168,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.033,
-      "y": 7.156,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.609,
-      "y": 6.712,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 8.185,
-      "y": 6.746,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.761,
-      "y": 7.258,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 9.337,
-      "y": 7.84,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 4.607,
-      "y": 7.155,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.797,
-      "y": 5.939,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.009,
-      "y": 5.304,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 8.265,
-      "y": 5.159,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 9.64,
-      "y": 5.669,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 11.139,
-      "y": 6.902,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 12.657,
-      "y": 8.249,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.332,
-      "y": 4.528,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 9.038,
-      "y": 3.98,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 9.743,
-      "y": 4.022,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 10.449,
-      "y": 4.654,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 11.155,
-      "y": 5.373,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 4.117,
-      "y": 6.724,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.967,
-      "y": 5.855,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.832,
-      "y": 5.402,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 6.73,
-      "y": 5.298,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.712,
-      "y": 5.662,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.783,
-      "y": 6.543,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 9.867,
-      "y": 7.505,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.778,
-      "y": 4.847,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 7.282,
-      "y": 4.456,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 7.786,
-      "y": 4.486,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.29,
-      "y": 4.937,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 8.794,
-      "y": 5.451,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 3.553,
-      "y": 6.506,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.16,
-      "y": 5.869,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.779,
-      "y": 5.536,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 5.42,
-      "y": 5.461,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.121,
-      "y": 5.727,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.886,
-      "y": 6.373,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 7.66,
-      "y": 7.079,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.454,
-      "y": 5.13,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.814,
-      "y": 4.843,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 6.174,
-      "y": 4.865,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.534,
-      "y": 5.196,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 6.894,
-      "y": 5.572,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 3.171,
-      "y": 6.715,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 3.56,
-      "y": 6.31,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 3.956,
-      "y": 6.098,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 4.366,
-      "y": 6.05,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.815,
-      "y": 6.22,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.304,
-      "y": 6.631,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 5.8,
-      "y": 7.08,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.388,
-      "y": 5.84,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 4.618,
-      "y": 5.657,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 4.849,
-      "y": 5.671,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.079,
-      "y": 5.882,
-      "flip": false,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 5.31,
-      "y": 6.121,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "hang"
-    },
-    {
-      "sprite": "crown",
-      "layer": "gameplay",
-      "front": false,
-      "behind": true,
-      "x": 0.0,
-      "y": 0.0,
-      "motion": "rustle"
-    },
-    {
-      "sprite": "vine_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 41.0,
-      "y": 14.5,
-      "flip": false,
-      "scale": 0.803,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 42.212,
-      "y": 5.8,
-      "flip": true,
-      "scale": 0.891,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 42.771,
-      "y": 5.553,
-      "flip": false,
-      "scale": 1.07,
-      "motion": "hang"
-    },
-    {
-      "sprite": "vine_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 43.229,
-      "y": 14.616,
-      "flip": true,
-      "scale": 0.919,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 45.458,
-      "y": 14.733,
-      "flip": false,
-      "scale": 0.835,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 45.738,
-      "y": 4.196,
-      "flip": true,
-      "scale": 0.963,
-      "motion": "hang"
-    },
-    {
-      "sprite": "vine_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 46.791,
-      "y": 5.746,
-      "flip": false,
-      "scale": 1.006,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 47.388,
-      "y": 5.78,
-      "flip": true,
-      "scale": 0.995,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 47.834,
-      "y": 4.142,
-      "flip": false,
-      "scale": 1.093,
-      "motion": "hang"
-    },
-    {
-      "sprite": "vine_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 48.562,
-      "y": 4.392,
-      "flip": true,
-      "scale": 0.857,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 48.828,
-      "y": 4.526,
-      "flip": false,
-      "scale": 1.145,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 49.22,
-      "y": 4.663,
-      "flip": true,
-      "scale": 1.12,
-      "motion": "hang"
-    },
-    {
-      "sprite": "vine_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 51.174,
-      "y": 7.372,
-      "flip": false,
-      "scale": 1.108,
-      "motion": "hang"
-    },
-    {
-      "sprite": "moss_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 51.499,
-      "y": 10.616,
-      "flip": true,
-      "scale": 0.88,
-      "motion": "hang"
+      "sprite": "lamplight",
+      "layer": "air",
+      "x": 30.119284294234593,
+      "y": 13.062044400265078,
+      "motion": "flicker",
+      "amount": 0.12
+    },
+    {
+      "sprite": "boat",
+      "layer": "air",
+      "x": 7.75347912524851,
+      "y": 19.32446984758118,
+      "motion": "bob",
+      "degrees": 0.7,
+      "lift": 3.0,
+      "seconds": 6.0
     },
     {
       "sprite": "swing",
-      "layer": "gameplay",
-      "front": false,
-      "x": 42.6,
-      "y": 14.4,
-      "motion": "hang"
+      "layer": "air",
+      "x": 35.5168986083499,
+      "y": 10.497432074221338,
+      "motion": "pendulum",
+      "degrees": 2.2,
+      "seconds": 4.0,
+      "shear": true
     },
     {
-      "sprite": "crown_front",
-      "layer": "gameplay",
-      "front": false,
-      "x": 0.0,
-      "y": 0.0,
-      "motion": "rustle"
+      "sprite": "lantern",
+      "layer": "air",
+      "x": 30.134194831013918,
+      "y": 11.839380384360505,
+      "motion": "pendulum",
+      "degrees": 3.0,
+      "seconds": 3.0
     },
     {
-      "sprite": "frond_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 57.9,
-      "y": 13.0,
-      "flip": false,
-      "scale": 0.8,
-      "motion": "hang"
-    },
-    {
-      "sprite": "frond_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 58.9,
-      "y": 13.0,
-      "flip": true,
-      "scale": 0.8,
-      "motion": "hang"
-    },
-    {
-      "sprite": "tuft_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 15.324,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.218,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": true,
-      "x": 16.272,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.005,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 17.766,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.083,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 18.845,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.243,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 19.899,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.053,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 21.295,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.986,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 25.811,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.233,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 27.109,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.095,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 28.492,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.864,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": true,
-      "x": 29.708,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.203,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 30.905,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.924,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 31.827,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.957,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 32.856,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.009,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 34.227,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.876,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 35.389,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.89,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": true,
-      "x": 36.308,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.886,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 37.431,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.029,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 38.518,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.976,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 39.556,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.007,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_3",
-      "layer": "gameplay",
-      "front": true,
-      "x": 40.6,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.052,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 41.912,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.868,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 43.17,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.124,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_0",
-      "layer": "gameplay",
-      "front": true,
-      "x": 43.988,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.859,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 44.832,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.958,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 49.341,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.17,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_3",
-      "layer": "gameplay",
-      "front": false,
-      "x": 50.809,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.11,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 51.814,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.232,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 53.212,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.966,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 54.679,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.847,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 55.842,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.911,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_1",
-      "layer": "gameplay",
-      "front": false,
-      "x": 56.841,
-      "y": 18.05,
-      "flip": false,
-      "scale": 1.24,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_4",
-      "layer": "gameplay",
-      "front": false,
-      "x": 57.902,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.197,
-      "motion": "sway"
-    },
-    {
-      "sprite": "tuft_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 59.093,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.875,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 2.6,
-      "y": 20.0,
-      "flip": true,
-      "scale": 1.35,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 3.4,
-      "y": 20.0,
-      "flip": true,
-      "scale": 1.25,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_2",
-      "layer": "gameplay",
-      "front": false,
-      "x": 12.6,
-      "y": 20.0,
-      "flip": true,
-      "scale": 1.35,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_1",
-      "layer": "gameplay",
-      "front": true,
-      "x": 13.3,
-      "y": 20.0,
-      "flip": true,
-      "scale": 1.3,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_2",
-      "layer": "gameplay",
-      "front": true,
-      "x": 14.7,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.0,
-      "motion": "sway"
-    },
-    {
-      "sprite": "reeds_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 15.6,
-      "y": 18.05,
-      "flip": false,
-      "scale": 0.9,
-      "motion": "sway"
-    },
-    {
-      "sprite": "flower_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 33.4,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.066,
-      "motion": "sway"
-    },
-    {
-      "sprite": "flower_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 35.1,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.914,
-      "motion": "sway"
-    },
-    {
-      "sprite": "flower_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 36.9,
-      "y": 18.05,
-      "flip": true,
-      "scale": 0.943,
-      "motion": "sway"
-    },
-    {
-      "sprite": "flower_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 38.7,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.087,
-      "motion": "sway"
-    },
-    {
-      "sprite": "flower_0",
-      "layer": "gameplay",
-      "front": false,
-      "x": 40.5,
-      "y": 18.05,
-      "flip": true,
-      "scale": 1.031,
-      "motion": "sway"
+      "sprite": "sails",
+      "layer": "forest",
+      "x": 49.04592445328032,
+      "y": 7.689161696487741,
+      "motion": "spin",
+      "speed": 0.28
     }
   ],
   "lights": [
     {
       "layer": "sky",
-      "x": 13.0,
-      "y": 14.6,
-      "radius": 9.0,
+      "x": 13.510536779324056,
+      "y": 9.448515573227303,
+      "radius": 3.5785288270377738,
+      "energy": 0.05,
+      "flicker": 0.0,
+      "color": "#FFD58A"
+    },
+    {
+      "layer": "forest",
+      "x": 47.24174950298211,
+      "y": 12.475444002650761,
+      "radius": 0.4771371769383698,
+      "energy": 0.14,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "forest",
+      "x": 49.53797216699801,
+      "y": 12.594728296885355,
+      "radius": 0.4771371769383698,
+      "energy": 0.14,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "forest",
+      "x": 52.52007952286282,
+      "y": 10.95456925115971,
+      "radius": 0.5367793240556661,
+      "energy": 0.14,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "forest",
+      "x": 54.33916500994036,
+      "y": 10.894927104042411,
+      "radius": 0.4771371769383698,
+      "energy": 0.14,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "forest",
+      "x": 53.802385685884694,
+      "y": 7.405861497680584,
+      "radius": 0.3578528827037773,
+      "energy": 0.12,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "forest",
+      "x": 54.488270377733606,
+      "y": 7.346219350563288,
+      "radius": 0.3578528827037773,
+      "energy": 0.12,
+      "flicker": 0.6,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "gameplay",
+      "x": 24.18489065606362,
+      "y": 11.928843605036448,
+      "radius": 1.7296222664015906,
+      "energy": 0.16,
+      "flicker": 0.7,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "gameplay",
+      "x": 20.636182902584494,
+      "y": 14.672382372432075,
+      "radius": 1.1928429423459246,
+      "energy": 0.14,
+      "flicker": 0.7,
+      "color": "#FFB45A"
+    },
+    {
+      "layer": "gameplay",
+      "x": 30.119284294234593,
+      "y": 13.121686547382373,
+      "radius": 1.3717693836978133,
       "energy": 0.22,
-      "flicker": 0.0,
-      "color": "#81EEFF"
-    },
-    {
-      "layer": "far",
-      "x": 28.665,
-      "y": 13.691,
-      "radius": 0.5,
-      "energy": 0.35,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "far",
-      "x": 31.265,
-      "y": 13.623,
-      "radius": 0.5,
-      "energy": 0.35,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "far",
-      "x": 39.265,
-      "y": 14.152,
-      "radius": 0.5,
-      "energy": 0.35,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 29.425,
-      "y": 15.55,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 30.75,
-      "y": 15.055,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 33.977,
-      "y": 15.061,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 35.182,
-      "y": 14.611,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 40.394,
-      "y": 14.989,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 41.791,
-      "y": 14.467,
-      "radius": 0.9,
-      "energy": 0.4,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "mid_far",
-      "x": 45.0,
-      "y": 7.662,
-      "radius": 1.0,
-      "energy": 0.45,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "gameplay",
-      "x": 22.955,
-      "y": 15.72,
-      "radius": 2.0,
-      "energy": 0.6,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "gameplay",
-      "x": 25.363,
-      "y": 14.82,
-      "radius": 1.4,
-      "energy": 0.45,
-      "flicker": 0.0,
-      "color": "#FFB45A"
-    },
-    {
-      "layer": "gameplay",
-      "x": 29.95,
-      "y": 14.95,
-      "radius": 3.0,
-      "energy": 0.8,
-      "flicker": 0.2,
+      "flicker": 0.8,
       "color": "#FFB45A"
     }
   ],
   "beams": [
     {
-      "layer": "mid_far",
-      "x": 3.0,
-      "y": -2.0,
-      "angle": 52.0,
-      "length": 28.0,
-      "width": 4.0,
-      "energy": 0.16,
-      "color": "#A1F2FF"
+      "layer": "forest",
+      "x": 5.313320079522864,
+      "y": -1.1229655400927767,
+      "angle": 50,
+      "energy": 0.05,
+      "color": "#A1F2FF",
+      "length": 12.524850894632207,
+      "width": 2.087475149105368
     },
     {
-      "layer": "mid_far",
-      "x": 9.5,
-      "y": -2.0,
-      "angle": 56.0,
-      "length": 28.0,
-      "width": 5.6,
-      "energy": 0.16,
-      "color": "#A1F2FF"
+      "layer": "forest",
+      "x": 9.63737574552684,
+      "y": -1.4211762756792579,
+      "angle": 48,
+      "energy": 0.05,
+      "color": "#A1F2FF",
+      "length": 12.524850894632207,
+      "width": 1.7892644135188869
     },
     {
-      "layer": "mid_far",
-      "x": 16.5,
-      "y": -2.0,
-      "angle": 60.0,
-      "length": 28.0,
-      "width": 4.4,
-      "energy": 0.16,
-      "color": "#A1F2FF"
-    },
-    {
-      "layer": "mid_far",
-      "x": 24.0,
-      "y": -2.0,
-      "angle": 63.0,
-      "length": 28.0,
-      "width": 3.2,
-      "energy": 0.16,
-      "color": "#A1F2FF"
+      "layer": "forest",
+      "x": 2.7785288270377744,
+      "y": 9.612620941020545,
+      "angle": 52,
+      "energy": 0.05,
+      "color": "#A1F2FF",
+      "length": 12.524850894632207,
+      "width": 2.087475149105368
     }
   ],
   "emitters": [
     {
       "kind": "mist",
-      "layer": "far",
+      "layer": "forest",
       "rect": [
-        0.0,
-        13.5,
-        43.0,
-        2.5
+        -2.982107355864811,
+        15.298624917163686,
+        65.96421471172962,
+        3.1312127236580523
       ],
-      "amount": 3,
-      "color": "#97E6F2"
-    },
-    {
-      "kind": "mist",
-      "layer": "mid",
-      "rect": [
-        0.0,
-        15.6,
-        52.0,
-        2.4
-      ],
-      "amount": 4,
-      "color": "#97E6F2"
-    },
-    {
-      "kind": "mist",
-      "layer": "near",
-      "rect": [
-        0.0,
-        16.4,
-        57.0,
-        2.0
-      ],
-      "amount": 3,
-      "color": "#97E6F2"
+      "amount": 5,
+      "color": "#7FA9C4"
     },
     {
       "kind": "smoke",
-      "layer": "gameplay",
-      "x": 25.299999237060547,
-      "y": 9.670000076293945,
-      "color": "#AAC3C7"
+      "layer": "air",
+      "x": 21.530815109343937,
+      "y": 7.1276507620941025,
+      "color": "#8FA3B4",
+      "strength": 0.35
     },
     {
       "kind": "leaves",
       "layer": "gameplay",
       "texture": "leaf",
       "rect": [
-        39.279492950439455,
-        2.9061523847511794,
-        16.72513275146484,
-        5.0
+        26.8389662027833,
+        1.5809310801855536,
+        25.347912524850894,
+        6.560636182902584
       ],
       "amount": 6
     },
@@ -2006,109 +494,276 @@
       "layer": "gameplay",
       "rect": [
         0.0,
-        6.0,
+        5.755881378396289,
         60.0,
-        11.5
+        12.077534791252486
       ],
-      "amount": 70,
+      "amount": 60,
       "size": [
         0.015,
         0.03
       ],
-      "color": "#A1F2FF"
+      "color": "#CFEFA0"
     },
     {
       "kind": "motes",
       "layer": "gameplay",
       "rect": [
         0.0,
-        6.0,
+        5.755881378396289,
         60.0,
-        11.5
+        12.077534791252486
       ],
       "amount": 14,
       "size": [
         0.04,
         0.07
       ],
-      "color": "#A1F2FF"
+      "color": "#E8E58A"
     }
   ],
   "water": [
     {
-      "layer": "gameplay",
+      "layer": "river",
+      "painted": true,
+      "color": "#9FD4E6",
       "rect": [
-        2.0,
-        18.55,
-        12.0,
-        5.050000000000001
-      ],
-      "color": "#72CDDB"
+        5.248508946322068,
+        19.413933068257126,
+        14.194831013916502,
+        1.6103379721669953
+      ]
     }
   ],
   "life": [
     {
       "kind": "bird",
-      "x": 6.199999809265137,
-      "y": 16.600000381469727
+      "x": 11.182902584493043,
+      "y": 16.81949966865474
+    },
+    {
+      "kind": "bird",
+      "x": 35.188866799204774,
+      "y": 15.83540424121935
+    },
+    {
+      "kind": "bird",
+      "x": 50.695825049701796,
+      "y": 4.145543406229291
+    },
+    {
+      "kind": "bird",
+      "x": 21.918489065606362,
+      "y": 7.217113982770047
+    },
+    {
+      "kind": "bird",
+      "x": 53.52882703777336,
+      "y": 13.92685553346587
     },
     {
       "kind": "frog",
-      "x": 6.6,
-      "y": 18.0
+      "x": 14.910536779324056,
+      "y": 17.207173624917164
     },
     {
       "kind": "frog",
-      "x": 10.6,
-      "y": 18.45
-    },
-    {
-      "kind": "bird",
-      "x": 25.899999618530273,
-      "y": 7.970000267028809
-    },
-    {
-      "kind": "bird",
-      "x": 34.38872146606445,
-      "y": 16.25554656982422
-    },
-    {
-      "kind": "bird",
-      "x": 37.779415130615234,
-      "y": 16.217634201049805
+      "x": 2.9224652087475147,
+      "y": 18.012342611000665
     },
     {
       "kind": "butterfly",
-      "x": 35.0,
-      "y": 15.6
+      "x": 30.71570576540756,
+      "y": 14.702203445990724
     },
     {
       "kind": "butterfly",
-      "x": 38.8,
-      "y": 14.8
+      "x": 33.10139165009941,
+      "y": 14.105781974817761
     },
     {
       "kind": "butterfly",
-      "x": 36.6,
-      "y": 16.4
+      "x": 31.759443339960242,
+      "y": 15.298624917163686
     },
     {
       "kind": "butterfly",
-      "x": 13.0,
-      "y": 15.5
-    },
-    {
-      "kind": "bird",
-      "x": 53.6,
-      "y": 10.0
+      "x": 16.699801192842944,
+      "y": 15.596835652750165
     }
   ],
   "flocks": [
     {
-      "layer": "far",
-      "y": 6.0,
-      "every": 16.0,
+      "layer": "sky",
+      "y": 4.2,
+      "every": 18.0,
       "count": 5
     }
+  ],
+  "ledges": [
+    [
+      [
+        10.646123260437376,
+        17.177352551358517
+      ],
+      [
+        17.147117296222664,
+        17.207173624917164
+      ],
+      [
+        19.085487077534793,
+        17.654489728296884
+      ],
+      [
+        20.87475149105368,
+        18.027253147779987
+      ]
+    ],
+    [
+      [
+        5.904572564612327,
+        17.982521537442015
+      ],
+      [
+        7.455268389662028,
+        18.340374420145793
+      ],
+      [
+        8.946322067594433,
+        18.668406229290923
+      ],
+      [
+        9.900596421471173,
+        18.69822730284957
+      ]
+    ],
+    [
+      [
+        34.413518886679924,
+        14.374171636845594
+      ],
+      [
+        36.70974155069583,
+        14.374171636845594
+      ]
+    ],
+    [
+      [
+        31.848906560636184,
+        9.513336646785952
+      ],
+      [
+        33.39960238568589,
+        9.632620941020544
+      ],
+      [
+        34.65208747514911,
+        9.423873426110008
+      ],
+      [
+        36.67992047713718,
+        9.513336646785952
+      ],
+      [
+        37.813121272365805,
+        9.423873426110008
+      ],
+      [
+        38.916500994035786,
+        9.662442014579192
+      ],
+      [
+        40.10934393638171,
+        10.16940026507621
+      ]
+    ],
+    [
+      [
+        41.74950298210736,
+        11.74991716368456
+      ],
+      [
+        43.47912524850895,
+        11.74991716368456
+      ]
+    ],
+    [
+      [
+        42.644135188866805,
+        11.153495692511598
+      ],
+      [
+        44.015904572564615,
+        11.153495692511598
+      ]
+    ],
+    [
+      [
+        40.85487077534791,
+        9.543157720344599
+      ],
+      [
+        41.57057654075547,
+        9.543157720344599
+      ]
+    ],
+    [
+      [
+        41.540755467196824,
+        5.964628893306826
+      ],
+      [
+        42.82306163021869,
+        5.964628893306826
+      ]
+    ],
+    [
+      [
+        43.658051689860834,
+        5.040175612988734
+      ],
+      [
+        44.43339960238569,
+        4.592859509609013
+      ],
+      [
+        45.864811133200796,
+        4.205185553346587
+      ],
+      [
+        46.81908548707754,
+        4.384111994698476
+      ],
+      [
+        47.77335984095428,
+        4.533217362491716
+      ],
+      [
+        48.90656063618291,
+        4.443754141815773
+      ],
+      [
+        50.09940357852883,
+        4.115722332670643
+      ],
+      [
+        51.73956262425448,
+        4.205185553346587
+      ],
+      [
+        52.66401590457257,
+        4.294648774022532
+      ]
+    ],
+    [
+      [
+        55.82504970178926,
+        11.004390324718358
+      ],
+      [
+        60.0,
+        10.944748177601062
+      ]
+    ]
   ]
 }

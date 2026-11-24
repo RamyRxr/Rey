@@ -1,7 +1,8 @@
 extends Node2D
 ## The entry scene for now: Rey's Home with the box player standing in for Rey. Walking into a
 ## room's exit fades to the room it leads to. Every scene that shows rooms needs their glow
-## (RoomArt.make_glow()); a vignette darkens the screen's edges.
+## (RoomArt.make_glow()); a vignette darkens the screen's edges
+## in the rooms that aren't cut from a painting.
 
 const START_ROOM: String = "res://scenes/rooms/reys_home.tscn"
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/box_player.tscn")
@@ -14,6 +15,7 @@ const DEFAULT_LIMITS: Rect2i = Rect2i(0, 0, 1920, 1080)
 var _room: Node2D
 var _player: CharacterBody2D
 var _fade: ColorRect
+var _vignette: ColorRect
 var _is_switching: bool = false
 
 
@@ -37,6 +39,7 @@ func _enter_room(path: String, arrival: Variant) -> void:
 	_room = packed.instantiate() as Node2D
 	add_child(_room)
 	move_child(_room, 0)
+	_vignette.visible = not bool(_room.get_meta("is_painted", false))  # A painting frames itself.
 	_player.global_position = arrival if arrival is Vector2 else _start_position()
 	_player.velocity = Vector2.ZERO
 	_player.call("set_in_water", false)  # The last room's water is gone, whether or not it said so.
@@ -76,13 +79,13 @@ func _add_overlay() -> void:
 	var overlay: CanvasLayer = CanvasLayer.new()
 	overlay.layer = OVERLAY_LAYER
 	add_child(overlay)
-	var vignette: ColorRect = ColorRect.new()
-	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = VIGNETTE_SHADER
-	vignette.material = material
-	overlay.add_child(vignette)
+	_vignette = ColorRect.new()
+	_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = VIGNETTE_SHADER
+	_vignette.material = look
+	overlay.add_child(_vignette)
 	_fade = ColorRect.new()
 	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
