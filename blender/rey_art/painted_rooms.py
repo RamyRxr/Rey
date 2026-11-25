@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from . import painted_home, painted_lane, painted_square
+from . import painted_farm, painted_home, painted_lane, painted_square
 from .painted_room import PaintedRoom
 
 ROOMS: Mapping[str, PaintedRoom] = {
-    room.key: room for room in (painted_home.ROOM, painted_lane.ROOM, painted_square.ROOM)}
+    room.key: room for room in (
+        painted_home.ROOM, painted_lane.ROOM, painted_square.ROOM, painted_farm.ROOM)}

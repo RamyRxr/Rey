@@ -1,6 +1,6 @@
 ; 5 Bug Nest
 ; Root cave arena; destroy the nest; no way back up without the wall jump
-; size: 80 x 34 tiles (2 x 1.5 screens), world position: x 260, y 92 (tiles)
+; size: 80 x 34 tiles (2 x 1.5 screens), world position: x 240, y 92 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ####################.....#######################################################
 ###################......#######################################################

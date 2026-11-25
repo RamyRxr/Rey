@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d24slxnhgjcwb"
-path="res://.godot/imported/mid_far_0.webp-f5408135991e7efa13cefd88b13e0fad.ctex"
+uid="uid://urcb6dskr22p"
+path="res://.godot/imported/shore_0.webp-ea4686eb0d204c000ce09accca073958.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/farmlands/mid_far_0.webp"
-dest_files=["res://.godot/imported/mid_far_0.webp-f5408135991e7efa13cefd88b13e0fad.ctex"]
+source_file="res://assets/art/farmlands/shore_0.webp"
+dest_files=["res://.godot/imported/shore_0.webp-ea4686eb0d204c000ce09accca073958.ctex"]
 
 [params]
 

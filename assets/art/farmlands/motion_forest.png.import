@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtc8w5ro65sxm"
-path="res://.godot/imported/far_0.webp-1646ccbe35c2871e654fcadf7fd8c072.ctex"
+uid="uid://4211n00x55cc"
+path="res://.godot/imported/motion_forest.png-017d606295745014f9b84063375e4913.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/farmlands/far_0.webp"
-dest_files=["res://.godot/imported/far_0.webp-1646ccbe35c2871e654fcadf7fd8c072.ctex"]
+source_file="res://assets/art/farmlands/motion_forest.png"
+dest_files=["res://.godot/imported/motion_forest.png-017d606295745014f9b84063375e4913.ctex"]
 
 [params]
 

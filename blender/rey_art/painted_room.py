@@ -1,8 +1,7 @@
 """What has to be known about a painting of a room to cut it into moving layers.
 
 Every position is in the painting's own pixels (x right, y down). One PaintedRoom describes one
-painting: painted_home.py, painted_lane.py and painted_square.py each hold theirs, and painted_rooms.py
-lists them.
+painting: each has its own file (painted_home.py, painted_lane.py...), and painted_rooms.py lists them.
 Outlines only need to be roughly right: the cut itself follows the painting's colours.
 """
 from __future__ import annotations

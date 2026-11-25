@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cywahri27jyhk"
-path="res://.godot/imported/near_glow_0.webp-0f7fc103651f88e7880992e30082a4b7.ctex"
+uid="uid://bqwh24167wj1o"
+path="res://.godot/imported/leaf.webp-e001e2483be8ba3d60f70b5e36461cfd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/farmlands/near_glow_0.webp"
-dest_files=["res://.godot/imported/near_glow_0.webp-0f7fc103651f88e7880992e30082a4b7.ctex"]
+source_file="res://assets/art/farmlands/sprites/leaf.webp"
+dest_files=["res://.godot/imported/leaf.webp-e001e2483be8ba3d60f70b5e36461cfd.ctex"]
 
 [params]
 

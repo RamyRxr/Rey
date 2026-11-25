@@ -80,8 +80,7 @@ class Export:
 def export(layers: Layers, room: PaintedRoom, view: RoomView, folder: Path,
            kept_sprites: dict[str, dict[str, object]]) -> dict[str, object]:
     """Writes every image and returns the manifest for layers.json."""
-    if not room.smokes and (room.lamps or room.pieces):
-        raise ValueError(f"{room.key} has hanging pieces but no smoke, whose layer they go in")
+    layer = _pieces_layer(room) if room.lamps or room.pieces else ""  # Fails before anything is written.
     out = Export(room, folder, Placement.for_room(room, view), sprites=dict(kept_sprites))
     _save_map(out, "room", motion.motion_map(room.shape, room.room_zones, room.room_still))
     _save_map(out, "forest", motion.motion_map(room.shape, room.forest_zones, room.forest_still))
@@ -98,13 +97,22 @@ def export(layers: Layers, room: PaintedRoom, view: RoomView, folder: Path,
     shore = _faded(layers["room"], polygon_mask(room.shape, room.shore_front))
     _layer(out, "shore", shore, 1.0, wind=("room", 1.0), front=True)
     _front_layer(out, layers["front"])
-    _add_props(out, layers)
+    _add_props(out, layers, layer)
     return _manifest(out, view)
 
 
 def _air_name(index: int) -> str:
-    """The layer a chimney's smoke is in. The first one also holds the hanging pieces."""
+    """The layer a chimney's smoke is in."""
     return f"air_{index}" if index else "air"
+
+
+def _pieces_layer(room: PaintedRoom) -> str:
+    """The layer the hanging pieces go in: one behind the room itself that scrolls with it."""
+    if room.smokes:
+        return _air_name(0)
+    if room.river:
+        return "river"
+    raise ValueError(f"{room.key} has hanging pieces, but no smoke or river layer to put them in")
 
 
 # --- Images --------------------------------------------------------------------------------------
@@ -219,16 +227,16 @@ def _smoke_effect(place: Placement, smoke: Smoke) -> dict[str, object]:
 
 # --- Pieces that move on their own ----------------------------------------------------------------
 
-def _add_props(out: Export, layers: Layers) -> None:
+def _add_props(out: Export, layers: Layers, layer: str) -> None:
     room = out.room
     for lamp in room.lamps:
-        _prop(out, lamp.label("lamplight"), layers, lamp.light, "air", {"motion": "flicker", "amount": LAMP_FLICKER})
+        _prop(out, lamp.label("lamplight"), layers, lamp.light, layer, {"motion": "flicker", "amount": LAMP_FLICKER})
     for piece in room.pieces:
-        _prop(out, piece.name, layers, piece.anchor, "air", dict(piece.motion))
+        _prop(out, piece.name, layers, piece.anchor, layer, dict(piece.motion))
     for index, lamp in enumerate(lamp for lamp in room.lamps if lamp.hangs):
         assert lamp.pivot is not None
         seconds = LANTERN_SECONDS[index % len(LANTERN_SECONDS)]  # So they don't all swing together.
-        _prop(out, lamp.label("lantern"), layers, lamp.pivot, "air",
+        _prop(out, lamp.label("lantern"), layers, lamp.pivot, layer,
               {"motion": "pendulum", "degrees": LANTERN_DEGREES, "seconds": seconds})
     if room.sails:
         _prop(out, room.sails.name, layers, room.sails.anchor, "forest", dict(room.sails.motion), FOREST_SCROLL)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bit74lx81wqo3"
-path="res://.godot/imported/sky_glow_0.webp-fafc10e149a55119dfd34bb115a5e3d5.ctex"
+uid="uid://dxop1bxmtxauq"
+path="res://.godot/imported/lamplight_tree.webp-5b2f617d9a6b9c9a1b632a8c980ad6c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/farmlands/sky_glow_0.webp"
-dest_files=["res://.godot/imported/sky_glow_0.webp-fafc10e149a55119dfd34bb115a5e3d5.ctex"]
+source_file="res://assets/art/farmlands/sprites/lamplight_tree.webp"
+dest_files=["res://.godot/imported/lamplight_tree.webp-5b2f617d9a6b9c9a1b632a8c980ad6c9.ctex"]
 
 [params]
 

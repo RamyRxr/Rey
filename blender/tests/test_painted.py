@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rey_art import cutting, painted_motion as motion  # noqa: E402
+from rey_art import cutting, painted_export, painted_motion as motion  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
@@ -164,6 +164,15 @@ class ManifestTests(unittest.TestCase):
         self.assertNotIn("lantern_crystal", names)
         self.assertIn("#57E6FF", [light["color"] for light in manifest["lights"]])
 
+    def test_a_room_without_smoke_hangs_its_pieces_by_the_river(self) -> None:
+        layers = {prop["sprite"]: prop["layer"] for prop in self.manifests["farmlands"]["props"]}
+        self.assertEqual({layers["hook"], layers["bell"], layers["lantern_tree"],
+                          layers["lamplight_tree"]}, {"river"})
+
+    def test_a_room_with_neither_smoke_nor_river_cannot_hang_pieces(self) -> None:
+        with self.assertRaises(ValueError):
+            painted_export._pieces_layer(replace(HOME, smokes=(), river=None))
+
     def test_the_hall_s_fire_throws_embers(self) -> None:
         colors = [emitter.get("color") for emitter in self.manifests["village_square"]["emitters"]]
         self.assertIn("#FF9A3C", colors)
@@ -185,6 +194,38 @@ class ManifestTests(unittest.TestCase):
                 width = rooms[way["target"]]["width"] * tile
                 self.assertGreaterEqual(x - half_rey, tile, (key, way["target"]))
                 self.assertLessEqual(x + half_rey, width - tile, (key, way["target"]))
+
+
+class WorldTests(unittest.TestCase):
+    """docs/maps/rooms: where every room is, painted or not."""
+
+    def setUp(self) -> None:
+        self.folder = PROJECT / "docs" / "maps" / "rooms"
+        self.rooms = {room["key"]: room for room in
+                      json.loads((self.folder / "world.json").read_text(encoding="utf-8"))["rooms"]}
+
+    def test_rooms_do_not_overlap(self) -> None:
+        rooms = list(self.rooms.values())
+        for index, one in enumerate(rooms):
+            for other in rooms[index + 1:]:
+                apart = any(a[axis] + a[size] <= b[axis] for a, b in ((one, other), (other, one))
+                            for axis, size in (("world_x", "width"), ("world_y", "height")))
+                self.assertTrue(apart, (one["key"], other["key"]))
+
+    def test_grid_headers_say_where_the_room_is(self) -> None:
+        for room in self.rooms.values():
+            text = (self.folder / room["file"]).read_text(encoding="utf-8")
+            self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
+
+    def test_side_exits_arrive_on_the_ground(self) -> None:
+        for room in self.rooms.values():
+            for way in room["exits"]:
+                if way["side"] not in ("west", "east"):
+                    continue
+                grid = load_room(self.folder, way["target"])
+                column, row = (int(value) // 16 for value in way["target_position"])
+                self.assertIn(grid.rows[row][column], "#/\\abcd=", (room["key"], way["target"]))
+                self.assertNotEqual(grid.rows[row - 1][column], "#", (room["key"], way["target"]))
 
 
 class OutlineTests(unittest.TestCase):

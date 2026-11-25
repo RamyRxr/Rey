@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iseue1hwv3dp"
-path="res://.godot/imported/mid_glow_0.webp-3077c75314129b94db26e87cf7db7c68.ctex"
+uid="uid://caa4wwjg3x3gv"
+path="res://.godot/imported/forest_0.webp-89597e9be660437b473a31bb0740d528.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/farmlands/mid_glow_0.webp"
-dest_files=["res://.godot/imported/mid_glow_0.webp-3077c75314129b94db26e87cf7db7c68.ctex"]
+source_file="res://assets/art/farmlands/forest_0.webp"
+dest_files=["res://.godot/imported/forest_0.webp-89597e9be660437b473a31bb0740d528.ctex"]
 
 [params]
 
