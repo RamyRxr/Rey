@@ -15,6 +15,7 @@ const DEFAULT_LIMITS: Rect2i = Rect2i(0, 0, 1920, 1080)
 var _room: Node2D
 var _player: CharacterBody2D
 var _fade: ColorRect
+var _fade_tween: Tween
 var _vignette: ColorRect
 var _is_switching: bool = false
 
@@ -65,14 +66,19 @@ func _on_exit_entered(body: Node2D, exit: Area2D) -> void:
 	if body != _player or _is_switching:
 		return
 	_is_switching = true
-	var tween: Tween = create_tween()
-	tween.tween_property(_fade, "color:a", 1.0, FADE_TIME)
-	await tween.finished
+	await _fade_to(1.0)
 	_enter_room(str(exit.get_meta("target_scene")), exit.get_meta("target_position"))
-	tween = create_tween()
-	tween.tween_property(_fade, "color:a", 0.0, FADE_TIME)
-	await tween.finished
-	_is_switching = false
+	_is_switching = false  # Before the fade in, or an exit he runs straight back into would ignore him.
+	_fade_to(0.0)
+
+
+## Fades the black cover to an opacity, stopping any fade already under way. Returns when it ends.
+func _fade_to(opacity: float) -> void:
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "color:a", opacity, FADE_TIME)
+	await _fade_tween.finished
 
 
 func _add_overlay() -> void:

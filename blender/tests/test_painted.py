@@ -1,4 +1,4 @@
-"""Unit tests for the painted room: the cut's blending, the motion maps and the exported layout."""
+"""Unit tests for the painted rooms: the cut's blending, the motion maps and the exported layout."""
 from __future__ import annotations
 
 import json
@@ -10,15 +10,16 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rey_art import cutting, painted_home, painted_motion as motion  # noqa: E402
+from rey_art import cutting, painted_motion as motion  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
-from rey_art.raster import polygon_mask  # noqa: E402
+from rey_art.painted_rooms import ROOMS  # noqa: E402
+from rey_art.raster import polygon_mask, polygons_mask  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[2]
-ART_DIR = PROJECT / "assets" / "art" / painted_home.ROOM_KEY
-SHAPE = (painted_home.PAINTING_SIZE[1], painted_home.PAINTING_SIZE[0])
+ART_DIR = PROJECT / "assets" / "art"
+HOME = ROOMS["reys_home"]
 VIEW = RoomView(60.0, 23.0)
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
@@ -50,78 +51,129 @@ class MotionTests(unittest.TestCase):
         self.assertEqual(motion.wind(300.0, 200.0, 4.0, 0.0, 0.0), (0.0, 0.0))
 
     def test_the_hut_and_the_trunk_stand_still_and_the_fronds_move(self) -> None:
-        image = motion.motion_map(SHAPE, motion.ROOM_ZONES, motion.ROOM_STILL, step=1)
+        image = motion.motion_map(HOME.shape, HOME.room_zones, HOME.room_still, step=1)
         self.assertLess(float(image[500, 800].max()), 0.01)
         self.assertLess(float(image[450, 1420].max()), 0.01)
         self.assertGreater(float(image[500, 350, 0]), 0.5)
 
     def test_maps_stay_between_0_and_1(self) -> None:
-        image = motion.motion_map(SHAPE, motion.ROOM_ZONES, motion.ROOM_STILL)
-        self.assertGreaterEqual(float(image.min()), 0.0)
-        self.assertLessEqual(float(image.max()), 1.0)
+        for room in ROOMS.values():
+            image = motion.motion_map(room.shape, room.room_zones, room.room_still)
+            self.assertGreaterEqual(float(image.min()), 0.0)
+            self.assertLessEqual(float(image.max()), 1.0)
+
+    def test_what_stands_still_has_no_motion(self) -> None:
+        for room in ROOMS.values():
+            image = motion.motion_map(room.shape, room.room_zones, room.room_still, step=1)
+            for outline in room.room_still:
+                deep = np.zeros(room.shape, bool)
+                middle_x, middle_y = np.mean(np.array(outline), axis=0)
+                deep[int(np.clip(middle_y, 0, room.shape[0] - 1)), int(np.clip(middle_x, 0, room.shape[1] - 1))] = True
+                if (deep & polygon_mask(room.shape, outline)).any():
+                    self.assertLess(float(image[deep].max()), 0.35, (room.key, outline))
 
 
 class PlacementTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.place = Placement.for_room(VIEW)
-
     def test_the_path_meets_the_grid_s_ground(self) -> None:
-        self.assertAlmostEqual(self.place.tiles(1000.0, painted_home.PATH_Y)[1], painted_home.GROUND_ROW, delta=0.02)
+        for room in ROOMS.values():
+            grid = load_room(PROJECT / "docs" / "maps" / "rooms", room.key)
+            self.assertAlmostEqual(Placement.for_room(room, VIEW).tiles(1000.0, room.path_y)[1], room.ground_row, delta=0.02)
+            middle = grid.width // 2
+            self.assertEqual(grid.rows[room.ground_row][middle], "#", room.key)
+            self.assertNotEqual(grid.rows[room.ground_row - 1][middle], "#", room.key)
+
+    def test_the_painting_covers_the_room(self) -> None:
+        for room in ROOMS.values():
+            place = Placement.for_room(room, VIEW)
+            self.assertGreaterEqual(place.top, 0.0, room.key)
+            self.assertGreaterEqual(room.size[1] * place.scale - place.top, 23 * 48 - 1, room.key)
 
     def test_a_layer_lines_up_when_the_camera_is_in_mid_room(self) -> None:
+        place = Placement.for_room(HOME, VIEW)
         camera = VIEW.travel()[0] / 2.0
-        layer_x = self.place.tiles(1500.0, 300.0, FOREST_SCROLL)[0]
-        self.assertAlmostEqual(layer_x + camera * (1.0 - FOREST_SCROLL), self.place.tiles(1500.0, 300.0)[0], places=6)
+        layer_x = place.tiles(1500.0, 300.0, FOREST_SCROLL)[0]
+        self.assertAlmostEqual(layer_x + camera * (1.0 - FOREST_SCROLL), place.tiles(1500.0, 300.0)[0], places=6)
 
     def test_a_scaled_layer_is_as_big_as_the_room(self) -> None:
-        image = np.ones((*SHAPE, 4), np.float32)
-        self.assertEqual(scaled_up(image, self.place).shape, (23 * 48, 60 * 48, 4))
+        image = np.ones((*HOME.shape, 4), np.float32)
+        self.assertEqual(scaled_up(image, Placement.for_room(HOME, VIEW)).shape, (23 * 48, 60 * 48, 4))
 
     def test_ledges_are_inside_the_room_and_run_left_to_right(self) -> None:
-        for ledge in painted_home.LEDGES:
-            xs = [self.place.tiles(x, y)[0] for x, y in ledge]
-            self.assertEqual(xs, sorted(xs))
-            self.assertGreaterEqual(min(xs), 0.0)
-            self.assertLessEqual(max(xs), 60.0)
-
-    def test_the_grid_has_ground_under_the_path(self) -> None:
-        grid = load_room(PROJECT / "docs" / "maps" / "rooms", painted_home.ROOM_KEY)
-        self.assertEqual((grid.width, grid.height), (60, 23))
+        for room in ROOMS.values():
+            place = Placement.for_room(room, VIEW)
+            for ledge in room.ledges:
+                xs = [place.tiles(x, y)[0] for x, y in ledge]
+                self.assertEqual(xs, sorted(xs))
+                self.assertGreaterEqual(min(xs), 0.0)
+                self.assertLessEqual(max(xs), 60.0)
 
 
 class ManifestTests(unittest.TestCase):
     """What scripts/tools/room_builder.gd relies on."""
 
     def setUp(self) -> None:
-        self.manifest = json.loads((ART_DIR / "layers.json").read_text(encoding="utf-8"))
+        self.manifests = {key: json.loads((ART_DIR / key / "layers.json").read_text(encoding="utf-8")) for key in ROOMS}
 
     def test_every_image_exists(self) -> None:
-        files = [strip["file"] for layer in self.manifest["layers"] for strip in layer["color"]]
-        files += [sprite["file"] for sprite in self.manifest["sprites"].values()]
-        files += [layer["motion"]["map"] for layer in self.manifest["layers"] if layer.get("motion", {}).get("map")]
-        for file in files:
-            self.assertTrue((ART_DIR / file).exists(), file)
+        for key, manifest in self.manifests.items():
+            files = [strip["file"] for layer in manifest["layers"] for strip in layer["color"]]
+            files += [sprite["file"] for sprite in manifest["sprites"].values()]
+            files += [layer["motion"]["map"] for layer in manifest["layers"] if layer.get("motion", {}).get("map")]
+            for file in files:
+                self.assertTrue((ART_DIR / key / file).exists(), (key, file))
 
     def test_props_use_known_sprites_layers_and_motions(self) -> None:
-        layers = {layer["name"] for layer in self.manifest["layers"]}
-        for prop in self.manifest["props"]:
-            self.assertIn(prop["sprite"], self.manifest["sprites"])
-            self.assertIn(prop["layer"], layers)
-            self.assertIn(prop["motion"], KNOWN_MOTIONS)
+        for manifest in self.manifests.values():
+            layers = {layer["name"] for layer in manifest["layers"]}
+            for prop in manifest["props"]:
+                self.assertIn(prop["sprite"], manifest["sprites"])
+                self.assertIn(prop["layer"], layers)
+                self.assertIn(prop["motion"], KNOWN_MOTIONS)
 
     def test_swings_fit_the_loop(self) -> None:
-        for prop in self.manifest["props"]:
-            if "seconds" in prop:
-                rocks = 2.0 if prop["motion"] == "bob" else 1.0  # A boat rocks once in two rises.
-                self.assertEqual(motion.LOOP_SECONDS % (prop["seconds"] * rocks), 0.0, prop["sprite"])
+        for manifest in self.manifests.values():
+            for prop in manifest["props"]:
+                if "seconds" in prop:
+                    rocks = 2.0 if prop["motion"] == "bob" else 1.0  # A boat rocks once in two rises.
+                    self.assertEqual(motion.LOOP_SECONDS % (prop["seconds"] * rocks), 0.0, prop["sprite"])
+
+    def test_every_room_is_in_the_world_once(self) -> None:
+        world = json.loads((PROJECT / "docs" / "maps" / "rooms" / "world.json").read_text(encoding="utf-8"))
+        keys = [room["key"] for room in world["rooms"]]
+        for key in ROOMS:
+            self.assertEqual(keys.count(key), 1)
+
+    def test_exits_arrive_outside_the_way_back(self) -> None:
+        """Rey must not arrive touching the exit he came through, or he would go straight back."""
+        world = json.loads((PROJECT / "docs" / "maps" / "rooms" / "world.json").read_text(encoding="utf-8"))
+        rooms = {room["key"]: room for room in world["rooms"]}
+        half_rey, tile = 16.0, float(world["tile_size"])
+        for key in ROOMS:
+            for way in rooms[key]["exits"]:
+                x = way["target_position"][0]
+                width = rooms[way["target"]]["width"] * tile
+                self.assertGreaterEqual(x - half_rey, tile, (key, way["target"]))
+                self.assertLessEqual(x + half_rey, width - tile, (key, way["target"]))
 
 
 class OutlineTests(unittest.TestCase):
     def test_every_outline_covers_some_of_the_painting(self) -> None:
-        outlines = [*painted_home.SAILS, painted_home.SWING, painted_home.LANTERN, painted_home.BOAT,
-                    painted_home.WATER, painted_home.SMOKE, *painted_home.ROOM_SOLID]
-        for outline in outlines:
-            self.assertTrue(polygon_mask(SHAPE, outline).any())
+        for room in ROOMS.values():
+            outlines = [*room.room_solid, *(smoke.outline for smoke in room.smokes), *(lamp.lantern for lamp in room.lamps)]
+            outlines += [outline for piece in room.pieces for outline in piece.outlines]
+            for outline in outlines:
+                self.assertTrue(polygon_mask(room.shape, outline).any(), (room.key, outline))
+
+    def test_seeds_are_inside_the_painting(self) -> None:
+        for room in ROOMS.values():
+            width, height = room.size
+            for x, y in (*room.background_seeds, *room.room_seeds):
+                self.assertTrue(0 <= x < width and 0 <= y < height, (room.key, x, y))
+
+    def test_a_lantern_s_flame_is_not_in_its_glow_s_solid_parts(self) -> None:
+        for room in ROOMS.values():
+            for lamp in room.lamps:
+                self.assertFalse(polygons_mask(room.shape, lamp.solid)[int(lamp.light[1]), int(lamp.light[0])], lamp.name)
 
 
 if __name__ == "__main__":

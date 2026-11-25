@@ -7,7 +7,7 @@
       "name": "Rey's Home",
       "scene_name": "ReysHome",
       "file": "00_reys_home.txt",
-      "world_x": -60,
+      "world_x": -120,
       "world_y": 56,
       "width": 60,
       "height": 23,
@@ -17,6 +17,40 @@
           "side": "east",
           "from": 13,
           "to": 17,
+          "target": "village_lane",
+          "target_position": [
+            56.0,
+            304
+          ]
+        }
+      ]
+    },
+    {
+      "key": "village_lane",
+      "number": 2,
+      "name": "Village Lane",
+      "scene_name": "VillageLane",
+      "file": "00_village_lane.txt",
+      "world_x": -60,
+      "world_y": 55,
+      "width": 60,
+      "height": 23,
+      "color": "#6f4c30",
+      "exits": [
+        {
+          "side": "west",
+          "from": 14,
+          "to": 18,
+          "target": "reys_home",
+          "target_position": [
+            920.0,
+            288
+          ]
+        },
+        {
+          "side": "east",
+          "from": 14,
+          "to": 18,
           "target": "west_village",
           "target_position": [
             56.0,
@@ -27,7 +61,7 @@
     },
     {
       "key": "west_village",
-      "number": 2,
+      "number": 3,
       "name": "West Village",
       "scene_name": "WestVillage",
       "file": "01_west_village.txt",
@@ -41,10 +75,10 @@
           "side": "west",
           "from": 23,
           "to": 27,
-          "target": "reys_home",
+          "target": "village_lane",
           "target_position": [
             920.0,
-            288
+            304
           ]
         },
         {

@@ -337,22 +337,22 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 - It runs at the same frame rate as the map explorer under the capture tool.
 - The art is about 1 MB.
 
-## 15. Painted rooms (Rey's Home, from 2026-11-25)
+## 15. Painted rooms (from 2026-11-25)
 
-Ramy generated a painting of Rey's Home and asked for the room to look exactly like it. It replaces section 14's version of the room. The painting itself is the art: it is cut into layers that move, never redrawn.
+Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Two rooms are done: Rey's Home (it replaces section 14's version) and Village Lane.
 
 **How it is built**
-1. `blender/build_painted_home.py` (about 2 minutes) reads `blender/paintings/reys_home.png`:
-   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in the painting is listed in `painted_home.py`.
-   - `painted_export.py` writes them to `assets/art/reys_home/` at the game's size, with `layers.json` and the motion maps (`painted_motion.py`).
+1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
+   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in each painting is listed in its own file (`painted_home.py`, `painted_lane.py`, with what moves in `painted_*_zones.py`), as a `PaintedRoom` (`painted_room.py` explains every part). `painted_rooms.py` lists them all.
+   - `painted_export.py` writes them to `assets/art/<key>/` at the game's size, with `layers.json` and the motion maps (`painted_motion.py`).
 2. The room builder turns them into the Godot room, as for the other rooms.
-3. `blender/animate_painted_home.py` builds the same moving room as a Blender scene, `blender/build/reys_home.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
+3. `blender/animate_painted_room.py -- --room <key>` builds the same moving room as a Blender scene, `blender/build/<key>.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
 
 ```bash
-blender -b --factory-startup --python blender/build_painted_home.py
+blender -b --factory-startup --python blender/build_painted_room.py -- --room village_lane
 godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/room_builder.gd
-blender -b --factory-startup --python blender/animate_painted_home.py -- --video
+blender -b --factory-startup --python blender/animate_painted_room.py -- --room village_lane --video
 ```
 
 **What moves**
@@ -362,6 +362,15 @@ blender -b --factory-startup --python blender/animate_painted_home.py -- --video
 - In front of Rey: the ground's leafy lip, the river (he wades in it) and the near bank.
 - `scenes/main.gd` draws no vignette over painted rooms, which frame themselves.
 
-**Where Rey walks**: the ground is in the level grid. The jetty, boat, swing seat, branches, fungi and overhang are one-way ledges, listed in `painted_home.py` (`LEDGES`) and exported in `layers.json`. The climb is swing, fungi, low branch, fungus, high branch, then across to the overhang.
+**Where Rey walks**: the ground is in the level grid. The jetty, boat, swing seat, branches, fungi and overhang are one-way ledges, listed in the painting's file (`LEDGES`) and exported in `layers.json`. In Rey's Home the climb is swing, fungi, low branch, fungus, high branch, then across to the overhang.
 
 **Result**: standing still, the Blender render differs from the painting by 1% on average, most of it the sharpening that makes up for enlarging it (2012 px wide to 2880). A larger painting (2880 px or more) would be crisper. `PAINTING_SIZE` and the outlines would need the same scaling.
+
+**Village Lane** (`blender/paintings/village_lane.png`, 2017 x 780)
+- Moving: the lanterns (four, each with its own light), the shop sign, the well's bucket, the washing, both chimneys' smoke, leaves, vines, bushes and treetops.
+- The climb: fungus, shelf, right step, left branch, right branch, lookout with the lore tablet. Also: barrels to the balcony, cart to the well's roof, the cottage roof to the rocky overhang, the round house's roof to the gate.
+- Its path is lower in the painting than Rey's Home's, so its ground is grid row 19 and the room sits one tile higher in the world: the paths still meet.
+- A lantern's `core` is the lit mist close to it, which stays with the lantern as painted: told apart only by rings of light, it left orange smudges on the forest as the layers slid.
+- The doors are a little shorter than Rey (about 2.4 to 2.8 tiles, and he is 3).
+
+**Adding a room**: copy the painting to `blender/paintings/`, write its `PaintedRoom`, its grid and its `world.json` entry, then build as above. Exits must arrive at least a tile and a third from the room's edge, or Rey touches the way back (a test checks it).

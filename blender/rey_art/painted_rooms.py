@@ -1,0 +1,9 @@
+"""Every room cut from a painting (blender/paintings/<key>.png), by its key."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from . import painted_home, painted_lane
+from .painted_room import PaintedRoom
+
+ROOMS: Mapping[str, PaintedRoom] = {room.key: room for room in (painted_home.ROOM, painted_lane.ROOM)}

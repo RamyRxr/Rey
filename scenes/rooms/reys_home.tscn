@@ -244,59 +244,59 @@ sources/0 = SubResource("TileSetAtlasSource_7afuj")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_aqll1"]
 size = Vector2(48, 240)
 
-[node name="ReysHome" type="Node2D" unique_id=1179354573]
+[node name="ReysHome" type="Node2D" unique_id=339444734]
 metadata/room_key = "reys_home"
 metadata/size_tiles = Vector2i(60, 23)
-metadata/world_tiles = Vector2i(-60, 56)
+metadata/world_tiles = Vector2i(-120, 56)
 metadata/camera_limits = Rect2i(0, 0, 2880, 1104)
 metadata/is_painted = true
 
-[node name="Art" type="Node2D" parent="." unique_id=1427788106]
+[node name="Art" type="Node2D" parent="." unique_id=2119340879]
 script = ExtResource("1_joo6e")
 
-[node name="Sky" type="Parallax2D" parent="Art" unique_id=1436437519]
+[node name="Sky" type="Parallax2D" parent="Art" unique_id=1185641098]
 z_index = -30
 scroll_scale = Vector2(0.86, 0.86)
 
-[node name="Sky0" type="Sprite2D" parent="Art/Sky" unique_id=532863929]
+[node name="Sky0" type="Sprite2D" parent="Art/Sky" unique_id=1229665972]
 position = Vector2(-67.2, -1.68)
 texture = ExtResource("2_p4h5y")
 centered = false
 
-[node name="Light1" type="Sprite2D" parent="Art/Sky" unique_id=1594930172]
+[node name="Light1" type="Sprite2D" parent="Art/Sky" unique_id=1604026461]
 modulate = Color(1, 0.8352941, 0.5411765, 0.05)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(648.5058, 453.52875)
 scale = Vector2(1.3419483, 1.3419483)
 texture = SubResource("GradientTexture2D_tohvj")
 
-[node name="Flock" type="Node2D" parent="Art/Sky" unique_id=172654163 instance=ExtResource("3_ght2q")]
+[node name="Flock" type="Node2D" parent="Art/Sky" unique_id=1814674856 instance=ExtResource("3_ght2q")]
 script = ExtResource("4_3mbhy")
 height = 201.60000000000002
 width = 2746.0
 every = 18.0
 
-[node name="Forest" type="Parallax2D" parent="Art" unique_id=1280879131]
+[node name="Forest" type="Parallax2D" parent="Art" unique_id=268415198]
 z_index = -29
 scroll_scale = Vector2(0.92, 0.92)
 
-[node name="Forest0" type="Sprite2D" parent="Art/Forest" unique_id=2104532831]
+[node name="Forest0" type="Sprite2D" parent="Art/Forest" unique_id=1637842196]
 material = SubResource("ShaderMaterial_whxrr")
 position = Vector2(-38.4, 102.04)
 texture = ExtResource("7_wqjqr")
 centered = false
 
-[node name="Sails4" type="Node2D" parent="Art/Forest" unique_id=1081666377]
+[node name="Sails4" type="Node2D" parent="Art/Forest" unique_id=910327500]
 position = Vector2(2354.2043, 369.07977)
 script = ExtResource("8_dpe7b")
 speed = 0.28
 
-[node name="Sails" type="Sprite2D" parent="Art/Forest/Sails4" unique_id=934555125]
+[node name="Sails" type="Sprite2D" parent="Art/Forest/Sails4" unique_id=299912913]
 texture = ExtResource("9_nv8xk")
 centered = false
 offset = Vector2(-75.60437, -80.039764)
 
-[node name="Light2" type="Sprite2D" parent="Art/Forest" unique_id=1893398129]
+[node name="Light2" type="Sprite2D" parent="Art/Forest" unique_id=657912641]
 modulate = Color(1, 0.7058824, 0.3529412, 0.14)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2267.604, 598.8213)
@@ -305,7 +305,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Light3" type="Sprite2D" parent="Art/Forest" unique_id=1121040662]
+[node name="Light3" type="Sprite2D" parent="Art/Forest" unique_id=111394769]
 modulate = Color(1, 0.7058824, 0.3529412, 0.14)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2377.8228, 604.547)
@@ -314,7 +314,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Light4" type="Sprite2D" parent="Art/Forest" unique_id=1185218184]
+[node name="Light4" type="Sprite2D" parent="Art/Forest" unique_id=1649933057]
 modulate = Color(1, 0.7058824, 0.3529412, 0.14)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2520.9639, 525.81934)
@@ -323,7 +323,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Light5" type="Sprite2D" parent="Art/Forest" unique_id=1035883319]
+[node name="Light5" type="Sprite2D" parent="Art/Forest" unique_id=1838685881]
 modulate = Color(1, 0.7058824, 0.3529412, 0.14)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2608.2798, 522.9565)
@@ -332,7 +332,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Light6" type="Sprite2D" parent="Art/Forest" unique_id=925290720]
+[node name="Light6" type="Sprite2D" parent="Art/Forest" unique_id=225629518]
 modulate = Color(1, 0.7058824, 0.3529412, 0.12)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2582.5146, 355.48135)
@@ -341,7 +341,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Light7" type="Sprite2D" parent="Art/Forest" unique_id=109797510]
+[node name="Light7" type="Sprite2D" parent="Art/Forest" unique_id=1988155748]
 modulate = Color(1, 0.7058824, 0.3529412, 0.12)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(2615.437, 352.61853)
@@ -350,7 +350,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.6
 
-[node name="Beam0" type="Sprite2D" parent="Art/Forest" unique_id=1170338269]
+[node name="Beam0" type="Sprite2D" parent="Art/Forest" unique_id=1272616431]
 material = SubResource("ShaderMaterial_lj1yy")
 position = Vector2(255.03937, -53.902348)
 rotation = -0.6981317
@@ -359,7 +359,7 @@ texture = SubResource("GradientTexture2D_jncdk")
 centered = false
 offset = Vector2(-32, 0)
 
-[node name="Beam1" type="Sprite2D" parent="Art/Forest" unique_id=1777858124]
+[node name="Beam1" type="Sprite2D" parent="Art/Forest" unique_id=472697293]
 material = SubResource("ShaderMaterial_et7ti")
 position = Vector2(462.59406, -68.21646)
 rotation = -0.7330383
@@ -368,7 +368,7 @@ texture = SubResource("GradientTexture2D_yi80i")
 centered = false
 offset = Vector2(-32, 0)
 
-[node name="Beam2" type="Sprite2D" parent="Art/Forest" unique_id=169039543]
+[node name="Beam2" type="Sprite2D" parent="Art/Forest" unique_id=1460876185]
 material = SubResource("ShaderMaterial_lhqvk")
 position = Vector2(133.36938, 461.40582)
 rotation = -0.6632251
@@ -377,7 +377,7 @@ texture = SubResource("GradientTexture2D_mtx5v")
 centered = false
 offset = Vector2(-32, 0)
 
-[node name="Mist0" type="Sprite2D" parent="Art/Forest" unique_id=1400930458]
+[node name="Mist0" type="Sprite2D" parent="Art/Forest" unique_id=595572346]
 modulate = Color(0.49803922, 0.6627451, 0.76862746, 0.13)
 position = Vector2(173.48709, 809.4831)
 scale = Vector2(3.957853, 0.8806536)
@@ -387,7 +387,7 @@ speed = 6.0
 band_left = -143.14116
 band_right = 3023.1414
 
-[node name="Mist1" type="Sprite2D" parent="Art/Forest" unique_id=696882369]
+[node name="Mist1" type="Sprite2D" parent="Art/Forest" unique_id=1716829075]
 modulate = Color(0.49803922, 0.6627451, 0.76862746, 0.13)
 position = Vector2(806.7436, 809.4831)
 scale = Vector2(3.957853, 0.8806536)
@@ -397,7 +397,7 @@ speed = -10.0
 band_left = -143.14116
 band_right = 3023.1414
 
-[node name="Mist2" type="Sprite2D" parent="Art/Forest" unique_id=377353003]
+[node name="Mist2" type="Sprite2D" parent="Art/Forest" unique_id=817801011]
 modulate = Color(0.49803922, 0.6627451, 0.76862746, 0.13)
 position = Vector2(1440.0001, 809.4831)
 scale = Vector2(3.957853, 0.8806536)
@@ -407,7 +407,7 @@ speed = 14.0
 band_left = -143.14116
 band_right = 3023.1414
 
-[node name="Mist3" type="Sprite2D" parent="Art/Forest" unique_id=1654502719]
+[node name="Mist3" type="Sprite2D" parent="Art/Forest" unique_id=520566246]
 modulate = Color(0.49803922, 0.6627451, 0.76862746, 0.13)
 position = Vector2(2073.2566, 809.4831)
 scale = Vector2(3.957853, 0.8806536)
@@ -417,7 +417,7 @@ speed = -6.0
 band_left = -143.14116
 band_right = 3023.1414
 
-[node name="Mist4" type="Sprite2D" parent="Art/Forest" unique_id=1605419080]
+[node name="Mist4" type="Sprite2D" parent="Art/Forest" unique_id=629407718]
 modulate = Color(0.49803922, 0.6627451, 0.76862746, 0.13)
 position = Vector2(2706.5132, 809.4831)
 scale = Vector2(3.957853, 0.8806536)
@@ -426,25 +426,25 @@ script = ExtResource("12_71b8f")
 band_left = -143.14116
 band_right = 3023.1414
 
-[node name="River" type="Parallax2D" parent="Art" unique_id=1493687484]
+[node name="River" type="Parallax2D" parent="Art" unique_id=59864429]
 z_index = -28
 
-[node name="River0" type="Sprite2D" parent="Art/River" unique_id=1652307461]
+[node name="River0" type="Sprite2D" parent="Art/River" unique_id=1301890513]
 material = SubResource("ShaderMaterial_fs457")
 position = Vector2(152, 868)
 texture = ExtResource("14_at5oc")
 centered = false
 
-[node name="Air" type="Parallax2D" parent="Art" unique_id=5352869]
+[node name="Air" type="Parallax2D" parent="Art" unique_id=74101266]
 z_index = -27
 
-[node name="Air0" type="Sprite2D" parent="Art/Air" unique_id=1982963908]
+[node name="Air0" type="Sprite2D" parent="Art/Air" unique_id=925701364]
 material = SubResource("ShaderMaterial_8aq6f")
 position = Vector2(935, 85)
 texture = ExtResource("16_83st8")
 centered = false
 
-[node name="Lamplight0" type="Sprite2D" parent="Art/Air" unique_id=1356506793]
+[node name="Lamplight0" type="Sprite2D" parent="Art/Air" unique_id=532855901]
 position = Vector2(1445.7256, 626.97815)
 texture = ExtResource("17_l08wj")
 centered = false
@@ -452,40 +452,40 @@ offset = Vector2(-104.72565, -104.978134)
 script = ExtResource("10_53gpw")
 amount = 0.12
 
-[node name="Boat1" type="Node2D" parent="Art/Air" unique_id=250893921]
+[node name="Boat1" type="Node2D" parent="Art/Air" unique_id=1920004614]
 position = Vector2(372.167, 927.5746)
 script = ExtResource("18_wwch3")
 degrees = 0.7
 lift = 3.0
 
-[node name="Boat" type="Sprite2D" parent="Art/Air/Boat1" unique_id=1609919288]
+[node name="Boat" type="Sprite2D" parent="Art/Air/Boat1" unique_id=1712467720]
 texture = ExtResource("19_7wrej")
 centered = false
 offset = Vector2(-138.167, -103.574554)
 
-[node name="Swing2" type="Node2D" parent="Art/Air" unique_id=1596709283]
+[node name="Swing2" type="Node2D" parent="Art/Air" unique_id=302124247]
 position = Vector2(1704.8112, 503.8767)
 script = ExtResource("20_gf1gk")
 degrees = 2.2
 is_sheared = true
 
-[node name="Swing" type="Sprite2D" parent="Art/Air/Swing2" unique_id=410813691]
+[node name="Swing" type="Sprite2D" parent="Art/Air/Swing2" unique_id=93258425]
 texture = ExtResource("21_mfrbu")
 centered = false
 offset = Vector2(-67.81113, -18.87674)
 
-[node name="Lantern3" type="Node2D" parent="Art/Air" unique_id=2099000106]
+[node name="Lantern3" type="Node2D" parent="Art/Air" unique_id=1963384404]
 position = Vector2(1446.4414, 568.2903)
 script = ExtResource("20_gf1gk")
 degrees = 3.0
 seconds = 3.0
 
-[node name="Lantern" type="Sprite2D" parent="Art/Air/Lantern3" unique_id=958273275]
+[node name="Lantern" type="Sprite2D" parent="Art/Air/Lantern3" unique_id=976772618]
 texture = ExtResource("22_jd26n")
 centered = false
 offset = Vector2(-45.441353, -20.290258)
 
-[node name="Smoke" type="CPUParticles2D" parent="Art/Air" unique_id=827973794]
+[node name="Smoke" type="CPUParticles2D" parent="Art/Air" unique_id=288155067]
 position = Vector2(1033.4791, 342.12723)
 amount = 16
 texture = SubResource("GradientTexture2D_tohvj")
@@ -507,15 +507,15 @@ scale_amount_max = 0.45
 scale_amount_curve = SubResource("Curve_74af1")
 color_ramp = SubResource("Gradient_7wxgb")
 
-[node name="Gameplay" type="Parallax2D" parent="Art" unique_id=1136686898]
+[node name="Gameplay" type="Parallax2D" parent="Art" unique_id=2033313237]
 z_index = -26
 
-[node name="Gameplay0" type="Sprite2D" parent="Art/Gameplay" unique_id=1180841828]
+[node name="Gameplay0" type="Sprite2D" parent="Art/Gameplay" unique_id=1905107030]
 material = SubResource("ShaderMaterial_7g6lq")
 texture = ExtResource("24_mw7tm")
 centered = false
 
-[node name="Light1" type="Sprite2D" parent="Art/Gameplay" unique_id=2109127217]
+[node name="Light1" type="Sprite2D" parent="Art/Gameplay" unique_id=1319503101]
 modulate = Color(1, 0.7058824, 0.3529412, 0.16)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(1160.8748, 572.5845)
@@ -524,7 +524,7 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.7
 
-[node name="Light2" type="Sprite2D" parent="Art/Gameplay" unique_id=219770170]
+[node name="Light2" type="Sprite2D" parent="Art/Gameplay" unique_id=1673632500]
 modulate = Color(1, 0.7058824, 0.3529412, 0.14)
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(990.53674, 704.27435)
@@ -533,16 +533,16 @@ texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.7
 
-[node name="Light3" type="Sprite2D" parent="Art/Gameplay" unique_id=204972685]
+[node name="Light3" type="Sprite2D" parent="Art/Gameplay" unique_id=1767559091]
 modulate = Color(1, 0.7058824, 0.3529412, 0.22)
 material = SubResource("CanvasItemMaterial_vmgcp")
-position = Vector2(1445.7256, 629.84094)
+position = Vector2(1445.7256, 626.97815)
 scale = Vector2(0.51441354, 0.51441354)
 texture = SubResource("GradientTexture2D_tohvj")
 script = ExtResource("10_53gpw")
 amount = 0.8
 
-[node name="FallingLeaves" type="CPUParticles2D" parent="Art/Gameplay" unique_id=764667240]
+[node name="FallingLeaves" type="CPUParticles2D" parent="Art/Gameplay" unique_id=939419884]
 position = Vector2(1896.6202, 233.33995)
 amount = 6
 texture = ExtResource("25_qgsu7")
@@ -563,7 +563,7 @@ scale_amount_min = 0.8
 scale_amount_max = 1.1
 color_ramp = SubResource("Gradient_lgjqh")
 
-[node name="Motes" type="CPUParticles2D" parent="Art/Gameplay" unique_id=343417144]
+[node name="Motes" type="CPUParticles2D" parent="Art/Gameplay" unique_id=536839879]
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(1440, 566.1431)
 amount = 60
@@ -581,7 +581,7 @@ scale_amount_min = 0.015
 scale_amount_max = 0.03
 color_ramp = SubResource("Gradient_bej5m")
 
-[node name="Motes2" type="CPUParticles2D" parent="Art/Gameplay" unique_id=1160543449]
+[node name="Motes2" type="CPUParticles2D" parent="Art/Gameplay" unique_id=1724135927]
 material = SubResource("CanvasItemMaterial_vmgcp")
 position = Vector2(1440, 566.1431)
 amount = 14
@@ -599,222 +599,222 @@ scale_amount_min = 0.04
 scale_amount_max = 0.07
 color_ramp = SubResource("Gradient_hux0j")
 
-[node name="RiverFront" type="Parallax2D" parent="Art" unique_id=151118616]
+[node name="RiverFront" type="Parallax2D" parent="Art" unique_id=834953252]
 z_index = 30
 
-[node name="RiverFront0" type="Sprite2D" parent="Art/RiverFront" unique_id=271078915]
+[node name="RiverFront0" type="Sprite2D" parent="Art/RiverFront" unique_id=622004310]
 material = SubResource("ShaderMaterial_ckfq0")
 position = Vector2(239, 913)
 texture = ExtResource("26_4cd32")
 centered = false
 
-[node name="Shore" type="Parallax2D" parent="Art" unique_id=472370575]
+[node name="Shore" type="Parallax2D" parent="Art" unique_id=1046919188]
 z_index = 31
 
-[node name="Shore0" type="Sprite2D" parent="Art/Shore" unique_id=865495320]
+[node name="Shore0" type="Sprite2D" parent="Art/Shore" unique_id=1130241024]
 material = SubResource("ShaderMaterial_2avea")
 position = Vector2(0, 851)
 texture = ExtResource("27_7pmn3")
 centered = false
 
-[node name="Foreground" type="Parallax2D" parent="Art" unique_id=1446702368]
+[node name="Foreground" type="Parallax2D" parent="Art" unique_id=1311103591]
 z_index = 32
 scroll_scale = Vector2(1.08, 1.08)
 
-[node name="Foreground0" type="Sprite2D" parent="Art/Foreground" unique_id=230224221]
+[node name="Foreground0" type="Sprite2D" parent="Art/Foreground" unique_id=717513533]
 material = SubResource("ShaderMaterial_lf0po")
 position = Vector2(-47.48, -94.92)
 texture = ExtResource("28_8hl5a")
 centered = false
 
-[node name="Water0" type="Node2D" parent="Art" unique_id=767529568]
+[node name="Water0" type="Node2D" parent="Art" unique_id=978143016]
 z_index = 1
 script = ExtResource("29_6s4pd")
 area = Rect2(251.92844, 931.8688, 681.35187, 77.29622)
 surface_color = Color(0.62352943, 0.83137256, 0.9019608, 1)
 is_painted = true
 
-[node name="Life" type="Node2D" parent="Art" unique_id=435572419]
+[node name="Life" type="Node2D" parent="Art" unique_id=1854346880]
 z_index = -1
 
-[node name="Bird" type="Node2D" parent="Art/Life" unique_id=585126086 instance=ExtResource("30_6wk0s")]
+[node name="Bird" type="Node2D" parent="Art/Life" unique_id=102813046 instance=ExtResource("30_6wk0s")]
 position = Vector2(536.7793, 807.336)
 script = ExtResource("31_2u5le")
 
-[node name="Bird2" type="Node2D" parent="Art/Life" unique_id=1265785343 instance=ExtResource("30_6wk0s")]
+[node name="Bird2" type="Node2D" parent="Art/Life" unique_id=882824181 instance=ExtResource("30_6wk0s")]
 position = Vector2(1689.0656, 760.0994)
 script = ExtResource("31_2u5le")
 
-[node name="Bird3" type="Node2D" parent="Art/Life" unique_id=123350254 instance=ExtResource("30_6wk0s")]
+[node name="Bird3" type="Node2D" parent="Art/Life" unique_id=774310723 instance=ExtResource("30_6wk0s")]
 position = Vector2(2433.3994, 198.98608)
 script = ExtResource("31_2u5le")
 
-[node name="Bird4" type="Node2D" parent="Art/Life" unique_id=1166361981 instance=ExtResource("30_6wk0s")]
+[node name="Bird4" type="Node2D" parent="Art/Life" unique_id=1675904192 instance=ExtResource("30_6wk0s")]
 position = Vector2(1052.0875, 346.42148)
 script = ExtResource("31_2u5le")
 
-[node name="Bird5" type="Node2D" parent="Art/Life" unique_id=579548518 instance=ExtResource("30_6wk0s")]
+[node name="Bird5" type="Node2D" parent="Art/Life" unique_id=506044433 instance=ExtResource("30_6wk0s")]
 position = Vector2(2569.3838, 668.489)
 script = ExtResource("31_2u5le")
 
-[node name="Frog" type="Node2D" parent="Art/Life" unique_id=2002551516 instance=ExtResource("32_wjkw3")]
+[node name="Frog" type="Node2D" parent="Art/Life" unique_id=615744020 instance=ExtResource("32_wjkw3")]
 position = Vector2(715.70575, 825.94434)
 script = ExtResource("33_wwqk4")
 
-[node name="Frog2" type="Node2D" parent="Art/Life" unique_id=1480701668 instance=ExtResource("32_wjkw3")]
+[node name="Frog2" type="Node2D" parent="Art/Life" unique_id=597821729 instance=ExtResource("32_wjkw3")]
 position = Vector2(140.27834, 864.5924)
 script = ExtResource("33_wwqk4")
 
-[node name="Butterfly" type="Node2D" parent="Art/Life" unique_id=1314661707 instance=ExtResource("34_vlogb")]
+[node name="Butterfly" type="Node2D" parent="Art/Life" unique_id=295004496 instance=ExtResource("34_vlogb")]
 position = Vector2(1474.3539, 705.7058)
 script = ExtResource("35_jeh8h")
 
-[node name="Butterfly2" type="Node2D" parent="Art/Life" unique_id=2053274025 instance=ExtResource("34_vlogb")]
+[node name="Butterfly2" type="Node2D" parent="Art/Life" unique_id=680659201 instance=ExtResource("34_vlogb")]
 position = Vector2(1588.8667, 677.0775)
 script = ExtResource("35_jeh8h")
 
-[node name="Butterfly3" type="Node2D" parent="Art/Life" unique_id=184232216 instance=ExtResource("34_vlogb")]
+[node name="Butterfly3" type="Node2D" parent="Art/Life" unique_id=244269989 instance=ExtResource("34_vlogb")]
 position = Vector2(1524.4532, 734.334)
 script = ExtResource("35_jeh8h")
 
-[node name="Butterfly4" type="Node2D" parent="Art/Life" unique_id=1399254373 instance=ExtResource("34_vlogb")]
+[node name="Butterfly4" type="Node2D" parent="Art/Life" unique_id=1356628612 instance=ExtResource("34_vlogb")]
 position = Vector2(801.59045, 748.64813)
 script = ExtResource("35_jeh8h")
 
-[node name="Terrain" type="TileMapLayer" parent="." unique_id=1878818190]
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=1782719052]
 visible = false
 modulate = Color(1, 1, 1, 0.4)
 tile_map_data = PackedByteArray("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")
 tile_set = SubResource("TileSet_k6vly")
 
-[node name="Ledges" type="StaticBody2D" parent="." unique_id=1691336440]
+[node name="Ledges" type="StaticBody2D" parent="." unique_id=274620139]
 collision_mask = 0
 
-[node name="Ledge0" type="CollisionPolygon2D" parent="Ledges" unique_id=848295696]
+[node name="Ledge0" type="CollisionPolygon2D" parent="Ledges" unique_id=822089658]
 polygon = PackedVector2Array(511.01392, 824.51294, 823.06165, 825.94434, 823.06165, 839.94434, 511.01392, 838.51294)
 one_way_collision = true
 
-[node name="Ledge1" type="CollisionPolygon2D" parent="Ledges" unique_id=1925990139]
+[node name="Ledge1" type="CollisionPolygon2D" parent="Ledges" unique_id=1841891837]
 polygon = PackedVector2Array(823.06165, 825.94434, 916.1034, 847.4155, 916.1034, 861.4155, 823.06165, 839.94434)
 one_way_collision = true
 
-[node name="Ledge2" type="CollisionPolygon2D" parent="Ledges" unique_id=151349893]
+[node name="Ledge2" type="CollisionPolygon2D" parent="Ledges" unique_id=1413579130]
 polygon = PackedVector2Array(916.1034, 847.4155, 1001.9881, 865.3081, 1001.9881, 879.3081, 916.1034, 861.4155)
 one_way_collision = true
 
-[node name="Ledge3" type="CollisionPolygon2D" parent="Ledges" unique_id=440132557]
+[node name="Ledge3" type="CollisionPolygon2D" parent="Ledges" unique_id=839680692]
 polygon = PackedVector2Array(283.4195, 863.161, 357.85287, 880.33795, 357.85287, 894.33795, 283.4195, 877.161)
 one_way_collision = true
 
-[node name="Ledge4" type="CollisionPolygon2D" parent="Ledges" unique_id=513674264]
+[node name="Ledge4" type="CollisionPolygon2D" parent="Ledges" unique_id=1808268006]
 polygon = PackedVector2Array(357.85287, 880.33795, 429.42346, 896.0835, 429.42346, 910.0835, 357.85287, 894.33795)
 one_way_collision = true
 
-[node name="Ledge5" type="CollisionPolygon2D" parent="Ledges" unique_id=147154544]
+[node name="Ledge5" type="CollisionPolygon2D" parent="Ledges" unique_id=1575070685]
 polygon = PackedVector2Array(429.42346, 896.0835, 475.22864, 897.5149, 475.22864, 911.5149, 429.42346, 910.0835)
 one_way_collision = true
 
-[node name="Ledge6" type="CollisionPolygon2D" parent="Ledges" unique_id=1724124174]
+[node name="Ledge6" type="CollisionPolygon2D" parent="Ledges" unique_id=342828093]
 polygon = PackedVector2Array(1651.8489, 689.9602, 1762.0675, 689.9602, 1762.0675, 703.9602, 1651.8489, 703.9602)
 one_way_collision = true
 
-[node name="Ledge7" type="CollisionPolygon2D" parent="Ledges" unique_id=127540456]
+[node name="Ledge7" type="CollisionPolygon2D" parent="Ledges" unique_id=447822151]
 polygon = PackedVector2Array(1528.7476, 456.64014, 1603.1809, 462.36578, 1603.1809, 476.36578, 1528.7476, 470.64014)
 one_way_collision = true
 
-[node name="Ledge8" type="CollisionPolygon2D" parent="Ledges" unique_id=1264694262]
+[node name="Ledge8" type="CollisionPolygon2D" parent="Ledges" unique_id=1464358008]
 polygon = PackedVector2Array(1603.1809, 462.36578, 1663.3003, 452.34595, 1663.3003, 466.34595, 1603.1809, 476.36578)
 one_way_collision = true
 
-[node name="Ledge9" type="CollisionPolygon2D" parent="Ledges" unique_id=1554722248]
+[node name="Ledge9" type="CollisionPolygon2D" parent="Ledges" unique_id=2146969785]
 polygon = PackedVector2Array(1663.3003, 452.34595, 1760.6362, 456.64014, 1760.6362, 470.64014, 1663.3003, 466.34595)
 one_way_collision = true
 
-[node name="Ledge10" type="CollisionPolygon2D" parent="Ledges" unique_id=1647288542]
+[node name="Ledge10" type="CollisionPolygon2D" parent="Ledges" unique_id=2129009068]
 polygon = PackedVector2Array(1760.6362, 456.64014, 1815.0298, 452.34595, 1815.0298, 466.34595, 1760.6362, 470.64014)
 one_way_collision = true
 
-[node name="Ledge11" type="CollisionPolygon2D" parent="Ledges" unique_id=1003353682]
+[node name="Ledge11" type="CollisionPolygon2D" parent="Ledges" unique_id=2013169250]
 polygon = PackedVector2Array(1815.0298, 452.34595, 1867.992, 463.79724, 1867.992, 477.79724, 1815.0298, 466.34595)
 one_way_collision = true
 
-[node name="Ledge12" type="CollisionPolygon2D" parent="Ledges" unique_id=1097756197]
+[node name="Ledge12" type="CollisionPolygon2D" parent="Ledges" unique_id=853039972]
 polygon = PackedVector2Array(1867.992, 463.79724, 1925.2485, 488.13123, 1925.2485, 502.13123, 1867.992, 477.79724)
 one_way_collision = true
 
-[node name="Ledge13" type="CollisionPolygon2D" parent="Ledges" unique_id=1012966615]
+[node name="Ledge13" type="CollisionPolygon2D" parent="Ledges" unique_id=689817116]
 polygon = PackedVector2Array(2003.9762, 563.99603, 2086.998, 563.99603, 2086.998, 577.99603, 2003.9762, 577.99603)
 one_way_collision = true
 
-[node name="Ledge14" type="CollisionPolygon2D" parent="Ledges" unique_id=1877564707]
+[node name="Ledge14" type="CollisionPolygon2D" parent="Ledges" unique_id=1324321947]
 polygon = PackedVector2Array(2046.9185, 535.3678, 2112.7634, 535.3678, 2112.7634, 549.3678, 2046.9185, 549.3678)
 one_way_collision = true
 
-[node name="Ledge15" type="CollisionPolygon2D" parent="Ledges" unique_id=1319026600]
+[node name="Ledge15" type="CollisionPolygon2D" parent="Ledges" unique_id=310487007]
 polygon = PackedVector2Array(1961.0337, 458.07156, 1995.3877, 458.07156, 1995.3877, 472.07156, 1961.0337, 472.07156)
 one_way_collision = true
 
-[node name="Ledge16" type="CollisionPolygon2D" parent="Ledges" unique_id=63678802]
+[node name="Ledge16" type="CollisionPolygon2D" parent="Ledges" unique_id=763995350]
 polygon = PackedVector2Array(1993.9563, 286.3022, 2055.507, 286.3022, 2055.507, 300.3022, 1993.9563, 300.3022)
 one_way_collision = true
 
-[node name="Ledge17" type="CollisionPolygon2D" parent="Ledges" unique_id=959016182]
+[node name="Ledge17" type="CollisionPolygon2D" parent="Ledges" unique_id=948117676]
 polygon = PackedVector2Array(2095.5864, 241.92842, 2132.8032, 220.45728, 2132.8032, 234.45728, 2095.5864, 255.92842)
 one_way_collision = true
 
-[node name="Ledge18" type="CollisionPolygon2D" parent="Ledges" unique_id=693314252]
+[node name="Ledge18" type="CollisionPolygon2D" parent="Ledges" unique_id=1408021753]
 polygon = PackedVector2Array(2132.8032, 220.45728, 2201.511, 201.8489, 2201.511, 215.8489, 2132.8032, 234.45728)
 one_way_collision = true
 
-[node name="Ledge19" type="CollisionPolygon2D" parent="Ledges" unique_id=189538713]
+[node name="Ledge19" type="CollisionPolygon2D" parent="Ledges" unique_id=1495046565]
 polygon = PackedVector2Array(2201.511, 201.8489, 2247.316, 210.43738, 2247.316, 224.43738, 2201.511, 215.8489)
 one_way_collision = true
 
-[node name="Ledge20" type="CollisionPolygon2D" parent="Ledges" unique_id=1399806363]
+[node name="Ledge20" type="CollisionPolygon2D" parent="Ledges" unique_id=631181975]
 polygon = PackedVector2Array(2247.316, 210.43738, 2293.1213, 217.59444, 2293.1213, 231.59444, 2247.316, 224.43738)
 one_way_collision = true
 
-[node name="Ledge21" type="CollisionPolygon2D" parent="Ledges" unique_id=1019346761]
+[node name="Ledge21" type="CollisionPolygon2D" parent="Ledges" unique_id=1008457562]
 polygon = PackedVector2Array(2293.1213, 217.59444, 2347.515, 213.3002, 2347.515, 227.3002, 2293.1213, 231.59444)
 one_way_collision = true
 
-[node name="Ledge22" type="CollisionPolygon2D" parent="Ledges" unique_id=701639251]
+[node name="Ledge22" type="CollisionPolygon2D" parent="Ledges" unique_id=1823044005]
 polygon = PackedVector2Array(2347.515, 213.3002, 2404.7715, 197.55466, 2404.7715, 211.55466, 2347.515, 227.3002)
 one_way_collision = true
 
-[node name="Ledge23" type="CollisionPolygon2D" parent="Ledges" unique_id=915032248]
+[node name="Ledge23" type="CollisionPolygon2D" parent="Ledges" unique_id=1795200729]
 polygon = PackedVector2Array(2404.7715, 197.55466, 2483.499, 201.8489, 2483.499, 215.8489, 2404.7715, 211.55466)
 one_way_collision = true
 
-[node name="Ledge24" type="CollisionPolygon2D" parent="Ledges" unique_id=1985430013]
+[node name="Ledge24" type="CollisionPolygon2D" parent="Ledges" unique_id=1167680378]
 polygon = PackedVector2Array(2483.499, 201.8489, 2527.8728, 206.14313, 2527.8728, 220.14313, 2483.499, 215.8489)
 one_way_collision = true
 
-[node name="Ledge25" type="CollisionPolygon2D" parent="Ledges" unique_id=2071296003]
+[node name="Ledge25" type="CollisionPolygon2D" parent="Ledges" unique_id=190718426]
 polygon = PackedVector2Array(2679.6025, 528.21075, 2880, 525.3479, 2880, 539.3479, 2679.6025, 542.21075)
 one_way_collision = true
 
-[node name="Markers" type="Node2D" parent="." unique_id=1376349266]
+[node name="Markers" type="Node2D" parent="." unique_id=1896463134]
 
-[node name="PlayerStart" type="Marker2D" parent="Markers" unique_id=1802219533]
+[node name="PlayerStart" type="Marker2D" parent="Markers" unique_id=2087843996]
 position = Vector2(1224, 864)
 
-[node name="AttackOnly" type="Node2D" parent="." unique_id=283601401]
+[node name="AttackOnly" type="Node2D" parent="." unique_id=492426290]
 visible = false
 
-[node name="FireWall" type="TileMapLayer" parent="AttackOnly" unique_id=1664262244]
+[node name="FireWall" type="TileMapLayer" parent="AttackOnly" unique_id=686200636]
 enabled = false
 tile_set = SubResource("TileSet_k6vly")
 
-[node name="Exits" type="Node2D" parent="." unique_id=731124687]
+[node name="Exits" type="Node2D" parent="." unique_id=1898229296]
 
-[node name="ExitToWestVillage" type="Area2D" parent="Exits" unique_id=1331435053]
+[node name="ExitToVillageLane" type="Area2D" parent="Exits" unique_id=616367777]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
-metadata/target_scene = "res://scenes/rooms/west_village.tscn"
-metadata/target_position = Vector2(168, 1344)
+metadata/target_scene = "res://scenes/rooms/village_lane.tscn"
+metadata/target_position = Vector2(168, 912)
 
-[node name="Shape" type="CollisionShape2D" parent="Exits/ExitToWestVillage" unique_id=11293271]
+[node name="Shape" type="CollisionShape2D" parent="Exits/ExitToVillageLane" unique_id=197301357]
 position = Vector2(2856, 744)
 shape = SubResource("RectangleShape2D_aqll1")

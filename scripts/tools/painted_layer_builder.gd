@@ -1,5 +1,5 @@
 extends RefCounted
-## Builds what a painted room (cut from a painting by blender/build_painted_home.py) adds to the
+## Builds what a painted room (cut from a painting by blender/build_painted_room.py) adds to the
 ## others: the materials that move its layers, its pieces that swing or float, and the ledges Rey
 ## can stand on. scripts/tools/room_builder.gd and room_life_builder.gd use it.
 

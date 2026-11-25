@@ -1,15 +1,15 @@
 """Where things are in the painting of Rey's Home (blender/paintings/reys_home.png).
 
-Every position is in the painting's own pixels (x right, y down). cutting.py uses these outlines to
-cut the painting into layers; painted_motion.py uses them to say what moves and how much. They only
-need to be roughly right: the cut itself follows the painting's colours and outlines.
+Every position is in the painting's own pixels (x right, y down). ROOM, at the end,
+gathers it all for the tools that cut, move and export paintings (painted_room.py says what each
+part means).
 """
 from __future__ import annotations
 
 from collections.abc import Sequence
 
-Point = tuple[float, float]
-Outline = Sequence[Point]
+from . import painted_home_zones as zones
+from .painted_room import Animal, Beam, Lamp, Light, Outline, PaintedRoom, Piece, Point, River, Smoke, Sun
 
 ROOM_KEY = "reys_home"
 PAINTING_SIZE = (2012, 781)
@@ -166,15 +166,14 @@ RIVER_BED_Y = 712
 
 # --- Lights, animals and drifting things: position, radius (px) and strength ---------------------
 
-HUT_LIGHTS: Sequence[tuple[float, float, float, float]] = ((811, 407, 58, 0.16), (692, 499, 40, 0.14))
-LANTERN_LIGHT: tuple[float, float, float, float] = (1010, 447, 46, 0.22)
-VILLAGE_LIGHTS: Sequence[tuple[float, float, float, float]] = (
+HUT_LIGHTS: Sequence[Light] = ((811, 407, 58, 0.16), (692, 499, 40, 0.14))
+VILLAGE_LIGHTS: Sequence[Light] = (
     (1611, 426, 16, 0.14), (1688, 430, 16, 0.14), (1788, 375, 18, 0.14), (1849, 373, 16, 0.14), (1831, 256, 12, 0.12),
     (1854, 254, 12, 0.12))
-SUN_LIGHT: tuple[float, float, float, float] = (500, 325, 120, 0.05)
-BEAMS: Sequence[tuple[float, float, float, float, float]] = (  # x, y, angle (degrees), length and width (px).
+SUN_LIGHT: Light = (500, 325, 120, 0.05)
+BEAMS: Sequence[Beam] = (  # x, y, angle (degrees), length and width (px).
     (205, -30, 50, 420, 70), (350, -40, 48, 420, 60), (120, 330, 52, 420, 70))
-ANIMALS: Sequence[tuple[str, float, float]] = (
+ANIMALS: Sequence[Animal] = (
     ("bird", 375, 571), ("bird", 1180, 538), ("bird", 1700, 146), ("bird", 735, 249), ("bird", 1795, 474),
     ("frog", 500, 584), ("frog", 98, 611), ("butterfly", 1030, 500), ("butterfly", 1110, 480),
     ("butterfly", 1065, 520), ("butterfly", 560, 530))
@@ -185,3 +184,28 @@ WATER_BOTTOM_Y = 755              # The river's near edge.
 AIR = (0, 200, 2012, 605)         # Where fireflies drift.
 CROWN = (900, 60, 1750, 280)      # Where leaves fall from.
 MIST_BAND = (-100, 520, 2112, 625)
+SWING_SECONDS = 4.0    # Each of these divides painted_motion.LOOP_SECONDS, so the Blender loop is seamless.
+BOAT_SECONDS = 6.0
+
+ROOM = PaintedRoom(
+    key=ROOM_KEY, size=PAINTING_SIZE, path_y=PATH_Y, ground_row=GROUND_ROW, background_bottom=SHORE_Y,
+    path_bottom=PATH_BOTTOM_Y, background_seeds=BACKGROUND_SEEDS, room_seeds=ROOM_SEEDS, front_leaves=FRONT_LEAVES,
+    shore_front=SHORE_FRONT, sky_above=SKY_ABOVE, forest_below=FOREST_BELOW, ledges=LEDGES, air=AIR, crown=CROWN,
+    mist_band=MIST_BAND, background_holes=BACKGROUND_HOLES, strict_zones=STRICT_ZONES, room_solid=ROOM_SOLID,
+    room_dark=ROOM_DARK, dont_copy=DONT_COPY, loose_zones=LOOSE_ZONES, behind_leaves=WILLOW_BEHIND_LEAVES,
+    behind_window=(0, 60, 330, 330),
+    sun=Sun(zone=SUN_ZONE, sky=SUN_SKY, window=SUN_WINDOW, tree_zone=SUN_WINDOW_ZONE, trees_y=SUN_TREES_Y,
+            light=SUN_LIGHT, edge=SUN_EDGE, lit_leaves=SUNLIT_LEAVES, disc=SUN_DISC),
+    river=River(outline=WATER, shore_y=SHORE_Y, bottom_y=WATER_BOTTOM_Y, plate=(120, 720), right=RIVER_RIGHT,
+                wading=WADING, waterline_y=WATERLINE_Y, bed_y=RIVER_BED_Y, posts=JETTY_POSTS, near_weeds=NEAR_WEEDS),
+    lamps=(Lamp(name="", light=LAMP_LIGHT, reach=LAMP_LIGHT_REACH, glow=LAMP_GLOW, lantern=LANTERN, pivot=LANTERN_PIVOT,
+                solid=(LAMP_POLE,)),),
+    smokes=(Smoke(SMOKE, SMOKE_BOTTOM, SMOKE_TOP_Y),),
+    sails=Piece("sails", SAILS, SAIL_HUB, {"motion": "spin", "speed": 0.28}),
+    pieces=(Piece("boat", (BOAT,), BOAT_ANCHOR,
+                  {"motion": "bob", "degrees": 0.7, "lift": 3.0, "seconds": BOAT_SECONDS}, reach=3),
+            Piece("swing", (SWING,), SWING_PIVOT,
+                  {"motion": "pendulum", "degrees": 2.2, "seconds": SWING_SECONDS, "shear": True})),
+    room_zones=zones.ROOM_ZONES, room_still=zones.ROOM_STILL, forest_zones=zones.FOREST_ZONES,
+    forest_still=zones.FOREST_STILL, window_lights=HUT_LIGHTS, village_lights=VILLAGE_LIGHTS, beams=BEAMS,
+    animals=ANIMALS)
