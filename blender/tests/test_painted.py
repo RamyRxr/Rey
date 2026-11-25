@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +15,7 @@ from rey_art import cutting, painted_motion as motion  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
+from rey_art.painted_room import box  # noqa: E402
 from rey_art.painted_rooms import ROOMS  # noqa: E402
 from rey_art.raster import polygon_mask, polygons_mask  # noqa: E402
 
@@ -21,6 +23,8 @@ PROJECT = Path(__file__).resolve().parents[2]
 ART_DIR = PROJECT / "assets" / "art"
 HOME = ROOMS["reys_home"]
 VIEW = RoomView(60.0, 23.0)
+# Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
+MIRRORED_PX = {"village_square": 16}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -39,6 +43,22 @@ class CutTests(unittest.TestCase):
         mask = np.zeros((20, 20), bool)
         mask[8:12, 8:12] = True
         self.assertEqual(float(cutting._piece(image, image, mask)[0, 0, 3]), 0.0)
+
+
+class OpenZoneTests(unittest.TestCase):
+    def test_wide_gaps_show_the_background_and_thin_rims_do_not(self) -> None:
+        painting = np.empty((40, 60, 3), np.float32)
+        painting[:] = (0.15, 0.35, 0.5)             # Mist...
+        painting[5:35, 10:55] = (0.05, 0.04, 0.04)  # ...and dark woodwork in it,
+        painting[10:20, 15:25] = (0.15, 0.35, 0.5)  # with a gap
+        painting[10:30, 40:42] = (0.15, 0.35, 0.5)  # and a thin rim.
+        room = replace(HOME, background_seeds=((2, 2),), background_holes=(), strict_zones=(), room_solid=(),
+                       room_dark=(), river=None, background_bottom=40, path_bottom=40, open_zones=(box(10, 5, 55, 35),))
+        light = cutting.luminance(painting)
+        found = cutting._find_background(painting, light, np.zeros(light.shape, bool), room)
+        self.assertTrue(found[15, 20])
+        self.assertFalse(found[20, 41])
+        self.assertFalse(found[25, 30])
 
 
 class MotionTests(unittest.TestCase):
@@ -86,7 +106,7 @@ class PlacementTests(unittest.TestCase):
         for room in ROOMS.values():
             place = Placement.for_room(room, VIEW)
             self.assertGreaterEqual(place.top, 0.0, room.key)
-            self.assertGreaterEqual(room.size[1] * place.scale - place.top, 23 * 48 - 1, room.key)
+            self.assertGreaterEqual(room.size[1] * place.scale - place.top, 23 * 48 - MIRRORED_PX.get(room.key, 1), room.key)
 
     def test_a_layer_lines_up_when_the_camera_is_in_mid_room(self) -> None:
         place = Placement.for_room(HOME, VIEW)
@@ -136,6 +156,17 @@ class ManifestTests(unittest.TestCase):
                 if "seconds" in prop:
                     rocks = 2.0 if prop["motion"] == "bob" else 1.0  # A boat rocks once in two rises.
                     self.assertEqual(motion.LOOP_SECONDS % (prop["seconds"] * rocks), 0.0, prop["sprite"])
+
+    def test_the_crystal_glows_cyan_and_does_not_swing(self) -> None:
+        manifest = self.manifests["village_square"]
+        names = [prop["sprite"] for prop in manifest["props"]]
+        self.assertIn("lamplight_crystal", names)
+        self.assertNotIn("lantern_crystal", names)
+        self.assertIn("#57E6FF", [light["color"] for light in manifest["lights"]])
+
+    def test_the_hall_s_fire_throws_embers(self) -> None:
+        colors = [emitter.get("color") for emitter in self.manifests["village_square"]["emitters"]]
+        self.assertIn("#FF9A3C", colors)
 
     def test_every_room_is_in_the_world_once(self) -> None:
         world = json.loads((PROJECT / "docs" / "maps" / "rooms" / "world.json").read_text(encoding="utf-8"))

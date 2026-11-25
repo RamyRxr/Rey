@@ -1,6 +1,6 @@
 ; 2 Farmlands
 ; The farmer's quest; the first easy bugs
-; size: 80 x 23 tiles (2 x 1 screens), world position: x 120, y 57 (tiles)
+; size: 80 x 23 tiles (2 x 1 screens), world position: x 60, y 57 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ################################################################################
 #..............................................................................#

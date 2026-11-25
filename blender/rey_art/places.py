@@ -168,26 +168,6 @@ TREETOP_PATH = PlaceStyle(
     shafts=Shafts((-0.75, -0.1, -0.65), h("#FFB080"), 10.0),
 )
 
-WEST_VILLAGE = PlaceStyle(
-    key="west_village", family="open",
-    lighting=Lighting((0.7, -0.45, -0.3), h("#FFB86B"), 4.0, (-0.6, -0.6, -0.35), h("#FFD27A"), 1.6,
-                      h("#4A4A6A"), 0.8, scaled(h("#1A2236"), 2.0)),
-    fog=Fog(h("#D8A0A0"), h("#A07A8A"), h("#6A5A7A"), h("#2A2A40"), h("#FFD0A0"), h("#B08A8A")),
-    ground=GroundLook(h("#120E10"), h("#2A2020"), h("#3A2C28"), h("#4A3A30"), h("#4A4A30"), h("#5A6A3A"),
-                      h("#8A9A4A")),
-    bark=BarkLook(h("#140E0C"), h("#2A1E18"), h("#3E2C22"), h("#5A4030"), h("#3A4A2A"), h("#5A6A3A")),
-    leaves=MassLook(h("#141A1A"), h("#2E3A2A"), h("#7A7A4A")),
-    grass=FoliageLook(h("#3A4A2A"), h("#B8B06A")),
-    fern=FoliageLook(h("#2A3A2A"), h("#6A7A4A")),
-    moss=FoliageLook(h("#2A3A2A"), h("#5A6A3A"), translucency=0.5),
-    accent=h("#FFD27A"), fireflies=palette.FIREFLY_GOLD, has_mushrooms=False, platform="plank",
-    sky=SkyStyle(((0.0, h("#FFC890")), (0.25, h("#FFB86B")), (0.55, h("#B86A7A")), (0.8, h("#4A3A6A")),
-                  (1.0, h("#1A2236"))), (-0.55, -0.25), 11.0, h("#FFD8A0"), 0.6),
-    shafts=Shafts((0.75, -0.1, -0.65), h("#FFC080"), 8.0),
-    landmarks=(Landmark("house", 5.5, 22.5, 19.0), Landmark("big_tree", 44.5), Landmark("house", 54.0, 66.0, 22.0),
-               Landmark("house", 75.5, 98.5, 20.0), Landmark("tower", 105.0, 117.0, 15.0)),
-)
-
 FARMLANDS = PlaceStyle(
     key="farmlands", family="open",
     lighting=Lighting((0.6, -0.5, -0.6), palette.GOLD_LIGHT, 4.5, (-0.6, -0.6, -0.4), h("#FFE0A0"), 1.8,
@@ -302,5 +282,5 @@ HIDDEN_ROOM = PlaceStyle(
 )
 
 PLACES: dict[str, PlaceStyle] = {style.key: style for style in (
-    WEST_VILLAGE, FARMLANDS, ELDERWOOD_EDGE, DEEP_ELDERWOOD, BUG_NEST, OLD_SHRINE, THE_CLIFF, TREETOP_PATH,
+    FARMLANDS, ELDERWOOD_EDGE, DEEP_ELDERWOOD, BUG_NEST, OLD_SHRINE, THE_CLIFF, TREETOP_PATH,
     SECRET_ROOM, HIDDEN_ROOM)}

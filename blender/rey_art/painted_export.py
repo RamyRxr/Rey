@@ -30,6 +30,8 @@ LAMP_FLICKER = 0.12
 WARM = "#FFB45A"
 COOL = "#A1F2FF"
 MIST = "#7FA9C4"
+EMBER = "#FF9A3C"
+EMBERS = 14
 
 
 @dataclass(frozen=True)
@@ -122,7 +124,7 @@ def scaled_up(image: Array, place: Placement) -> Array:
     room_height = round(place.view.height * PIXELS_PER_TILE)
     top = round(place.top)
     missing = max(0, top + room_height - whole.shape[0])
-    padded = np.pad(whole, ((0, missing), (0, 0), (0, 0)), mode="edge")
+    padded = np.pad(whole, ((0, missing), (0, 0), (0, 0)), mode="reflect")
     return padded[top:top + room_height]
 
 
@@ -223,7 +225,8 @@ def _add_props(out: Export, layers: Layers) -> None:
         _prop(out, lamp.label("lamplight"), layers, lamp.light, "air", {"motion": "flicker", "amount": LAMP_FLICKER})
     for piece in room.pieces:
         _prop(out, piece.name, layers, piece.anchor, "air", dict(piece.motion))
-    for index, lamp in enumerate(room.lamps):
+    for index, lamp in enumerate(lamp for lamp in room.lamps if lamp.hangs):
+        assert lamp.pivot is not None
         seconds = LANTERN_SECONDS[index % len(LANTERN_SECONDS)]  # So they don't all swing together.
         _prop(out, lamp.label("lantern"), layers, lamp.pivot, "air",
               {"motion": "pendulum", "degrees": LANTERN_DEGREES, "seconds": seconds})
@@ -278,7 +281,7 @@ def _lights(place: Placement, room: PaintedRoom) -> list[dict[str, object]]:
     return [*sun,
             *(_light(place, "forest", FOREST_SCROLL, light, WARM, 0.6) for light in room.village_lights),
             *(_light(place, "gameplay", 1.0, light, WARM, 0.7) for light in room.window_lights),
-            *(_light(place, "gameplay", 1.0, _lamp_glow(lamp), WARM, 0.8) for lamp in room.lamps)]
+            *(_light(place, "gameplay", 1.0, _lamp_glow(lamp), lamp.tint, lamp.flicker) for lamp in room.lamps)]
 
 
 def _lamp_glow(lamp: Lamp) -> Light:
@@ -309,6 +312,8 @@ def _emitters(place: Placement, room: PaintedRoom) -> list[dict[str, object]]:
     return [
         {"kind": "mist", "layer": "forest", "rect": _rect(place, room.mist_band), "amount": 5, "color": MIST},
         *smokes,
+        *({"kind": "motes", "layer": "gameplay", "rect": _rect(place, area), "amount": EMBERS, "size": [0.015, 0.035],
+           "color": EMBER} for area in room.embers),
         {"kind": "leaves", "layer": "gameplay", "texture": "leaf", "rect": _rect(place, room.crown), "amount": 6},
         {"kind": "motes", "layer": "gameplay", "rect": air, "amount": 60, "size": [0.015, 0.03], "color": "#CFEFA0"},
         {"kind": "motes", "layer": "gameplay", "rect": air, "amount": 14, "size": [0.04, 0.07], "color": "#E8E58A"},

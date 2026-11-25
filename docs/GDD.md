@@ -156,14 +156,14 @@ The West Village area has 12 rooms, the most the demo scope allows (approved on 
 
 **Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → 9 → back to 7 → 10 → 11 → 3 (under attack, Kobo) → 4.
 
-The rooms are redone in the new look one at a time, each after the last is approved. Village Lane is built (room 2). Until Village Square is, it is still the gray-box West Village, and the grid files keep their old numbers.
+The rooms are redone in the new look one at a time, each after the last is approved. Rey's Home, Village Lane and Village Square are built (rooms 1 to 3), and the grid files keep their old numbers.
 
 ## 12. Level layout
 
 Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept, and then turned into a tile grid. The HD art of every place is now rendered in Blender from its grid ([visual_plan.md](visual_plan.md), section 13):
 
 - [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
-- [maps/demo_layout.svg](maps/demo_layout.svg): all ten grids fitted together where they sit in the world.
+- [maps/demo_layout.svg](maps/demo_layout.svg): the first ten grids fitted together where they sat in the world. It is older than the split of the West Village, so it doesn't show rooms 1 to 3 as they are now.
 - [maps/rooms/](maps/rooms/): one grid per place, plus `world.json` (positions and exits), which the Godot builder reads.
 
 ### Look of each place
@@ -172,7 +172,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | --- | --- |
 | Rey's Home | Teal dusk: blue-green haze, a weeping willow over the river, Rey's tall hut with warm windows, the climbing tree with its rope swing, the village and its windmill in the fog |
 | Village Lane | Teal dusk, a little later: cottages with warm windows, lanterns, washing on a line, the twisted tree with its lookout, the village in the mist |
-| Village Square | Teal dusk, like Rey's Home (to be built) |
+| Village Square | Teal dusk, darker: the crystal's cyan glow, the hall's fire, lanterns on a rope, the windmill turning in the mist |
 | Farmlands | Golden hour: windmill, haystack, crops, a pond |
 | Elderwood Edge | Afternoon light through a teal-green forest |
 | Deep Elderwood | Pink-violet mist, layered firs, glowing fungi |
@@ -211,17 +211,17 @@ These were suggested earlier and are open to change:
 | # | Place | Size in tiles | Screens | Connects to | What's there |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rey's Home | 60 x 23 | 1.5 x 1 | Village Lane (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a swing, fungi and two branches to climb on the big tree, and the way east under a rock overhang. Its jetty, boat and tree platforms are ledges from its painting ([visual_plan.md](visual_plan.md), section 15) |
-| 2 | Village Lane | 60 x 23 | 1.5 x 1 | Rey's Home (west), West Village (east) | The 4 villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. Its platforms are ledges from its painting |
-| 3 | West Village (will become Village Square) | 120 x 34 | 3 x 1.5 | Village Lane, Farmlands, Treetop Path (top of the watchtower), Hidden room (trapdoor) | The save point, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roofs, the fire wall, and Kobo in front of the main house |
-| 5 | Farmlands | 80 x 23 | 2 x 1 | West Village, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
+| 2 | Village Lane | 60 x 23 | 1.5 x 1 | Rey's Home (west), Village Square (east) | The 4 villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. Its platforms are ledges from its painting |
+| 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Treetop Path (a drop onto the watchtower), Hidden room (trapdoor) | The save crystal, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roof and balcony, the fire wall, and Kobo in front of the main house. Its platforms are ledges from its painting |
+| 5 | Farmlands | 80 x 23 | 2 x 1 | Village Square, Elderwood Edge | The farmer, a haystack and hay loft, a mound, a pond, 3 walker bugs |
 | 6 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
 | 7 | Deep Elderwood | 120 x 46 | 3 x 2 | Elderwood Edge, The Cliff (needs the wall jump), Bug Nest (hole in the floor) | The foot of the cliff, root mounds, branches climbing east to a lore tablet, 3 walker bugs and 3 flyers |
 | 8 | Bug Nest | 80 x 34 | 2 x 1.5 | Deep Elderwood (a drop: no way back up without the wall jump), Old Shrine | Root cave arena, the nest, an egg pit, 3 walker bugs and 2 flyers |
 | 9 | Old Shrine | 80 x 34 | 2 x 1.5 | Bug Nest | Quiet ruins with a lore tablet. Rey drops into a pit, takes the wall jump, and climbs out |
 | 10 | The Cliff | 40 x 46 | 1 x 2 | Deep Elderwood, Treetop Path, Secret room | A wall-jump climb with small ledges to rest on, and a breakable wall halfway up |
-| 11 | Treetop Path | 200 x 34 | 5 x 1.5 | The Cliff, West Village (a drop into the watchtower) | A branch run west over brambles, a trunk to wall-jump over, the lookout, 3 flyers and 1 walker bug |
+| 11 | Treetop Path | 200 x 34 | 5 x 1.5 | The Cliff, Village Square (a drop into the watchtower) | A branch run west over brambles, a trunk to wall-jump over, the lookout, 3 flyers and 1 walker bug |
 | 12 | Secret room | 40 x 23 | 1 x 1 | The Cliff | The hidden upgrade |
-| 4 | Storage Cellar (Hidden room) | 40 x 23 | 1 x 1 | West Village | Map piece 1 and a lore tablet. The demo ends here |
+| 4 | Storage Cellar (Hidden room) | 40 x 23 | 1 x 1 | Village Square | Map piece 1 and a lore tablet. The demo ends here |
 
 In total that's about 33 screens of space.
 

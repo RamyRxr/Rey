@@ -1,7 +1,8 @@
 """What has to be known about a painting of a room to cut it into moving layers.
 
 Every position is in the painting's own pixels (x right, y down). One PaintedRoom describes one
-painting: painted_home.py and painted_lane.py each hold theirs, and painted_rooms.py lists them.
+painting: painted_home.py, painted_lane.py and painted_square.py each hold theirs, and painted_rooms.py
+lists them.
 Outlines only need to be roughly right: the cut itself follows the painting's colours.
 """
 from __future__ import annotations
@@ -47,19 +48,27 @@ class Piece:
 
 @dataclass(frozen=True)
 class Lamp:
-    """A hanging lantern: it swings, and its light on the mist is a layer of its own."""
+    """Something that lights the mist around it, as a layer of its own. A lantern hangs and swings."""
 
     name: str                       # Added to "lantern" and "lamplight" ("" if there is only one).
     light: Point
     reach: float                    # How far its light reaches, px.
-    glow: Outline                   # Mist the light colours, so it isn't misty blue.
+    glow: Outline                   # Mist the light colours, so it isn't misty blue. May be empty.
     lantern: Outline
-    pivot: Point
+    pivot: Point | None             # Where it hangs from. None: it stands still, part of the room (a crystal).
     solid: Sequence[Outline] = ()   # Parts of the room inside the glow.
     core: float = 0.0               # Share of the reach where the lit mist stays with the lantern as painted.
     strength: float = 0.22
     radius: float = 46.0
     piece_reach: int = 1
+    color: tuple[float, float, float] = (1.0, 0.62, 0.32)   # Its light's sRGB colour...
+    channel: int = 0                # ...and the colour channel that light shows in most.
+    tint: str = "#FFB45A"           # Its glow in Godot.
+    flicker: float = 0.8
+
+    @property
+    def hangs(self) -> bool:
+        return self.pivot is not None
 
     def label(self, kind: str) -> str:
         return f"{kind}_{self.name}" if self.name else kind
@@ -124,6 +133,7 @@ class PaintedRoom:
     crown: Rect                     # Where leaves fall from.
     mist_band: Rect
     background_holes: Sequence[Outline] = ()   # Closed-in spots where the background shows through.
+    open_zones: Sequence[Outline] = ()         # Open woodwork: its gaps show the background, its thin rims don't.
     strict_zones: Sequence[Outline] = ()       # Where leaf edges are nearly the sky's colour.
     room_solid: Sequence[Outline] = ()         # Parts of the room the colour test would lose.
     room_dark: Sequence[Outline] = ()          # Where only the dark pixels are the room's.
@@ -143,6 +153,7 @@ class PaintedRoom:
     forest_zones: Sequence[Zone] = ()
     forest_still: Sequence[Outline] = ()
     window_lights: Sequence[Light] = ()
+    embers: Sequence[Rect] = ()                # Where sparks rise from a fire.
     village_lights: Sequence[Light] = ()
     beams: Sequence[Beam] = ()
     animals: Sequence[Animal] = ()

@@ -12,15 +12,15 @@ import numpy as np
 
 from .painted_room import Lamp, PaintedRoom, River, Sun
 from .patch_fill import FillOptions, fill_hidden, smooth_fill
-from .raster import (Array, blur, dilate, distance_to, luminance, polygon_mask, polygons_mask, region_labels,
+from .raster import (Array, blur, dilate, distance_to, erode, luminance, polygon_mask, polygons_mask, region_labels,
                      smoothstep, to_linear, to_srgb, touching, without_small_regions)
 
 DARK = 0.115                 # Darker than this in the river is a weed or a post, not water.
 SMALLEST_HOLE = 7            # Smaller gaps in the room are part of it.
+OPEN_GAP = 2                 # Gaps in open woodwork are wider than twice this, px.
 LOOSE_REACH = 14             # Loose bits this close to the room belong to it.
 EDGE_SOFTNESS = 0.6          # Blur of the cut edges, px.
 FRONT_LIGHT = 0.06           # How light those leaves are.
-LAMP_COLOR = np.array([1.0, 0.62, 0.32], np.float32)
 CORE_ALPHA = 0.95            # How solid a lantern's core of lit mist is.
 SMOKE_COLOR = np.array([0.56, 0.63, 0.70], np.float32)
 SMALLEST_SKY = 300           # Smaller bits of sky among the treetops are forest.
@@ -97,7 +97,7 @@ def _forced_background(painting: Array, light: Array, room: PaintedRoom) -> Arra
     """Background whose colour isn't blue: around the sun and the lanterns."""
     shape = light.shape
     red, blue = painting[..., 0], painting[..., 2]
-    zones = polygons_mask(shape, [lamp.glow for lamp in room.lamps])
+    zones = polygons_mask(shape, [lamp.glow for lamp in room.lamps if lamp.glow])
     if room.sun:
         zones |= polygon_mask(shape, room.sun.zone)
     if room.sun and room.sun.edge:
@@ -118,6 +118,9 @@ def _find_background(painting: Array, light: Array, forced: Array, room: Painted
     kept = np.bincount(regions[holes].ravel(), minlength=int(regions.max()) + 1) > 6
     for x, y in room.background_seeds:
         kept[regions[int(y), int(x)]] = True
+    if room.open_zones:
+        wide = erode(misty, OPEN_GAP) & polygons_mask(shape, room.open_zones)
+        kept |= np.bincount(regions[wide].ravel(), minlength=kept.size) > 0
     kept[0] = False
     background = (kept[regions] | forced) & ~polygons_mask(shape, room.room_solid)
     background &= ~(polygons_mask(shape, room.room_dark) & (light < 0.2))
@@ -174,11 +177,12 @@ def cut(painting: Array, masks: Masks, room: PaintedRoom) -> Layers:
     shape = painting.shape[:2]
     shares = [_lamp_light_share(painting, masks, lamp) for lamp in room.lamps]
     unlit = painting
-    for share in shares:
-        unlit = _without_lamp_light(unlit, share, masks)
+    for lamp, share in zip(room.lamps, shares):
+        unlit = _without_lamp_light(unlit, share, masks, lamp)
     cores = np.max([_core(shape, lamp) for lamp in room.lamps], axis=0) if room.lamps else np.zeros(shape, np.float32)
-    sky = _sky_plate(painting, masks, room)
     sails_mask = polygons_mask(shape, room.sails.outlines if room.sails else ())
+    sails_reach = dilate(sails_mask, room.sails.reach) if room.sails else sails_mask
+    sky = _sky_plate(painting, masks, sails_reach, room)
     forest = _forest_plate(unlit, masks, sails_mask, cores > 0.0, room)
     stack: list[tuple[str, Array]] = [("sky", _opaque(sky)), ("forest", forest)]
     if room.sails:
@@ -194,11 +198,12 @@ def cut(painting: Array, masks: Masks, room: PaintedRoom) -> Layers:
         shown = _over(shown, image)
     for lamp, share in zip(room.lamps, shares):
         mist = masks.forest | masks.sky
-        stack.append((lamp.label("lamplight"), _lamp_light(painting, behind, share, _core(shape, lamp), mist)))
+        stack.append((lamp.label("lamplight"), _lamp_light(painting, behind, share, lamp, mist)))
         shown = _over(shown, stack[-1][1])
-    own = [(piece.name, dilate(polygons_mask(shape, piece.outlines), piece.reach) & masks.room) for piece in room.pieces]
+    own = [(piece.name, dilate(polygons_mask(shape, piece.outlines), piece.reach) & masks.room)
+           for piece in room.pieces]
     own += [(lamp.label("lantern"), dilate(polygon_mask(shape, lamp.lantern), lamp.piece_reach) & masks.room)
-            for lamp in room.lamps]
+            for lamp in room.lamps if lamp.hangs]
     taken = np.zeros(shape, bool)
     for name, mask in own:
         stack.append((name, _piece(painting, behind, mask)))
@@ -217,11 +222,11 @@ def recomposed(layers: Layers) -> Array:
     return image
 
 
-def _sky_plate(painting: Array, masks: Masks, room: PaintedRoom) -> Array:
+def _sky_plate(painting: Array, masks: Masks, sails: Array, room: PaintedRoom) -> Array:
     shape = painting.shape[:2]
     known = masks.sky & ~dilate(masks.smoke | masks.front, 3) & ~dilate(masks.room | masks.forest, 3)
     specks = _specks(painting, masks.sky, room.sun)
-    known &= ~specks
+    known &= ~(specks | sails)
     top = room.background_bottom
     usable = ~polygons_mask(shape, room.dont_copy)
     start, share = painting, np.zeros(shape, np.float32)
@@ -233,7 +238,7 @@ def _sky_plate(painting: Array, masks: Masks, room: PaintedRoom) -> Array:
                          usable[:top])
     below = smooth_fill(np.where(known[..., None], painting, 0.0), known)
     plate = np.concatenate([filled, below[top:]])
-    own = masks.sky & ~dilate(masks.forest | masks.room | masks.smoke | masks.front, 1) & ~specks
+    own = masks.sky & ~dilate(masks.forest | masks.room | masks.smoke | masks.front, 1) & ~(specks | sails)
     return np.where(own[..., None], painting, plate)
 
 
@@ -308,15 +313,17 @@ def _lamp_light_share(painting: Array, masks: Masks, lamp: Lamp) -> Array:
     edges = np.linspace(0.3, 1.0, 11)
     open_air = masks.forest | masks.sky
     rings = [open_air & (distance >= low) & (distance < high) for low, high in zip(edges[:-1], edges[1:])]
-    reds = np.array([to_linear(painting[ring][:, 0]).mean() for ring in rings])
-    shares = np.maximum.accumulate(np.clip((reds - reds[-1]) / (to_linear(LAMP_COLOR)[0] - reds[-1]), 0.0, 1.0)[::-1])[::-1]
+    channel = lamp.channel  # The lit mist's brightest channel, ring by ring.
+    levels = np.array([to_linear(painting[ring][:, channel]).mean() for ring in rings])
+    full = to_linear(np.array(lamp.color, np.float32))[channel]
+    shares = np.maximum.accumulate(np.clip((levels - levels[-1]) / (full - levels[-1]), 0.0, 1.0)[::-1])[::-1]
     centers = (edges[:-1] + edges[1:]) / 2.0
     return np.interp(distance, [*centers, 1.0], [*shares, 0.0]).astype(np.float32)
 
 
-def _without_lamp_light(painting: Array, share: Array, masks: Masks) -> Array:
+def _without_lamp_light(painting: Array, share: Array, masks: Masks, lamp: Lamp) -> Array:
     weight = share[..., None]
-    light = (to_linear(painting) - weight * to_linear(LAMP_COLOR)) / np.maximum(1.0 - weight, 0.2)
+    light = (to_linear(painting) - weight * to_linear(np.array(lamp.color, np.float32))) / np.maximum(1.0 - weight, 0.2)
     unlit = to_srgb(np.clip(light, 0.0, 1.0))
     return np.where((masks.forest & (share > 0.0))[..., None], unlit, painting)
 
@@ -328,9 +335,10 @@ def _core(shape: tuple[int, int], lamp: Lamp) -> Array:
     return smoothstep(lamp.core, lamp.core * 0.6, _lamp_distance(shape, lamp)).astype(np.float32)
 
 
-def _lamp_light(painting: Array, behind: Array, share: Array, core: Array, mist: Array) -> Array:
+def _lamp_light(painting: Array, behind: Array, share: Array, lamp: Lamp, mist: Array) -> Array:
     """The lantern's light on the mist, as its own layer (so it stays with the lantern)."""
-    color = np.broadcast_to(LAMP_COLOR, painting.shape)
+    color = np.broadcast_to(np.array(lamp.color, np.float32), painting.shape)
+    core = _core(share.shape, lamp)
     alpha = np.maximum(share, core * CORE_ALPHA)
     if not (core > 0.0).any():
         return np.concatenate([color, share[..., None]], axis=-1).astype(np.float32)

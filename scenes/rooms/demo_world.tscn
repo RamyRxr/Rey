@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/reys_home.tscn" id="1_2cl82"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/village_lane.tscn" id="2_wtc62"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/west_village.tscn" id="3_23fum"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/village_square.tscn" id="3_23fum"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/farmlands.tscn" id="4_12tom"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/elderwood_edge.tscn" id="5_pup0b"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/deep_elderwood.tscn" id="6_iknja"]
@@ -13,9 +13,9 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/secret_room.tscn" id="11_4itgw"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/hidden_room.tscn" id="12_wdsqd"]
 
-[node name="DemoWorld" type="Node2D" unique_id=762199390]
+[node name="DemoWorld" type="Node2D" unique_id=2071986188]
 
-[node name="ReysHome" type="Node2D" parent="." unique_id=339444734 instance=ExtResource("1_2cl82")]
+[node name="ReysHome" type="Node2D" parent="." unique_id=2076740645 instance=ExtResource("1_2cl82")]
 position = Vector2(-5760, 2688)
 metadata/room_key = "reys_home"
 metadata/size_tiles = Vector2i(60, 23)
@@ -23,7 +23,7 @@ metadata/world_tiles = Vector2i(-120, 56)
 metadata/camera_limits = Rect2i(0, 0, 2880, 1104)
 metadata/is_painted = true
 
-[node name="VillageLane" type="Node2D" parent="." unique_id=947801844 instance=ExtResource("2_wtc62")]
+[node name="VillageLane" type="Node2D" parent="." unique_id=1300590226 instance=ExtResource("2_wtc62")]
 position = Vector2(-2880, 2640)
 metadata/room_key = "village_lane"
 metadata/size_tiles = Vector2i(60, 23)
@@ -31,76 +31,77 @@ metadata/world_tiles = Vector2i(-60, 55)
 metadata/camera_limits = Rect2i(0, 0, 2880, 1104)
 metadata/is_painted = true
 
-[node name="WestVillage" type="Node2D" parent="." unique_id=2102258198 instance=ExtResource("3_23fum")]
-position = Vector2(0, 2208)
-metadata/room_key = "west_village"
-metadata/size_tiles = Vector2i(120, 34)
-metadata/world_tiles = Vector2i(0, 46)
-metadata/camera_limits = Rect2i(0, 0, 5760, 1632)
+[node name="VillageSquare" type="Node2D" parent="." unique_id=1693804192 instance=ExtResource("3_23fum")]
+position = Vector2(0, 2640)
+metadata/room_key = "village_square"
+metadata/size_tiles = Vector2i(60, 23)
+metadata/world_tiles = Vector2i(0, 55)
+metadata/camera_limits = Rect2i(0, 0, 2880, 1104)
+metadata/is_painted = true
 
-[node name="Farmlands" type="Node2D" parent="." unique_id=1180723781 instance=ExtResource("4_12tom")]
-position = Vector2(5760, 2736)
+[node name="Farmlands" type="Node2D" parent="." unique_id=558111981 instance=ExtResource("4_12tom")]
+position = Vector2(2880, 2736)
 metadata/room_key = "farmlands"
 metadata/size_tiles = Vector2i(80, 23)
-metadata/world_tiles = Vector2i(120, 57)
+metadata/world_tiles = Vector2i(60, 57)
 metadata/camera_limits = Rect2i(0, 0, 3840, 1104)
 
-[node name="ElderwoodEdge" type="Node2D" parent="." unique_id=1720854938 instance=ExtResource("5_pup0b")]
-position = Vector2(9600, 2736)
+[node name="ElderwoodEdge" type="Node2D" parent="." unique_id=528943644 instance=ExtResource("5_pup0b")]
+position = Vector2(6720, 2736)
 metadata/room_key = "elderwood_edge"
 metadata/size_tiles = Vector2i(80, 34)
-metadata/world_tiles = Vector2i(200, 57)
+metadata/world_tiles = Vector2i(140, 57)
 metadata/camera_limits = Rect2i(0, 0, 3840, 1632)
 
-[node name="DeepElderwood" type="Node2D" parent="." unique_id=755168010 instance=ExtResource("6_iknja")]
-position = Vector2(13440, 2208)
+[node name="DeepElderwood" type="Node2D" parent="." unique_id=1597772357 instance=ExtResource("6_iknja")]
+position = Vector2(10560, 2208)
 metadata/room_key = "deep_elderwood"
 metadata/size_tiles = Vector2i(120, 46)
-metadata/world_tiles = Vector2i(280, 46)
+metadata/world_tiles = Vector2i(220, 46)
 metadata/camera_limits = Rect2i(0, 0, 5760, 2208)
 
-[node name="BugNest" type="Node2D" parent="." unique_id=817371173 instance=ExtResource("7_to6pv")]
-position = Vector2(15360, 4416)
+[node name="BugNest" type="Node2D" parent="." unique_id=431617594 instance=ExtResource("7_to6pv")]
+position = Vector2(12480, 4416)
 metadata/room_key = "bug_nest"
 metadata/size_tiles = Vector2i(80, 34)
-metadata/world_tiles = Vector2i(320, 92)
+metadata/world_tiles = Vector2i(260, 92)
 metadata/camera_limits = Rect2i(0, 0, 3840, 1632)
 
-[node name="OldShrine" type="Node2D" parent="." unique_id=1251936703 instance=ExtResource("8_vkcaj")]
-position = Vector2(19200, 4896)
+[node name="OldShrine" type="Node2D" parent="." unique_id=659146361 instance=ExtResource("8_vkcaj")]
+position = Vector2(16320, 4896)
 metadata/room_key = "old_shrine"
 metadata/size_tiles = Vector2i(80, 34)
-metadata/world_tiles = Vector2i(400, 102)
+metadata/world_tiles = Vector2i(340, 102)
 metadata/camera_limits = Rect2i(0, 0, 3840, 1632)
 
-[node name="TheCliff" type="Node2D" parent="." unique_id=962469845 instance=ExtResource("9_upqqc")]
-position = Vector2(13440, 0)
+[node name="TheCliff" type="Node2D" parent="." unique_id=1373953814 instance=ExtResource("9_upqqc")]
+position = Vector2(10560, 0)
 metadata/room_key = "the_cliff"
 metadata/size_tiles = Vector2i(40, 46)
-metadata/world_tiles = Vector2i(280, 0)
+metadata/world_tiles = Vector2i(220, 0)
 metadata/camera_limits = Rect2i(0, 0, 1920, 2208)
 
-[node name="TreetopPath" type="Node2D" parent="." unique_id=437992889 instance=ExtResource("10_1xgs8")]
-position = Vector2(3840, 576)
+[node name="TreetopPath" type="Node2D" parent="." unique_id=601817777 instance=ExtResource("10_1xgs8")]
+position = Vector2(960, 576)
 metadata/room_key = "treetop_path"
 metadata/size_tiles = Vector2i(200, 34)
-metadata/world_tiles = Vector2i(80, 12)
+metadata/world_tiles = Vector2i(20, 12)
 metadata/camera_limits = Rect2i(0, 0, 9600, 1632)
 
-[node name="SecretRoom" type="Node2D" parent="." unique_id=1617041281 instance=ExtResource("11_4itgw")]
-position = Vector2(15360, 480)
+[node name="SecretRoom" type="Node2D" parent="." unique_id=2105123206 instance=ExtResource("11_4itgw")]
+position = Vector2(12480, 480)
 metadata/room_key = "secret_room"
 metadata/size_tiles = Vector2i(40, 23)
-metadata/world_tiles = Vector2i(320, 10)
+metadata/world_tiles = Vector2i(260, 10)
 metadata/camera_limits = Rect2i(0, 0, 1920, 1104)
 
-[node name="HiddenRoom" type="Node2D" parent="." unique_id=164463183 instance=ExtResource("12_wdsqd")]
-position = Vector2(3360, 3840)
+[node name="HiddenRoom" type="Node2D" parent="." unique_id=1407842915 instance=ExtResource("12_wdsqd")]
+position = Vector2(1104, 3840)
 metadata/room_key = "hidden_room"
 metadata/size_tiles = Vector2i(40, 23)
-metadata/world_tiles = Vector2i(70, 80)
+metadata/world_tiles = Vector2i(23, 80)
 metadata/camera_limits = Rect2i(0, 0, 1920, 1104)
 
-[node name="OverviewCamera" type="Camera2D" parent="." unique_id=283714745]
-position = Vector2(11520, 3264)
-zoom = Vector2(0.083333336, 0.083333336)
+[node name="OverviewCamera" type="Camera2D" parent="." unique_id=2083503120]
+position = Vector2(10080, 3264)
+zoom = Vector2(0.0952381, 0.0952381)

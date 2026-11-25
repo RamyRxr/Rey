@@ -1,6 +1,6 @@
 ; 3 Elderwood Edge
 ; The forest floor steps down; bugs, a thorn pit, a tree to climb
-; size: 80 x 34 tiles (2 x 1.5 screens), world position: x 200, y 57 (tiles)
+; size: 80 x 34 tiles (2 x 1.5 screens), world position: x 140, y 57 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ################################################################################
 ########################............############################################
