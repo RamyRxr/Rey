@@ -28,6 +28,9 @@ PIECE_GAP = 0.02
 CAMERA_DISTANCE = 30.0
 SMOKE_DRIFT_PX = 13.0
 RIPPLE_PX = 5.0
+FALL_PX = 46.0
+FALL_SECONDS = 1.5
+STILL_FALL = 1.0               # Tiles.
 FIREFLIES = 46
 FIREFLY_COLOR = (0.75, 0.9, 0.4)
 SAIL_TURNS = 2                 # Quarter turns per loop (about Godot's speed): the four sails look the same after each.
@@ -60,7 +63,8 @@ def build(folder: Path, strength: float = 1.0, has_pan: bool = True) -> Room:
                          entry.get("motion", {}))
     for prop in manifest["props"]:
         depths[prop["layer"]] += PIECE_GAP
-        _add_piece(room, prop, layers[prop["layer"]], -depths[prop["layer"]])
+        side = 1.0 if prop.get("behind") else -1.0
+        _add_piece(room, prop, layers[prop["layer"]], side * depths[prop["layer"]])
     if strength > 0.0:
         _add_lights(room, layers)
         _add_fireflies(room, layers["gameplay"])
@@ -95,8 +99,11 @@ def _camera(scene: bpy.types.Scene, manifest: dict, has_pan: bool) -> bpy.types.
     scene.camera = camera
     if has_pan:
         reach = (width - screen_width) / 2.0
-        _drive(camera, "location", 0,
-               f"{width / 2.0} - {reach} * cos(frame * {math.tau / (LOOP_FRAMES * PAN_LOOPS):.8f})")
+        fall = max(0.0, (height - screen_height) / 2.0)
+        fall = fall if fall > STILL_FALL else 0.0  # Rooms about a screen tall: no drift.
+        turn = f"cos(frame * {math.tau / (LOOP_FRAMES * PAN_LOOPS):.8f})"
+        _drive(camera, "location", 0, f"{width / 2.0} - {reach} * {turn}")
+        _drive(camera, "location", 2, f"{-height / 2.0} + {fall} * {turn}")  # From the top left to the bottom right.
         scene.render.resolution_x, scene.render.resolution_y = round(screen_width * TILE), round(screen_height * TILE)
     else:
         scene.render.resolution_x, scene.render.resolution_y = round(width * TILE), round(height * TILE)
@@ -114,15 +121,15 @@ def _layer_holder(room: Room, entry: dict, depth: float) -> bpy.types.Object:
     """Slides with the camera: a layer that scrolls at s moves with the camera by 1 - s."""
     holder = bpy.data.objects.new(entry["name"], None)
     room.scene.collection.objects.link(holder)
-    width, height = room.manifest["room_tiles"]
     screen_width, screen_height = room.manifest["screen_tiles"]
     slip = 1.0 - entry["scroll"]
-    driver = _drive(holder, "location", 0, f"(camera_x - {screen_width / 2.0}) * {slip:.4f}")
-    variable = driver.variables.new()
-    variable.name = "camera_x"
-    variable.targets[0].id = room.camera
-    variable.targets[0].data_path = "location.x"
-    holder.location = (0.0, depth, -(height - screen_height) / 2.0 * slip)
+    for axis, name, half in ((0, "x", -screen_width / 2.0), (2, "z", screen_height / 2.0)):
+        driver = _drive(holder, "location", axis, f"(camera_{name} + {half}) * {slip:.4f}")
+        variable = driver.variables.new()
+        variable.name = f"camera_{name}"
+        variable.targets[0].id = room.camera
+        variable.targets[0].data_path = f"location.{name}"
+    holder.location.y = depth
     return holder
 
 
@@ -169,7 +176,10 @@ def _picture_material(room: Room, name: str, image: bpy.types.Image, at: tuple[f
     texture.extension = "EXTEND"
     tree.links.new(vector(u - offset_x / width, v + offset_y / height), texture.inputs[0])
     emission = tree.nodes.new("ShaderNodeEmission")
-    tree.links.new(texture.outputs["Color"], emission.inputs["Color"])
+    color = texture.outputs["Color"]
+    if move.get("kind") == "fall" and room.strength > 0.0:
+        color = _falling(tree, texture, u, v, y, move)
+    tree.links.new(color, emission.inputs["Color"])
     if light is not None:
         bright = _glint(tree, texture, light)
         tree.links.new(bright.socket, emission.inputs["Strength"])
@@ -219,6 +229,8 @@ def _motion(room: Room, tree: bpy.types.NodeTree, move: dict, x: Value, y: Value
         depth = y - move["pivot_y"]
         lean = -math.tan(math.radians(move["degrees"]))  # Godot's skew leans the bottom left first.
         return (turn * (motion.LOOP_SECONDS / move["seconds"])).sin() * depth * lean, still, None, None
+    if kind == "fall":
+        return still, still, None, None  # _falling() moves it.
     if kind == "flicker":
         waver = (turn * 13.0).sin() * 0.6 + (turn * 29.0).sin() * 0.4
         return still, still, None, waver * move["amount"] + 1.0
@@ -264,6 +276,36 @@ def _smoke(turn: Value, y: Value, move: dict) -> tuple[Value, Value, None, Value
     offset_x = (turn * 3.0 - height * 7.0).sin() + (turn * 7.0 - height * 17.0).sin() * 0.35
     offset_y = (turn * 4.0 - height * 9.0).sin() * 0.6
     return offset_x * reach, offset_y * reach, None, (turn * 5.0 - height * 11.0).sin() * 0.14 + 0.86
+
+
+def _falling(tree: bpy.types.NodeTree, texture: bpy.types.Node, u: Value, v: Value, y: Value, move: dict) \
+        -> bpy.types.NodeSocket:
+    """A waterfall's colour: two copies sliding down, fading into each other."""
+    phase = (seconds(tree, FRAMES_PER_SECOND) / FALL_SECONDS).math("FRACT")
+    first = _slid(tree, texture, u, v, y, phase, move)
+    second = _slid(tree, texture, u, v, y, (phase + 0.5).math("FRACT"), move)
+    return _mixed(tree, first, second, (phase * 2.0 - 1.0).math("ABSOLUTE"))
+
+
+def _slid(tree: bpy.types.NodeTree, texture: bpy.types.Node, u: Value, v: Value, y: Value, phase: Value, move: dict) \
+        -> bpy.types.NodeSocket:
+    source = (y - (phase - 0.5) * FALL_PX).math("MAXIMUM", move["top"]).math("MINIMUM", move["bottom"])
+    copy = tree.nodes.new("ShaderNodeTexImage")
+    copy.image = texture.image
+    copy.extension = "EXTEND"
+    tree.links.new(vector(u, v - (source - y) / texture.image.size[1]), copy.inputs[0])
+    share = (Value(tree, copy.outputs["Alpha"]) * 2.0).smoothed()
+    return _mixed(tree, texture.outputs["Color"], copy.outputs["Color"], share)
+
+
+def _mixed(tree: bpy.types.NodeTree, first: bpy.types.NodeSocket, second: bpy.types.NodeSocket, share: Value) \
+        -> bpy.types.NodeSocket:
+    mix = tree.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    tree.links.new(share.socket, mix.inputs["Factor"])
+    tree.links.new(first, next(socket for socket in mix.inputs if socket.name == "A" and socket.type == "RGBA"))
+    tree.links.new(second, next(socket for socket in mix.inputs if socket.name == "B" and socket.type == "RGBA"))
+    return next(socket for socket in mix.outputs if socket.type == "RGBA")
 
 
 def _glint(tree: bpy.types.NodeTree, texture: bpy.types.Node, sparkle: Value) -> Value:

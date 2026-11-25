@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfbtkmt231u5l"
-path="res://.godot/imported/sky_glow_0.webp-bac2ee12991224a576e0258eaa901bbb.ctex"
+uid="uid://hligjc4s5ohr"
+path="res://.godot/imported/leaf.webp-e6bfc1e40d392a7a48ec6e30072c1831.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/sky_glow_0.webp"
-dest_files=["res://.godot/imported/sky_glow_0.webp-bac2ee12991224a576e0258eaa901bbb.ctex"]
+source_file="res://assets/art/elderwood_edge/sprites/leaf.webp"
+dest_files=["res://.godot/imported/leaf.webp-e6bfc1e40d392a7a48ec6e30072c1831.ctex"]
 
 [params]
 

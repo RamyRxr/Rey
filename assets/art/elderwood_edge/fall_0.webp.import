@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://do1rdv5712so5"
-path="res://.godot/imported/near_0.webp-e0d2db34695028ea9f1e2281ae66c0ee.ctex"
+uid="uid://bje1187nevav4"
+path="res://.godot/imported/fall_0.webp-372e76f0fe071a101fe9e12efd14f322.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/near_0.webp"
-dest_files=["res://.godot/imported/near_0.webp-e0d2db34695028ea9f1e2281ae66c0ee.ctex"]
+source_file="res://assets/art/elderwood_edge/fall_0.webp"
+dest_files=["res://.godot/imported/fall_0.webp-372e76f0fe071a101fe9e12efd14f322.ctex"]
 
 [params]
 

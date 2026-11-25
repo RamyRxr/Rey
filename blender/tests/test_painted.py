@@ -15,7 +15,7 @@ from rey_art import cutting, painted_export, painted_motion as motion  # noqa: E
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
-from rey_art.painted_room import box  # noqa: E402
+from rey_art.painted_room import PaintedRoom, box  # noqa: E402
 from rey_art.painted_rooms import ROOMS  # noqa: E402
 from rey_art.raster import polygon_mask, polygons_mask  # noqa: E402
 
@@ -23,8 +23,15 @@ PROJECT = Path(__file__).resolve().parents[2]
 ART_DIR = PROJECT / "assets" / "art"
 HOME = ROOMS["reys_home"]
 VIEW = RoomView(60.0, 23.0)
+
+
+def view_of(room: PaintedRoom) -> RoomView:
+    grid = load_room(PROJECT / "docs" / "maps" / "rooms", room.key)
+    return RoomView(float(grid.width), float(grid.height))
+
+
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16}
+MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -97,16 +104,19 @@ class PlacementTests(unittest.TestCase):
     def test_the_path_meets_the_grid_s_ground(self) -> None:
         for room in ROOMS.values():
             grid = load_room(PROJECT / "docs" / "maps" / "rooms", room.key)
-            self.assertAlmostEqual(Placement.for_room(room, VIEW).tiles(1000.0, room.path_y)[1], room.ground_row, delta=0.02)
-            middle = grid.width // 2
-            self.assertEqual(grid.rows[room.ground_row][middle], "#", room.key)
-            self.assertNotEqual(grid.rows[room.ground_row - 1][middle], "#", room.key)
+            place = Placement.for_room(room, view_of(room))
+            self.assertAlmostEqual(place.tiles(1000.0, room.path_y)[1], room.ground_row, delta=0.02)
+            floor, above = grid.rows[room.ground_row], grid.rows[room.ground_row - 1]
+            column = 3 if room.key == "elderwood_edge" else grid.width // 2  # Its path steps down from the left.
+            self.assertEqual((floor[column], above[column]), ("#", "."), room.key)
 
     def test_the_painting_covers_the_room(self) -> None:
         for room in ROOMS.values():
-            place = Placement.for_room(room, VIEW)
+            view = view_of(room)
+            place = Placement.for_room(room, view)
+            shown = room.size[1] * place.scale - place.top
             self.assertGreaterEqual(place.top, 0.0, room.key)
-            self.assertGreaterEqual(room.size[1] * place.scale - place.top, 23 * 48 - MIRRORED_PX.get(room.key, 1), room.key)
+            self.assertGreaterEqual(shown, view.height * 48.0 - MIRRORED_PX.get(room.key, 1), room.key)
 
     def test_a_layer_lines_up_when_the_camera_is_in_mid_room(self) -> None:
         place = Placement.for_room(HOME, VIEW)
@@ -120,12 +130,15 @@ class PlacementTests(unittest.TestCase):
 
     def test_ledges_are_inside_the_room_and_run_left_to_right(self) -> None:
         for room in ROOMS.values():
-            place = Placement.for_room(room, VIEW)
+            view = view_of(room)
+            place = Placement.for_room(room, view)
             for ledge in room.ledges:
                 xs = [place.tiles(x, y)[0] for x, y in ledge]
                 self.assertEqual(xs, sorted(xs))
                 self.assertGreaterEqual(min(xs), 0.0)
-                self.assertLessEqual(max(xs), 60.0)
+                self.assertLessEqual(max(xs), view.width)
+                for _, y in ledge:
+                    self.assertTrue(0.0 < place.tiles(0.0, y)[1] < view.height, room.key)
 
 
 class ManifestTests(unittest.TestCase):
@@ -169,9 +182,32 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual({layers["hook"], layers["bell"], layers["lantern_tree"],
                           layers["lamplight_tree"]}, {"river"})
 
-    def test_a_room_with_neither_smoke_nor_river_cannot_hang_pieces(self) -> None:
-        with self.assertRaises(ValueError):
-            painted_export._pieces_layer(replace(HOME, smokes=(), river=None))
+    def test_a_room_with_neither_smoke_nor_river_hangs_its_pieces_behind_itself(self) -> None:
+        self.assertEqual(painted_export._pieces_layer(replace(HOME, smokes=(), river=None)), ("gameplay", True))
+        props = self.manifests["elderwood_edge"]["props"]
+        self.assertTrue(all(prop["behind"] and prop["layer"] == "gameplay" for prop in props))
+        # Each is moved behind the last: the lantern has to come before its light.
+        self.assertEqual([prop["sprite"] for prop in props], ["lantern", "lamplight"])
+
+    def test_waterfalls_scroll_with_the_forest_and_slide_inside_themselves(self) -> None:
+        layers = {layer["name"]: layer for layer in self.manifests["elderwood_edge"]["layers"]}
+        for name in ("fall", "fall_1"):
+            move = layers[name]["motion"]
+            self.assertEqual((move["kind"], layers[name]["scroll"]), ("fall", FOREST_SCROLL))
+            self.assertLess(move["top"], move["bottom"])
+        edge = ROOMS["elderwood_edge"]
+        place = Placement.for_room(edge, view_of(edge))
+        top = place.point(0.0, edge.falls[0].top_y)[1] + place.shift(FOREST_SCROLL)[1]
+        self.assertAlmostEqual(layers["fall"]["motion"]["top"], top, places=1)
+
+    def test_waterfalls_start_over_within_the_loop(self) -> None:
+        shader = (PROJECT / "assets" / "shaders" / "painted_fall.gdshader").read_text(encoding="utf-8")
+        seconds = float(shader.split("SLIDE_SECONDS = ")[1].split(";")[0])
+        slide = float(shader.split("slide_px = ")[1].split(";")[0])
+        self.assertEqual(motion.LOOP_SECONDS % seconds, 0.0)
+        scene = (PROJECT / "blender" / "rey_art" / "painted_scene.py").read_text(encoding="utf-8")
+        self.assertIn(f"FALL_SECONDS = {seconds}\n", scene)  # The Blender scene pours as fast...
+        self.assertIn(f"FALL_PX = {slide}\n", scene)          # ...and as far as Godot.
 
     def test_the_hall_s_fire_throws_embers(self) -> None:
         colors = [emitter.get("color") for emitter in self.manifests["village_square"]["emitters"]]
@@ -233,6 +269,7 @@ class OutlineTests(unittest.TestCase):
         for room in ROOMS.values():
             outlines = [*room.room_solid, *(smoke.outline for smoke in room.smokes), *(lamp.lantern for lamp in room.lamps)]
             outlines += [outline for piece in room.pieces for outline in piece.outlines]
+            outlines += [*(fall.outline for fall in room.falls), *room.sky_only]
             for outline in outlines:
                 self.assertTrue(polygon_mask(room.shape, outline).any(), (room.key, outline))
 

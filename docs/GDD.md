@@ -156,14 +156,14 @@ The West Village area has 12 rooms, the most the demo scope allows (approved on 
 
 **Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → 9 → back to 7 → 10 → 11 → 3 (under attack, Kobo) → 4.
 
-The rooms are redone in the new look one at a time, each after the last is approved. Rey's Home, Village Lane, Village Square and Farmlands are built (rooms 1 to 3 and 5), and the grid files keep their old numbers.
+The rooms are redone in the new look one at a time, each after the last is approved. Rey's Home, Village Lane, Village Square, Farmlands and Elderwood Edge are built (rooms 1 to 3, 5 and 6), and the grid files keep their old numbers.
 
 ## 12. Level layout
 
 Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept, and then turned into a tile grid. The HD art of every place is now rendered in Blender from its grid ([visual_plan.md](visual_plan.md), section 13):
 
 - [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
-- [maps/demo_layout.svg](maps/demo_layout.svg): the first ten grids fitted together where they sat in the world. It is older than the split of the West Village, so it doesn't show rooms 1 to 3 and 5 as they are now.
+- [maps/demo_layout.svg](maps/demo_layout.svg): the first ten grids fitted together where they sat in the world. It is older than the split of the West Village, so it doesn't show rooms 1 to 3, 5 and 6 as they are now.
 - [maps/rooms/](maps/rooms/): one grid per place, plus `world.json` (positions and exits), which the Godot builder reads.
 
 ### Look of each place
@@ -174,7 +174,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Village Lane | Teal dusk, a little later: cottages with warm windows, lanterns, washing on a line, the twisted tree with its lookout, the village in the mist |
 | Village Square | Teal dusk, darker: the crystal's cyan glow, the hall's fire, lanterns on a rope, the windmill turning in the mist |
 | Farmlands | Teal dusk with gold in the wheat and hay: a barn, a scarecrow, a pond, an apple tree, the windmill in the mist |
-| Elderwood Edge | Afternoon light through a teal-green forest |
+| Elderwood Edge | Blue-green dusk under great trees: vines, glowing orange mushrooms, far waterfalls |
 | Deep Elderwood | Pink-violet mist, layered firs, glowing fungi |
 | Bug Nest | Dark purple root cave with glowing pink eggs |
 | Old Shrine | Indigo ruins, cyan runes, a beam of light on the pit |
@@ -214,7 +214,7 @@ These were suggested earlier and are open to change:
 | 2 | Village Lane | 60 x 23 | 1.5 x 1 | Rey's Home (west), Village Square (east) | The 4 villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. Its platforms are ledges from its painting |
 | 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Treetop Path (a drop onto the watchtower), Hidden room (trapdoor) | The save crystal, the main house with a locked trapdoor, the watchtower. During the attack: 3 soldiers, 2 archers on the roof and balcony, the fire wall, and Kobo in front of the main house. Its platforms are ledges from its painting |
 | 5 | Farmlands | 60 x 23 | 1.5 x 1 | Village Square, Elderwood Edge | The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree to climb, 3 walker bugs. Its platforms are ledges from its painting |
-| 6 | Elderwood Edge | 80 x 34 | 2 x 1.5 | Farmlands, Deep Elderwood | The floor steps down to the east, a tree to climb with a lore tablet in the canopy, a thorn pit, 3 walker bugs and 1 flyer |
+| 6 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Farmlands, Deep Elderwood | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
 | 7 | Deep Elderwood | 120 x 46 | 3 x 2 | Elderwood Edge, The Cliff (needs the wall jump), Bug Nest (hole in the floor) | The foot of the cliff, root mounds, branches climbing east to a lore tablet, 3 walker bugs and 3 flyers |
 | 8 | Bug Nest | 80 x 34 | 2 x 1.5 | Deep Elderwood (a drop: no way back up without the wall jump), Old Shrine | Root cave arena, the nest, an egg pit, 3 walker bugs and 2 flyers |
 | 9 | Old Shrine | 80 x 34 | 2 x 1.5 | Bug Nest | Quiet ruins with a lore tablet. Rey drops into a pit, takes the wall jump, and climbs out |
@@ -223,7 +223,7 @@ These were suggested earlier and are open to change:
 | 12 | Secret room | 40 x 23 | 1 x 1 | The Cliff | The hidden upgrade |
 | 4 | Storage Cellar (Hidden room) | 40 x 23 | 1 x 1 | Village Square | Map piece 1 and a lore tablet. The demo ends here |
 
-In total that's about 33 screens of space.
+In total that's about 32 screens of space.
 
 ### Tile legend for the grids
 

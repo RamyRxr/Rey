@@ -47,7 +47,7 @@ class Masks:
 class Layers:
     """The painting's layers, back to front, as straight-alpha RGBA images at the painting's size.
 
-    Besides "sky", "forest", "room" and "front" there are those the room has: "sails", "water",
+    Besides "sky", "forest" and "room" there are those the room has: "sails", "water", "front", "fall",
     "smoke" (and "smoke_1"...), each lamp's light and lantern, and each piece, under their names.
     """
 
@@ -58,6 +58,13 @@ class Layers:
             if own == name:
                 return image
         raise KeyError(f"The painting has no {name!r} layer")
+
+    def has(self, name: str) -> bool:
+        return any(own == name for own, _ in self.stack)
+
+
+def fall_name(index: int) -> str:
+    return f"fall_{index}" if index else "fall"
 
 
 def smoke_name(index: int) -> str:
@@ -73,7 +80,7 @@ def find_masks(painting: Array, room: PaintedRoom) -> Masks:
     forced = _forced_background(painting, light, room)
     smoke = polygons_mask(shape, [each.outline for each in room.smokes])
     background = _find_background(painting, light, forced | (smoke & (light > 0.2)), room) | water
-    front_zone = polygon_mask(shape, room.front_leaves)
+    front_zone = polygons_mask(shape, (room.front_leaves,) if room.front_leaves else ())
     own_leaves = front_zone & polygon_mask(shape, room.behind_leaves) if room.behind_leaves else np.zeros(shape, bool)
     inside = _find_room(~background, front_zone & ~own_leaves, forced | water, room)
     front = front_zone & (light < room.front_dark) & (~inside | (light < 0.11))
@@ -188,6 +195,8 @@ def cut(painting: Array, masks: Masks, room: PaintedRoom) -> Layers:
     if room.sails:
         stack.append(("sails", _piece(painting, np.where(forest[..., 3:] > 0.5, forest[..., :3], sky), sails_mask)))
     behind = _over(sky, forest)
+    for index, fall in enumerate(room.falls):
+        stack.append((fall_name(index), _fall_piece(painting, masks.forest & polygon_mask(shape, fall.outline))))
     if room.river:
         stack.append(("water", _water_plate(painting, masks, room.river)))
         behind = _over(behind, stack[-1][1])
@@ -210,7 +219,8 @@ def cut(painting: Array, masks: Masks, room: PaintedRoom) -> Layers:
         shown = _over(shown, stack[-1][1])
         taken |= mask
     stack.append(("room", _piece(_room_plate(painting, masks, room), behind, masks.room & ~taken)))
-    stack.append(("front", _front_piece(painting, _over(shown, stack[-1][1]), masks.front)))
+    if masks.front.any():
+        stack.append(("front", _front_piece(painting, _over(shown, stack[-1][1]), masks.front)))
     return Layers(tuple(stack))
 
 
@@ -238,7 +248,7 @@ def _sky_plate(painting: Array, masks: Masks, sails: Array, room: PaintedRoom) -
                          usable[:top])
     below = smooth_fill(np.where(known[..., None], painting, 0.0), known)
     plate = np.concatenate([filled, below[top:]])
-    own = masks.sky & ~dilate(masks.forest | masks.room | masks.smoke | masks.front, 1) & ~(specks | sails)
+    own = masks.sky & ~dilate(masks.room, room.rim) & ~dilate(masks.forest | masks.smoke | masks.front, 1) & ~(specks | sails)
     return np.where(own[..., None], painting, plate)
 
 
@@ -274,16 +284,16 @@ def _forest_plate(painting: Array, masks: Masks, sails: Array, cores: Array, roo
     """The misty forest and village. Where the room hides it, the fill also decides where its skyline is."""
     shape = painting.shape[:2]
     open_air = masks.sky | masks.forest
-    known = open_air & ~dilate(masks.front, 3) & ~dilate(masks.room, 2) & ~dilate(sails, 1) \
+    known = open_air & ~dilate(masks.front, 3) & ~dilate(masks.room, room.rim + 1) & ~dilate(sails, 1) \
         & ~dilate(masks.smoke, 2) & ~cores
     coverage = blur(masks.forest.astype(np.float32), 0.8)
     stacked = np.concatenate([painting, coverage[..., None]], axis=-1)
     top = room.background_bottom + 3
-    usable = ~polygons_mask(shape, room.dont_copy)
+    usable = ~polygons_mask(shape, (*room.dont_copy, *room.sky_only))
     filled = fill_hidden(stacked[:top], known[:top], FillOptions(height_weight=14.0, seed=11), usable[:top])
     rest = np.repeat(filled[-1:], shape[0] - top, axis=0)
     whole = np.concatenate([filled, rest])
-    own = masks.forest & ~dilate(masks.room | masks.front | sails | masks.smoke, 1) & ~cores
+    own = masks.forest & ~dilate(masks.room, room.rim) & ~dilate(masks.front | sails | masks.smoke, 1) & ~cores
     whole = np.where(own[..., None], stacked, whole)
     # Small gaps between leaves keep their own pixels.
     gaps = _closed_in(masks.forest & ~cores, known) & (luminance(painting) > GAP_LIGHT)
@@ -375,6 +385,12 @@ def _room_plate(painting: Array, masks: Masks, room: PaintedRoom) -> Array:
     image = painting.copy()
     image[window] = np.where(dilate(hidden, 2)[window][..., None], filled, painting[window])
     return image
+
+
+def _fall_piece(painting: Array, mask: Array) -> Array:
+    """A waterfall's own pixels, fading out toward its edges."""
+    alpha = smoothstep(0.35, 0.8, blur(mask.astype(np.float32), 2.0)) * mask
+    return np.concatenate([painting, alpha[..., None]], axis=-1).astype(np.float32)
 
 
 def _smoke_piece(painting: Array, behind: Array, mask: Array) -> Array:

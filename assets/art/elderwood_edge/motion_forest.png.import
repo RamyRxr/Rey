@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csp6oarol2ix1"
-path="res://.godot/imported/mid_far_0.webp-2ef6da27c01ed0d3cc01380af9b3d28a.ctex"
+uid="uid://df20os6avroql"
+path="res://.godot/imported/motion_forest.png-c72c906e9cad66ee873ad63c0ef4c54d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/mid_far_0.webp"
-dest_files=["res://.godot/imported/mid_far_0.webp-2ef6da27c01ed0d3cc01380af9b3d28a.ctex"]
+source_file="res://assets/art/elderwood_edge/motion_forest.png"
+dest_files=["res://.godot/imported/motion_forest.png-c72c906e9cad66ee873ad63c0ef4c54d.ctex"]
 
 [params]
 

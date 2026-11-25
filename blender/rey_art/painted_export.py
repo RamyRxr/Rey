@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 
 from . import painted_motion as motion
-from .cutting import Layers, smoke_name
+from .cutting import Layers, fall_name, smoke_name
 from .layout import PIXELS_PER_TILE, RoomView
-from .painted_room import Lamp, Light, PaintedRoom, Rect, River, Smoke
+from .painted_room import Fall, Lamp, Light, PaintedRoom, Rect, River, Smoke
 from .raster import Array, blur, dilate, polygon_mask, resized, save_image, sharpened, smoothstep
 
 SKY_SCROLL = 0.86
@@ -80,12 +80,13 @@ class Export:
 def export(layers: Layers, room: PaintedRoom, view: RoomView, folder: Path,
            kept_sprites: dict[str, dict[str, object]]) -> dict[str, object]:
     """Writes every image and returns the manifest for layers.json."""
-    layer = _pieces_layer(room) if room.lamps or room.pieces else ""  # Fails before anything is written.
     out = Export(room, folder, Placement.for_room(room, view), sprites=dict(kept_sprites))
     _save_map(out, "room", motion.motion_map(room.shape, room.room_zones, room.room_still))
     _save_map(out, "forest", motion.motion_map(room.shape, room.forest_zones, room.forest_still))
     _layer(out, "sky", layers["sky"], SKY_SCROLL)
     _layer(out, "forest", layers["forest"], FOREST_SCROLL, wind=("forest", 0.0))
+    for index, fall in enumerate(room.falls):
+        _layer(out, fall_name(index), layers[fall_name(index)], FOREST_SCROLL, effect=_fall_effect(out.place, fall))
     if room.river:
         _layer(out, "river", layers["water"], 1.0, effect=_water_effect(out.place, room.river))
     for index, smoke in enumerate(room.smokes):
@@ -96,8 +97,9 @@ def export(layers: Layers, room: PaintedRoom, view: RoomView, folder: Path,
                effect=_water_effect(out.place, room.river), front=True)
     shore = _faded(layers["room"], polygon_mask(room.shape, room.shore_front))
     _layer(out, "shore", shore, 1.0, wind=("room", 1.0), front=True)
-    _front_layer(out, layers["front"])
-    _add_props(out, layers, layer)
+    if layers.has("front"):
+        _front_layer(out, layers["front"])
+    _add_props(out, layers)
     return _manifest(out, view)
 
 
@@ -106,13 +108,13 @@ def _air_name(index: int) -> str:
     return f"air_{index}" if index else "air"
 
 
-def _pieces_layer(room: PaintedRoom) -> str:
-    """The layer the hanging pieces go in: one behind the room itself that scrolls with it."""
+def _pieces_layer(room: PaintedRoom) -> tuple[str, bool]:
+    """The layer the hanging pieces go in (one that scrolls with the room), and whether they go behind it."""
     if room.smokes:
-        return _air_name(0)
+        return _air_name(0), False
     if room.river:
-        return "river"
-    raise ValueError(f"{room.key} has hanging pieces, but no smoke or river layer to put them in")
+        return "river", False
+    return "gameplay", True
 
 
 # --- Images --------------------------------------------------------------------------------------
@@ -220,6 +222,12 @@ def _water_effect(place: Placement, river: River) -> dict[str, object]:
             "bottom": round(place.point(0.0, river.bottom_y)[1], 2)}
 
 
+def _fall_effect(place: Placement, fall: Fall) -> dict[str, object]:
+    shift_y = place.shift(FOREST_SCROLL)[1]
+    return {"kind": "fall", "top": round(place.point(0.0, fall.top_y)[1] + shift_y, 2),
+            "bottom": round(place.point(0.0, fall.bottom_y)[1] + shift_y, 2)}
+
+
 def _smoke_effect(place: Placement, smoke: Smoke) -> dict[str, object]:
     return {"kind": "smoke", "top": round(place.point(0.0, smoke.top_y)[1], 2),
             "bottom": round(place.point(0.0, smoke.bottom[1])[1], 2)}
@@ -227,8 +235,9 @@ def _smoke_effect(place: Placement, smoke: Smoke) -> dict[str, object]:
 
 # --- Pieces that move on their own ----------------------------------------------------------------
 
-def _add_props(out: Export, layers: Layers, layer: str) -> None:
+def _add_props(out: Export, layers: Layers) -> None:
     room = out.room
+    layer, is_behind = _pieces_layer(room)
     for lamp in room.lamps:
         _prop(out, lamp.label("lamplight"), layers, lamp.light, layer, {"motion": "flicker", "amount": LAMP_FLICKER})
     for piece in room.pieces:
@@ -238,6 +247,8 @@ def _add_props(out: Export, layers: Layers, layer: str) -> None:
         seconds = LANTERN_SECONDS[index % len(LANTERN_SECONDS)]  # So they don't all swing together.
         _prop(out, lamp.label("lantern"), layers, lamp.pivot, layer,
               {"motion": "pendulum", "degrees": LANTERN_DEGREES, "seconds": seconds})
+    if is_behind:  # Each is moved behind the last, so the one in front comes first.
+        out.props[:] = [{**prop, "behind": True} for prop in reversed(out.props)]
     if room.sails:
         _prop(out, room.sails.name, layers, room.sails.anchor, "forest", dict(room.sails.motion), FOREST_SCROLL)
 

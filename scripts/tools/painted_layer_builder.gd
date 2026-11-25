@@ -8,6 +8,7 @@ const SHADERS: Dictionary = {
 	"wind": preload("res://assets/shaders/painted_wind.gdshader"),
 	"water": preload("res://assets/shaders/painted_water.gdshader"),
 	"smoke": preload("res://assets/shaders/painted_smoke.gdshader"),
+	"fall": preload("res://assets/shaders/painted_fall.gdshader"),
 }
 const PUSH_PX: float = 26.0
 const PENDULUM: Script = preload("res://scripts/components/pendulum.gd")

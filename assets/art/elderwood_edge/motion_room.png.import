@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bar3u51y1jwlv"
-path="res://.godot/imported/front_grass_0.webp-e84865d90a6d0d370e9ff83788f2c93a.ctex"
+uid="uid://ctq7w6judg5gb"
+path="res://.godot/imported/motion_room.png-044c0f55203ac8af39ac52f3d114de19.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/front_grass_0.webp"
-dest_files=["res://.godot/imported/front_grass_0.webp-e84865d90a6d0d370e9ff83788f2c93a.ctex"]
+source_file="res://assets/art/elderwood_edge/motion_room.png"
+dest_files=["res://.godot/imported/motion_room.png-044c0f55203ac8af39ac52f3d114de19.ctex"]
 
 [params]
 

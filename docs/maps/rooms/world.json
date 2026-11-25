@@ -131,8 +131,8 @@
           "to": 18,
           "target": "elderwood_edge",
           "target_position": [
-            40.0,
-            272
+            56.0,
+            320
           ]
         }
       ]
@@ -144,15 +144,15 @@
       "scene_name": "ElderwoodEdge",
       "file": "03_elderwood_edge.txt",
       "world_x": 120,
-      "world_y": 57,
-      "width": 80,
+      "world_y": 54,
+      "width": 60,
       "height": 34,
       "color": "#2a6552",
       "exits": [
         {
           "side": "west",
-          "from": 11,
-          "to": 16,
+          "from": 15,
+          "to": 19,
           "target": "farmlands",
           "target_position": [
             920.0,
@@ -161,8 +161,8 @@
         },
         {
           "side": "east",
-          "from": 24,
-          "to": 29,
+          "from": 21,
+          "to": 26,
           "target": "deep_elderwood",
           "target_position": [
             40.0,
@@ -177,8 +177,8 @@
       "name": "Deep Elderwood",
       "scene_name": "DeepElderwood",
       "file": "04_deep_elderwood.txt",
-      "world_x": 200,
-      "world_y": 46,
+      "world_x": 180,
+      "world_y": 40,
       "width": 120,
       "height": 46,
       "color": "#23506a",
@@ -189,8 +189,8 @@
           "to": 40,
           "target": "elderwood_edge",
           "target_position": [
-            1240.0,
-            480
+            920.0,
+            432
           ]
         },
         {
@@ -221,8 +221,8 @@
       "name": "Bug Nest",
       "scene_name": "BugNest",
       "file": "05_bug_nest.txt",
-      "world_x": 240,
-      "world_y": 92,
+      "world_x": 220,
+      "world_y": 86,
       "width": 80,
       "height": 34,
       "color": "#562c66",
@@ -255,8 +255,8 @@
       "name": "Old Shrine",
       "scene_name": "OldShrine",
       "file": "06_old_shrine.txt",
-      "world_x": 320,
-      "world_y": 102,
+      "world_x": 300,
+      "world_y": 96,
       "width": 80,
       "height": 34,
       "color": "#383c86",
@@ -279,8 +279,8 @@
       "name": "The Cliff",
       "scene_name": "TheCliff",
       "file": "07_the_cliff.txt",
-      "world_x": 200,
-      "world_y": 0,
+      "world_x": 180,
+      "world_y": -6,
       "width": 40,
       "height": 46,
       "color": "#435369",
@@ -323,8 +323,8 @@
       "name": "Treetop Path",
       "scene_name": "TreetopPath",
       "file": "08_treetop_path.txt",
-      "world_x": 0,
-      "world_y": 12,
+      "world_x": -20,
+      "world_y": 6,
       "width": 200,
       "height": 34,
       "color": "#476630",
@@ -357,8 +357,8 @@
       "name": "Secret room",
       "scene_name": "SecretRoom",
       "file": "09_secret_room.txt",
-      "world_x": 240,
-      "world_y": 10,
+      "world_x": 220,
+      "world_y": 4,
       "width": 40,
       "height": 23,
       "color": "#2e5c4c",

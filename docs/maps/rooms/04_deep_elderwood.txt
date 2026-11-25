@@ -1,6 +1,6 @@
 ; 4 Deep Elderwood
 ; Big forest; the cliff you can't climb yet; the hole down to the nest
-; size: 120 x 46 tiles (3 x 2 screens), world position: x 200, y 46 (tiles)
+; size: 120 x 46 tiles (3 x 2 screens), world position: x 180, y 40 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ######......############################################################################################################
 ######........##########################################################################################################

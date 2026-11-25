@@ -81,6 +81,15 @@ class Smoke:
 
 
 @dataclass(frozen=True)
+class Fall:
+    """A far waterfall: part of the forest whose strokes slide down."""
+
+    outline: Outline
+    top_y: float
+    bottom_y: float
+
+
+@dataclass(frozen=True)
 class Sun:
     """A low sun or its afterglow: sky that isn't blue."""
 
@@ -123,7 +132,6 @@ class PaintedRoom:
     path_bottom: int                # ...nor, right of the river, below this.
     background_seeds: Outline
     room_seeds: Outline             # One in each piece of the room; whatever is joined to one belongs to it.
-    front_leaves: Outline           # The corner's blurred leaves are all inside this.
     shore_front: Outline            # What is drawn in front of Rey: the ground's leafy lip.
     sky_above: Outline              # All sky above this line...
     forest_below: Outline           # ...and all forest below this one; in between, colours decide.
@@ -131,6 +139,7 @@ class PaintedRoom:
     air: Rect                       # Where fireflies drift.
     crown: Rect                     # Where leaves fall from.
     mist_band: Rect
+    front_leaves: Outline = ()                 # The corner's blurred leaves, if any, are all inside this.
     background_holes: Sequence[Outline] = ()   # Closed-in spots where the background shows through.
     open_zones: Sequence[Outline] = ()         # Open woodwork: its gaps show the background, its thin rims don't.
     strict_zones: Sequence[Outline] = ()       # Where leaf edges are nearly the sky's colour.
@@ -138,6 +147,7 @@ class PaintedRoom:
     room_dark: Sequence[Outline] = ()          # Where only the dark pixels are the room's.
     misty: Sequence[Outline] = ()              # Background the colour test would take for the room.
     dont_copy: Sequence[Outline] = ()          # Never copied into hidden places.
+    sky_only: Sequence[Outline] = ()           # Sky never copied into the forest's hidden places (a pale glow).
     loose_zones: Sequence[Outline] = ()        # Loose bits that belong to the room.
     behind_leaves: Outline | None = None       # Part of the room behind the corner's leaves...
     behind_window: tuple[int, int, int, int] | None = None   # ...and where it is filled in from.
@@ -145,6 +155,7 @@ class PaintedRoom:
     river: River | None = None
     lamps: Sequence[Lamp] = ()
     smokes: Sequence[Smoke] = ()
+    falls: Sequence[Fall] = ()
     sails: Piece | None = None
     pieces: Sequence[Piece] = ()
     room_zones: Sequence[Zone] = ()
@@ -156,6 +167,7 @@ class PaintedRoom:
     village_lights: Sequence[Light] = ()
     beams: Sequence[Beam] = ()
     animals: Sequence[Animal] = ()
+    rim: int = 1                               # How far the room's pale rims reach into the mist round it, px.
     misty_light: float = 0.18                  # The background is at least this light.
     front_dark: float = 0.26                   # Darker than this in the corner is the leaves framing it.
     sky_difference: float = 0.11               # How far the sky's colour may be from the sky above it.

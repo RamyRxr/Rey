@@ -66,7 +66,7 @@ One cohesive palette: deep blues and teals in shadow, warm golds and greens in l
 | --- | --- | --- | --- |
 | West Village (now painted, section 15) | Sunset amber `#FFB86B` | `#1A2236` | Lantern gold `#FFD27A` |
 | Farmlands (now painted, section 15) | Gold `#F2D27A` | `#2A3A3A` | Green-gold `#B8C76A` |
-| Elderwood Edge | Gold `#F2D27A` | `#14283D` | Leaf green `#7FAE6A` |
+| Elderwood Edge (now painted, section 15) | Gold `#F2D27A` | `#14283D` | Leaf green `#7FAE6A` |
 | Deep Elderwood | Cool moonlight `#9DE6FF` | `#0D1A2B` | Spirit cyan `#7FF3FF`, a touch of spore pink |
 | Bug Nest | Spore pink `#FF8FD1` | `#140B1F` | Violet `#C86AD0` |
 | Old Shrine | Rune blue `#6FB8FF` | `#0B1028` | Gold `#F2D27A` |
@@ -209,7 +209,7 @@ Each place needs the same set as 11.1. Its sizes and purposes match 11.1, with t
 | --- | --- | --- | --- |
 | West Village (now painted, section 15) | Warm sunset over a forest: amber and peach sky with violet at the top and a low sun on the left. Distant hills, then village rooftops and a watchtower, then cosy houses among big trees, then fences and trunks in warm rim light | Packed earth with grass and small stones; a grass lip with tiny flowers | Rey's house (cutaway front, 1024x1024), two-storey main house with a cellar trapdoor (1536x1536), three small houses, watchtower (768x2048), lantern post (256x512), the big square tree (1536x2048), fences and crates |
 | Farmlands (now painted, section 15) | Golden-hour sky with a big soft sun. Rolling hills with a windmill, then fields of wheat, then fences and haystacks | Rich soil with straw; a grass and wheat lip | Haystack (768x512), windmill (1024x1536), crop rows, scarecrow (512x768), pond edge |
-| Elderwood Edge | Afternoon sunbeams through the forest edge, warm gold and green. Light trees, then thicker woods, then a climbable leaning tree | Leaf litter and root soil; a fern and moss lip | Leaning climbable tree (1024x2048), canopy nook, mushroom cluster |
+| Elderwood Edge (now painted, section 15) | Afternoon sunbeams through the forest edge, warm gold and green. Light trees, then thicker woods, then a climbable leaning tree | Leaf litter and root soil; a fern and moss lip | Leaning climbable tree (1024x2048), canopy nook, mushroom cluster |
 | Bug Nest | No sky. A cave backdrop of a distant cave wall with glowing pink fungi, then stalactites and hanging roots, then curtains of roots near the camera | Slimy dark rock with webbing; a glowing fungus lip | The nest pod (1024x1024, pulsing veins), egg clusters, webs, root platforms |
 | Old Shrine | No sky. A huge carved stone hall with arches, then pillars with blue runes, then broken columns | Carved stone blocks with worn edges; a worn stone lip | Wall-jump relic on its pedestal (512x768), broken pillars, rune tablets, a ceiling crack with a light beam |
 | The Cliff | Deep chasm walls with rock layers, a thin slice of night sky high above | Layered blue rock; a lip of crystals and moss | Crystal clusters, small ledges, the secret wall (in shared) |
@@ -259,7 +259,7 @@ Blender builds each place in 3D from its level grid and renders it as the layers
 - **The grid drives everything.** The solid tiles become rounded terrain (`terrain.py`), split into ground (open space above) and overhead masses (ceilings and upper walls, drawn as leafy canopy outdoors, rock in caves, stone blocks in halls). Grass, moss and fungi grow on the walkable tops, moss, roots and stalactites hang from the undersides, and the thin platforms become mossy branches, planks, roots or stone slabs.
 - **Markers become props:** lore tablets (`L`), the save crystal (`S`), the bug nest (`B`), relics on pedestals (`U`, `W`, `M`), the trapdoor (`D`), the breakable wall (`X`), brambles (`^`), water (`~`) and the lookout (`O`).
 - **Each place has a style** (`places.py`): the palette and mood of section 3, its lights, fog and low mist, its sky (or a cave wall), its family of scenery and its landmarks (the village's houses, watchtower and big tree, the farm's windmill, haystack and fences, the cellar's shelves and lantern).
-- **Scenery by family** (`scenery.py`): forest (Elderwood Edge, Deep Elderwood), canopy (Treetop Path), open land (no longer used), cave (Bug Nest, The Cliff, Secret room), hall (Old Shrine) and cellar (Hidden room). The gameplay and front layers are in `stage.py`.
+- **Scenery by family** (`scenery.py`): forest (Deep Elderwood), canopy (Treetop Path), open land (no longer used), cave (Bug Nest, The Cliff, Secret room), hall (Old Shrine) and cellar (Hidden room). The gameplay and front layers are in `stage.py`.
 - **Light shafts** are fog lit through gaps in a hidden canopy, or through single openings in a ceiling (the nest's hole, the shrine's beam on the pit, the cellar's trapdoor). EEVEE only draws fog through a perspective camera, so that layer uses a far-away telephoto camera.
 - **Output:** `assets/art/<place>/` holds the layers as WebP (about five times smaller than PNG) and `layers.json`. Preview screens go to `blender/build/` (not in git).
 - **In Godot:** `scripts/tools/room_builder.gd` adds an `Art` node (`scripts/components/room_art.gd`) to each room scene: one `Parallax2D` per layer, with its glow image added on top and boosted above white so a `WorldEnvironment` glow blooms it. The gray tiles are hidden but still collide. The map explorer shows the art with glow, and only the backgrounds of the place the camera is in.
@@ -339,11 +339,11 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Four rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village) and Farmlands.
+Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Five rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands and Elderwood Edge.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
-   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in each painting is listed in its own file (`painted_home.py`, `painted_lane.py`, `painted_square.py`, `painted_farm.py`, with what moves in `painted_*_zones.py`), as a `PaintedRoom` (`painted_room.py` explains every part). `painted_rooms.py` lists them all.
+   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in each painting is listed in its own file (`painted_home.py`, `painted_lane.py`, `painted_square.py`, `painted_farm.py`, `painted_edge.py`, with what moves in `painted_*_zones.py`), as a `PaintedRoom` (`painted_room.py` explains every part). `painted_rooms.py` lists them all.
    - `painted_export.py` writes them to `assets/art/<key>/` at the game's size, with `layers.json` and the motion maps (`painted_motion.py`).
 2. The room builder turns them into the Godot room, as for the other rooms.
 3. `blender/animate_painted_room.py -- --room <key>` builds the same moving room as a Blender scene, `blender/build/<key>.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
@@ -357,7 +357,7 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 
 **What moves**
 - A motion map says how much each spot sways (red), rustles (green) and is pushed by Rey (blue). `painted_wind.gdshader` looks the picture up a little to the side by that much: fronds, leaves, moss, flowers, grass and distant treetops move, and trunks, walls and rocks stay still. With `strength` 0 the painting shows as it was painted.
-- The river ripples and glints (`painted_water.gdshader`) and the smoke drifts (`painted_smoke.gdshader`). The sails turn, the swing and the lantern swing, and the boat bobs.
+- The river ripples and glints (`painted_water.gdshader`), the smoke drifts (`painted_smoke.gdshader`) and waterfalls pour (`painted_fall.gdshader`). The sails turn, the swing and the lantern swing, and the boat bobs.
 - Depth: the sky scrolls at 0.86, the forest at 0.92, the room at 1 and the corner's leaves at 1.08. They line up as painted when the camera is in mid-room. The shifts are small on purpose, to keep the painting's composition.
 - In front of Rey: the ground's leafy lip, the river (he wades in it) and the near bank.
 - `scenes/main.gd` draws no vignette over painted rooms, which frame themselves.
@@ -386,6 +386,15 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 - It has no chimney, so its hanging pieces go in the `river` layer.
 - The two lanterns by the barn hang in front of its walls, so they sway with the motion map instead of being cut out (that would leave holes in the walls).
 - Rey can wade in the pond (the grid's `~` tiles). The climbs: the cart to the loft to the roof, the jetty over the pond, the ladder to the apple tree's branches, and the great trunk's fungi.
-- It is 20 tiles shorter than the old farm, so the rooms to its right moved 20 tiles left. The Treetop Path starts 20 tiles left of where its drop lands, so on the world overview that drop is 20 tiles left of the watchtower. In the game it lands on the tower. It will line up when the Treetop Path is painted.
+- It is 20 tiles shorter than the old farm, so the rooms to its right moved 20 tiles left. The Treetop Path starts 20 tiles left of where its drop lands, so on the world overview that drop is about 40 tiles left of the watchtower (Elderwood Edge moved it again). In the game it lands on the tower. It will line up when the Treetop Path is painted.
+
+**Elderwood Edge** (`blender/paintings/elderwood_edge.png`, 1672 x 941)
+- The first room taller than one screen (60 x 34 tiles). Its Blender video pans from the top left to the bottom right.
+- Moving: the leaves and vines of three trees, the lantern, bushes, ferns, the pit's thorns, glowing mushrooms, and two waterfalls. A waterfall is a layer whose strokes slide down and start over, as two copies that fade into each other (`painted_fall.gdshader`).
+- It has neither chimney nor river, so its hanging pieces go behind the room in the `gameplay` layer (their `behind` in `layers.json`).
+- `rim`: how far the room's pale outlines reach into the mist (3 px here). Too little leaves a faint ghost outline in the forest behind.
+- Its path steps down: the first terrace is grid row 20, the third row 24 and the clearing row 27. The second lies on a ledge, between rows 22 and 23. The painting's dark bottom is mirrored by 29 px.
+- The climb: root mushroom, lower branch, two mushrooms, left branch, right branch, mushroom, and the platform with the lore tablet. The log bridge crosses the thorn pit, and Rey can jump out of the pit to the right.
+- It is 20 tiles shorter than the old room, and its clearing is 7 tiles below its start. The rooms after it moved 20 tiles left and 6 up.
 
 **Adding a room**: copy the painting to `blender/paintings/`, write its `PaintedRoom`, its grid and its `world.json` entry, then build as above. Exits must arrive at least a tile and a third from the room's edge, or Rey touches the way back (a test checks it).

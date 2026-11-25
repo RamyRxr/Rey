@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br62lrgbq1uxf"
-path="res://.godot/imported/near_glow_0.webp-98b8ae7c6be8fb7390328bd294b442b6.ctex"
+uid="uid://crsy14hy1pym8"
+path="res://.godot/imported/lantern.webp-4e3cd797c9a3b10fb5239f494b0bee81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/near_glow_0.webp"
-dest_files=["res://.godot/imported/near_glow_0.webp-98b8ae7c6be8fb7390328bd294b442b6.ctex"]
+source_file="res://assets/art/elderwood_edge/sprites/lantern.webp"
+dest_files=["res://.godot/imported/lantern.webp-4e3cd797c9a3b10fb5239f494b0bee81.ctex"]
 
 [params]
 

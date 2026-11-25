@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byvtqumby5yi0"
-path="res://.godot/imported/gameplay_glow_0.webp-77e04ea1e69de5eb7c344423a19a0b02.ctex"
+uid="uid://jalsu661kic"
+path="res://.godot/imported/shore_0.webp-374f3ebade918c89afc6b9fc0142513c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/gameplay_glow_0.webp"
-dest_files=["res://.godot/imported/gameplay_glow_0.webp-77e04ea1e69de5eb7c344423a19a0b02.ctex"]
+source_file="res://assets/art/elderwood_edge/shore_0.webp"
+dest_files=["res://.godot/imported/shore_0.webp-374f3ebade918c89afc6b9fc0142513c.ctex"]
 
 [params]
 

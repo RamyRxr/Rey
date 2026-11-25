@@ -129,26 +129,6 @@ DEEP_ELDERWOOD = PlaceStyle(
     shafts=Shafts((-0.5, -0.1, -0.86), mix(palette.MOONLIGHT, palette.PALE_CYAN, 0.5), 14.0),
 )
 
-ELDERWOOD_EDGE = PlaceStyle(
-    key="elderwood_edge", family="forest",
-    lighting=Lighting((-0.45, -0.45, -0.77), palette.GOLD_LIGHT, 4.5, (0.6, -0.6, -0.4),
-                      mix(palette.GOLD_LIGHT, palette.LEAF_GREEN, 0.4), 1.8, h("#4E8A9A"), 0.9,
-                      scaled(palette.SHADOW_BLUE, 2.0)),
-    fog=Fog(h("#C8DCC0"), h("#8FB8A8"), h("#5E9A88"), h("#2F5A55"), h("#F2E6C0"), h("#BFD8B0")),
-    ground=GroundLook(h("#0D1A1A"), h("#1A2E28"), h("#2A3F35"), h("#3A5A48"), h("#3F6E50"), h("#5E9A5A"),
-                      h("#9FC06A")),
-    bark=BarkLook(h("#0F1412"), h("#1E2620"), h("#2E3A30"), h("#45503F"), h("#3F6E50"), h("#6F9A55")),
-    leaves=MassLook(h("#0F2018"), h("#2F5A3A"), palette.LEAF_GREEN),
-    grass=FoliageLook(h("#2F5A3A"), palette.WARM_GREEN_GOLD),
-    fern=FoliageLook(h("#1E3A2A"), palette.LEAF_GREEN),
-    moss=FoliageLook(h("#1E3A2A"), h("#6F9A55"), translucency=0.5),
-    accent=palette.FIREFLY_GOLD, fireflies=palette.FIREFLY_GOLD, has_mushrooms=False,
-    platform="branch", far_crowns=True,
-    sky=SkyStyle(((0.0, h("#F6E7B8")), (0.35, h("#CFE3C0")), (0.7, h("#8FC0C8")), (1.0, h("#5E8FB0"))),
-                 (0.5, 0.6), 10.0, h("#FFF1C0")),
-    shafts=Shafts((-0.5, -0.1, -0.86), h("#FFE8A8"), 10.0),
-)
-
 TREETOP_PATH = PlaceStyle(
     key="treetop_path", family="canopy",
     lighting=Lighting((-0.7, -0.45, -0.3), h("#FF9A5A"), 4.5, (0.6, -0.6, -0.35), palette.FIREFLY_GOLD, 2.0,
@@ -262,5 +242,5 @@ HIDDEN_ROOM = PlaceStyle(
 )
 
 PLACES: dict[str, PlaceStyle] = {style.key: style for style in (
-    ELDERWOOD_EDGE, DEEP_ELDERWOOD, BUG_NEST, OLD_SHRINE, THE_CLIFF, TREETOP_PATH,
+    DEEP_ELDERWOOD, BUG_NEST, OLD_SHRINE, THE_CLIFF, TREETOP_PATH,
     SECRET_ROOM, HIDDEN_ROOM)}

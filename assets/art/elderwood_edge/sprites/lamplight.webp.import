@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2u2cxvul7d2w"
-path="res://.godot/imported/foreground_0.webp-a0ea34339f60b8653d6f6baaf399654b.ctex"
+uid="uid://dynfdeiewumfd"
+path="res://.godot/imported/lamplight.webp-4f38830628ede8dde987597642b9c2d4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/elderwood_edge/foreground_0.webp"
-dest_files=["res://.godot/imported/foreground_0.webp-a0ea34339f60b8653d6f6baaf399654b.ctex"]
+source_file="res://assets/art/elderwood_edge/sprites/lamplight.webp"
+dest_files=["res://.godot/imported/lamplight.webp-4f38830628ede8dde987597642b9c2d4.ctex"]
 
 [params]
 
