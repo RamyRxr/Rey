@@ -1,6 +1,6 @@
 ; 8 Vault
 ; Under the main house: a door Kobo's key opens, the map piece and the first Heart key (gray box until painted)
-; size: 40 x 23 tiles (1 x 1.02 screens), world position: x 154, y 78 (tiles)
+; size: 40 x 23 tiles (1 x 1.02 screens), world position: x 156, y 78 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ##############################....######
 #.............................====.....#

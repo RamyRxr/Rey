@@ -31,7 +31,7 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30}
+MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 7}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 

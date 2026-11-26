@@ -207,7 +207,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Bug Nest | Dark purple root cave with glowing pink eggs |
 | Elderwood Hollow | To be painted: deeper forest, darker and stranger |
 | Heart Gate | To be painted: an ancient door in a ring of giant roots, its four key slots, and a high wall up to the way north |
-| Main House | To be painted: the biggest house in the village, its yard open for the fight, all on fire |
+| Main House | Teal dusk after a raid: the village's grandest house with a round glowing window and an open, lit door, a courtyard with a scaffold, a well, banners and a broken cart. Its fires are to be added as moving effects |
 | Main House Hall | To be painted: a warm hall with stores of food |
 | Vault | To be painted: a stone vault with a heavy door |
 | Storage Cellar | Warm stone cellar lit by a lantern |
@@ -243,7 +243,7 @@ These were suggested earlier and are open to change:
 | 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The save crystal, the hall with a locked trapdoor, the watchtower, 3 soldiers and 2 archers. Its platforms are ledges from its painting |
 | 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square | Loot, food and a few enemies |
 | 5 | Farmlands | 60 x 23 | 1.5 x 1 | Village Square, Main House | The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree to climb, soldiers. Its platforms are ledges from its painting |
-| 6 | Main House | 60 x 23 | 1.5 x 1 | Farmlands, Main House Hall | The open ground in front of the main house where Rey fights Kobo |
+| 6 | Main House | 62 x 23 | 1.55 x 1 | Farmlands, Main House Hall | The courtyard in front of the main house where Rey fights Kobo. Steps lead up to its open door, and Rey walks in behind the house's front into the hall. Its platforms (gate, cart, low wall, scaffold, well, balconies) are ledges from its painting |
 | 7 | Main House Hall | 40 x 23 | 1 x 1 | Main House, Vault (stairs), Elderwood Edge (back door) | Loot and food |
 | 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall | A door Kobo's key opens, the map piece and the first Heart key |
 | 9 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House Hall, Deep Elderwood | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
