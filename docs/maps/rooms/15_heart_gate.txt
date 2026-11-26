@@ -1,6 +1,6 @@
 ; 13 Heart Gate
 ; The door to the Heart of the Forest, and a high wall up to the way north (gray box until painted)
-; size: 40 x 34 tiles (1 x 1.51 screens), world position: x 462, y 54 (tiles)
+; size: 40 x 34 tiles (1 x 1.51 screens), world position: x 429, y 54 (tiles)
 ; the way north at the top right needs the high jump, which Rey gains here at the end of the demo
 ; tile legend: docs/GDD.md, section 12
 ##############################......####

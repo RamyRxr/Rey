@@ -169,7 +169,7 @@
       "file": "11_main_house.txt",
       "world_x": 120,
       "world_y": 55,
-      "width": 62,
+      "width": 69,
       "height": 23,
       "color": "#7a4a2e",
       "exits": [
@@ -186,11 +186,26 @@
         {
           "side": "east",
           "from": 14,
-          "to": 17,
+          "to": 18,
+          "target": "elderwood_edge",
+          "target_position": [
+            56.0,
+            320
+          ]
+        }
+      ],
+      "doors": [
+        {
+          "rect": [
+            50,
+            15,
+            4,
+            4
+          ],
           "target": "main_house_hall",
           "target_position": [
-            40.0,
-            288
+            72.0,
+            260
           ]
         }
       ]
@@ -201,40 +216,35 @@
       "name": "Main House Hall",
       "scene_name": "MainHouseHall",
       "file": "12_main_house_hall.txt",
-      "world_x": 182,
-      "world_y": 55,
-      "width": 40,
+      "world_x": 125,
+      "world_y": 110,
+      "width": 46,
       "height": 23,
       "color": "#8a5a36",
       "exits": [
         {
-          "side": "west",
-          "from": 14,
-          "to": 17,
-          "target": "main_house",
-          "target_position": [
-            952.0,
-            288
-          ]
-        },
-        {
-          "side": "east",
-          "from": 14,
-          "to": 18,
-          "target": "elderwood_edge",
-          "target_position": [
-            56.0,
-            320
-          ]
-        },
-        {
           "side": "bottom",
-          "from": 4,
-          "to": 7,
+          "from": 41,
+          "to": 44,
           "target": "vault",
           "target_position": [
             512.0,
             272
+          ]
+        }
+      ],
+      "doors": [
+        {
+          "rect": [
+            0,
+            13,
+            6,
+            4
+          ],
+          "target": "main_house",
+          "target_position": [
+            832.0,
+            290
           ]
         }
       ]
@@ -245,8 +255,8 @@
       "name": "Vault",
       "scene_name": "Vault",
       "file": "13_vault.txt",
-      "world_x": 156,
-      "world_y": 78,
+      "world_x": 136,
+      "world_y": 133,
       "width": 40,
       "height": 23,
       "color": "#4a4a5a",
@@ -257,8 +267,8 @@
           "to": 33,
           "target": "main_house_hall",
           "target_position": [
-            96.0,
-            304
+            600.0,
+            288
           ]
         }
       ]
@@ -269,7 +279,7 @@
       "name": "Elderwood Edge",
       "scene_name": "ElderwoodEdge",
       "file": "03_elderwood_edge.txt",
-      "world_x": 222,
+      "world_x": 189,
       "world_y": 54,
       "width": 60,
       "height": 34,
@@ -279,9 +289,9 @@
           "side": "west",
           "from": 15,
           "to": 19,
-          "target": "main_house_hall",
+          "target": "main_house",
           "target_position": [
-            600.0,
+            1064.0,
             304
           ]
         },
@@ -303,7 +313,7 @@
       "name": "Deep Elderwood",
       "scene_name": "DeepElderwood",
       "file": "04_deep_elderwood.txt",
-      "world_x": 282,
+      "world_x": 249,
       "world_y": 54,
       "width": 60,
       "height": 34,
@@ -337,7 +347,7 @@
       "name": "Elderwood Hollow",
       "scene_name": "ElderwoodHollow",
       "file": "14_elderwood_hollow.txt",
-      "world_x": 342,
+      "world_x": 309,
       "world_y": 54,
       "width": 60,
       "height": 34,
@@ -371,7 +381,7 @@
       "name": "Bug Nest",
       "scene_name": "BugNest",
       "file": "05_bug_nest.txt",
-      "world_x": 402,
+      "world_x": 369,
       "world_y": 54,
       "width": 60,
       "height": 34,
@@ -405,7 +415,7 @@
       "name": "Heart Gate",
       "scene_name": "HeartGate",
       "file": "15_heart_gate.txt",
-      "world_x": 462,
+      "world_x": 429,
       "world_y": 54,
       "width": 40,
       "height": 34,

@@ -296,6 +296,7 @@ func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -
 	room_root.add_child(attack)
 	_fill_room(rows, terrain, fire, markers, attack)
 	room_root.add_child(_build_exits(room))
+	room_root.add_child(_build_doors(room))
 	_set_owner_recursive(room_root, room_root)
 	return room_root
 
@@ -406,6 +407,26 @@ func _new_exit(room: Dictionary, exit: Dictionary) -> Area2D:
 	return area
 
 
+## A room's doors (world.json's "doors"): Rey goes through one into another room, wherever that is.
+## Each is a Marker2D with the door's rectangle and where it leads, for scenes/main.gd.
+func _build_doors(room: Dictionary) -> Node2D:
+	var doors: Node2D = _new_group("Doors")
+	var room_doors: Array = room.get("doors", [])
+	for door: Dictionary in room_doors:
+		var cells: Array = door["rect"]
+		var bounds: Rect2 = Rect2(Vector2(float(cells[0]), float(cells[1])) * TILE_SIZE,
+				Vector2(float(cells[2]), float(cells[3])) * TILE_SIZE)
+		var target: Array = door["target_position"]
+		var marker: Marker2D = Marker2D.new()
+		marker.name = "DoorTo" + str(door["target"]).to_pascal_case()
+		marker.position = bounds.get_center()
+		marker.set_meta("rect", bounds)
+		marker.set_meta("target", str(door["target"]))
+		marker.set_meta("target_position", Vector2(float(target[0]), float(target[1])) * _design_scale)
+		doors.add_child(marker)
+	return doors
+
+
 ## The exit's opening on the edge of the place, one tile deep, in pixels.
 ## Sides are checked by _exits_valid() before the place is built.
 func _exit_rect(room: Dictionary, exit: Dictionary) -> Rect2:
@@ -453,7 +474,8 @@ func _build_world(rooms: Array) -> bool:
 	return saved
 
 
-## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels) and its neighbours.
+## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels) and its neighbours (the
+## rooms its exits and doors lead to, kept loaded while Rey is in it).
 func _save_layout(rooms: Array) -> bool:
 	var layout: Dictionary = {}
 	for room: Dictionary in rooms:
@@ -462,7 +484,7 @@ func _save_layout(rooms: Array) -> bool:
 		var size: Vector2 = Vector2(float(room["width"]), float(room["height"])) * TILE_SIZE
 		layout[key] = {"scene": _scene_path(key), "rect": [corner.x, corner.y, size.x, size.y], "neighbours": []}
 	for room: Dictionary in rooms:
-		for exit: Dictionary in room["exits"]:
+		for exit: Dictionary in room["exits"] + room.get("doors", []):
 			for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
 				var neighbours: Array = layout[pair[0]]["neighbours"]
 				if not neighbours.has(pair[1]):

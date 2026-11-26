@@ -172,6 +172,8 @@ class PaintedRoom:
     front_dark: float = 0.26                   # Darker than this in the corner is the leaves framing it.
     sky_difference: float = 0.11               # How far the sky's colour may be from the sky above it.
     flock_y: float | None = 4.2                # In tiles.
+    indoors: bool = False                      # Inside a building: no mist, leaves, fireflies or birds, and
+                                               # what hangs in front of its walls has the wall painted in behind.
 
     @property
     def shape(self) -> tuple[int, int]:

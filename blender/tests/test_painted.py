@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rey_art import cutting, painted_export, painted_motion as motion  # noqa: E402
+from rey_art import cutting, painted_export, painted_motion as motion, raster  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
@@ -31,7 +31,7 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 7}
+MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 15}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -141,6 +141,32 @@ class PlacementTests(unittest.TestCase):
                     self.assertTrue(0.0 < place.tiles(0.0, y)[1] < view.height, room.key)
 
 
+class IndoorCutTests(unittest.TestCase):
+    def test_the_wall_behind_a_piece_is_painted_in_from_the_wall_round_it(self) -> None:
+        wall = np.full((80, 80, 3), 0.3, np.float32)
+        plate = wall.copy()
+        plate[30:50, 30:50] = 0.9   # The piece, in front of the wall.
+        piece = np.zeros((80, 80), bool)
+        piece[30:50, 30:50] = True
+        filled = cutting._wall_behind(plate, np.ones((80, 80), bool), [piece])
+        np.testing.assert_allclose(filled[30:50, 30:50], 0.3, atol=0.02)
+        np.testing.assert_array_equal(filled[:20], plate[:20])
+
+    def test_a_room_indoors_needs_a_window(self) -> None:
+        nothing = np.zeros((8, 8), bool)
+        masks = cutting.Masks(np.ones((8, 8), bool), nothing, nothing, nothing, nothing, nothing)
+        with self.assertRaises(ValueError):
+            cutting._night_plate(np.zeros((8, 8, 3), np.float32), masks)
+
+    def test_the_hall_put_back_together_shows_the_painting(self) -> None:
+        hall = ROOMS["main_house_hall"]
+        painting = raster.load_image(PROJECT / "blender" / "paintings" / "main_house_hall.png")
+        layers = cutting.cut(painting, cutting.find_masks(painting, hall), hall)
+        names = [name for name, _ in layers.stack]
+        self.assertLess(names.index("room"), names.index("lantern_door"))  # The lanterns hang in front.
+        self.assertLess(float(np.abs(cutting.recomposed(layers) - painting).mean()), 0.005)
+
+
 class ManifestTests(unittest.TestCase):
     """What scripts/tools/room_builder.gd relies on."""
 
@@ -188,6 +214,22 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(all(prop["behind"] and prop["layer"] == "gameplay" for prop in props))
         # Each is moved behind the last: the lantern has to come before its light.
         self.assertEqual([prop["sprite"] for prop in props], ["lantern", "lamplight"])
+
+    def test_indoors_the_pieces_hang_in_front_of_the_room(self) -> None:
+        self.assertEqual(painted_export._pieces_layer(replace(HOME, indoors=True)), ("gameplay", False))
+        props = self.manifests["main_house_hall"]["props"]
+        self.assertTrue(props and all(prop["layer"] == "gameplay" and not prop.get("behind") for prop in props))
+
+    def test_indoors_there_is_no_forest_mist_leaves_fireflies_or_birds_only_dust(self) -> None:
+        hall = self.manifests["main_house_hall"]
+        self.assertTrue(hall["indoors"])
+        self.assertNotIn("forest", [layer["name"] for layer in hall["layers"]])
+        self.assertEqual(hall["flocks"], [])
+        kinds = {emitter["kind"] for emitter in hall["emitters"]}
+        self.assertFalse(kinds & {"mist", "leaves"})
+        colors = {emitter.get("color") for emitter in hall["emitters"]}
+        self.assertIn(painted_export.DUST, colors)
+        self.assertNotIn("#CFEFA0", colors)  # The fireflies' colour.
 
     def test_waterfalls_scroll_with_the_forest_and_slide_inside_themselves(self) -> None:
         layers = {layer["name"]: layer for layer in self.manifests["elderwood_edge"]["layers"]}
@@ -252,6 +294,18 @@ class WorldTests(unittest.TestCase):
         for room in self.rooms.values():
             text = (self.folder / room["file"]).read_text(encoding="utf-8")
             self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
+
+    def test_doors_lead_into_a_room_that_has_a_door_back(self) -> None:
+        for room in self.rooms.values():
+            for door in room.get("doors", []):
+                column, row, width, height = door["rect"]
+                self.assertTrue(0 <= column and column + width <= room["width"], room["key"])
+                self.assertTrue(0 <= row and row + height <= room["height"], room["key"])
+                target = self.rooms[door["target"]]
+                x, y = (value / 16.0 for value in door["target_position"])
+                self.assertTrue(0 < x < target["width"] and 0 < y < target["height"], (room["key"], door["target"]))
+                backs = [other["target"] for other in target.get("doors", [])]
+                self.assertIn(room["key"], backs, (room["key"], door["target"]))
 
     def test_side_exits_arrive_on_the_ground(self) -> None:
         for room in self.rooms.values():

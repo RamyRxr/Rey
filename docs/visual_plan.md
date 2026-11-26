@@ -339,11 +339,11 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Six rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House and Elderwood Edge.
+Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Seven rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors) and Elderwood Edge.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
-   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in each painting is listed in its own file (`painted_home.py`, `painted_lane.py`, `painted_square.py`, `painted_farm.py`, `painted_house.py`, `painted_edge.py`, with what moves in `painted_*_zones.py`), as a `PaintedRoom` (`painted_room.py` explains every part). `painted_rooms.py` lists them all.
+   - `rey_art/cutting.py` tells the misty background from the room by colour, splits it into sky, forest, river, room, smoke, the lantern's light, and loose pieces (boat, swing, lantern, windmill sails), and paints in what each one hid (`patch_fill.py`). Where things are in each painting is listed in its own file (`painted_home.py`, `painted_lane.py`, `painted_square.py`, `painted_farm.py`, `painted_house.py`, `painted_hall.py`, `painted_edge.py`, with what moves in `painted_*_zones.py`), as a `PaintedRoom` (`painted_room.py` explains every part). `painted_rooms.py` lists them all.
    - `painted_export.py` writes them to `assets/art/<key>/` at the game's size, with `layers.json` and the motion maps (`painted_motion.py`).
 2. The room builder turns them into the Godot room, as for the other rooms.
 3. `blender/animate_painted_room.py -- --room <key>` builds the same moving room as a Blender scene, `blender/build/<key>.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
@@ -388,12 +388,18 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 - Rey can wade in the pond (the grid's `~` tiles). The climbs: the cart to the loft to the roof, the jetty over the pond, the ladder to the apple tree's branches, and the great trunk's fungi.
 - It is 20 tiles shorter than the old farm, so the rooms to its right moved 20 tiles left.
 
-**Main House** (`blender/paintings/main_house.png`, 2084 x 780)
-- The painting came with the house cut off at its right edge. `blender/complete_house.py -- room-6.png` finishes it: 67 px more, the house's left half mirrored about its door (its walls, path and ground, joined where the two match best), the gable's roof carried on along its slope and the sky mirrored. So the room is 62 tiles wide at the village rooms' scale, and the rooms after it moved 2 tiles right.
-- Moving: the gate's two lanterns (lamps that don't hang), the hanging lantern under the balcony, the well's bucket, four banners, the tree's crown and vines, the bushes, cattails, and two far chimneys' smoke.
-- The scaffold and the well are `open_zones`. No fire is painted: the attack's flames and smoke will be added as moving effects, so they can die down after Kobo.
-- The door: three steps (a ledge) lead up to its sill, one tile above the path. The house right of the door is drawn in front of Rey, so he walks in behind it, into the Main House Hall, whose floor starts one tile up.
-- The climb: fence, then the gate's pillars; a stone block to the broken cart; the low wall to the scaffold, or to the well's roof and on to the house's two balconies. The courtyard between is flat and open for the fight with Kobo.
+**Main House** (`blender/paintings/main_house.png`, 2172 x 724)
+- A wide painting (3:1), so the room is 69 tiles wide: the courtyard, the whole house, and the path on east between great trees to the Elderwood Edge.
+- Moving: the gate's two lanterns (lamps that don't hang), two lanterns hanging from the balcony, the well's bucket, four banners, both trees' crowns and vines, the bushes, and four far chimneys' smoke.
+- The scaffold, the well and the trees' crowns are `open_zones`. No fire is painted: the attack's flames and smoke will be added as moving effects, so they can die down after Kobo.
+- The door is closed. A step (a ledge) runs in front of it, and pressing up or interact there takes Rey into the hall (world.json's `doors`).
+- The climb: fence, then the gate's pillars; a stone block to the broken cart; the low wall to the scaffold, or to the well's roof and on to the balcony that runs across the house. Barrels by the house lead up to it too. The courtyard between is flat and open for the fight with Kobo.
+
+**Main House Hall** (`blender/paintings/main_house_hall.png`, 1774 x 887), the first room indoors
+- `indoors=True`: there is no mist, so almost everything is the room's own layer; only the night through the four windows is background (one plate, behind the room). No mist, falling leaves, fireflies or birds: warm dust drifts instead. The lanterns hang in front of the walls, so the wall behind each is painted in (patch fill) and they swing in front of it.
+- The chandelier stays still (cut out, it would take the gallery behind it along); its candles flicker and the sausages and herbs under it sway. The fire's flames move, with embers.
+- Rey comes in on the landing inside the door (two steps down to the floor). The climb: crates and shelves, or a barrel and the cupboard, to the chest and the gallery that runs along the hall; on the right, a small table to the mantel and the gallery. The stairs up at the end are a climb; the stairs down lead out of its floor into the vault below.
+- It sits apart in the world (x 125, y 110), reached only by the door, with the vault under its stairs.
 
 **Elderwood Edge** (`blender/paintings/elderwood_edge.png`, 1672 x 941)
 - The first room taller than one screen (60 x 34 tiles). Its Blender video pans from the top left to the bottom right.

@@ -5,7 +5,7 @@
 			"heart_gate"
 		],
 		"rect": [
-			19296.0,
+			17712.0,
 			2592.0,
 			2880.0,
 			1632.0
@@ -18,7 +18,7 @@
 			"elderwood_hollow"
 		],
 		"rect": [
-			13536.0,
+			11952.0,
 			2592.0,
 			2880.0,
 			1632.0
@@ -27,11 +27,11 @@
 	},
 	"elderwood_edge": {
 		"neighbours": [
-			"main_house_hall",
+			"main_house",
 			"deep_elderwood"
 		],
 		"rect": [
-			10656.0,
+			9072.0,
 			2592.0,
 			2880.0,
 			1632.0
@@ -44,7 +44,7 @@
 			"bug_nest"
 		],
 		"rect": [
-			16416.0,
+			14832.0,
 			2592.0,
 			2880.0,
 			1632.0
@@ -69,7 +69,7 @@
 			"bug_nest"
 		],
 		"rect": [
-			22176.0,
+			20592.0,
 			2592.0,
 			1920.0,
 			1632.0
@@ -91,12 +91,13 @@
 	"main_house": {
 		"neighbours": [
 			"farmlands",
+			"elderwood_edge",
 			"main_house_hall"
 		],
 		"rect": [
 			5760.0,
 			2640.0,
-			2976.0,
+			3312.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/main_house.tscn"
@@ -104,13 +105,12 @@
 	"main_house_hall": {
 		"neighbours": [
 			"main_house",
-			"elderwood_edge",
 			"vault"
 		],
 		"rect": [
-			8736.0,
-			2640.0,
-			1920.0,
+			6000.0,
+			5280.0,
+			2208.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/main_house_hall.tscn"
@@ -132,8 +132,8 @@
 			"main_house_hall"
 		],
 		"rect": [
-			7488.0,
-			3744.0,
+			6528.0,
+			6384.0,
 			1920.0,
 			1104.0
 		],

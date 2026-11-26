@@ -1,8 +1,7 @@
 """Where things are in the painting of the Main House (blender/paintings/main_house.png).
 
 Every position is in the painting's own pixels (x right, y down). ROOM, at the end, gathers it all
-(painted_room.py says what each part means). The painting's right 67 px were added to it, to finish
-the house: its left half mirrored about the door (blender/complete_house.py).
+(painted_room.py says what each part means).
 """
 from __future__ import annotations
 
@@ -11,98 +10,97 @@ from collections.abc import Sequence
 from . import painted_house_zones as zones
 from .painted_room import Animal, Lamp, Light, Outline, PaintedRoom, Piece, Smoke, box
 
-SIZE = (2084, 780)
-PATH_Y = 650.0
-LIP_Y = 668            # The path's front edge: from here down, the ground is drawn in front of Rey.
-STEP_Y = 616.0         # The top step, the door's sill: one tile above the path.
+SIZE = (2172, 724)
+PATH_Y = 604.0
+LIP_Y = 618            # The path's front edge: from here down, the ground is drawn in front of Rey.
+STEP_Y = 580.0         # The step in front of the house's door.
 
 # --- Telling the background (sky and misty forest) from the room itself ---------------------------
 
-BACKGROUND_SEEDS: Outline = ((700, 100), (1100, 120), (500, 160), (1000, 200), (1300, 60), (1700, 20), (1850, 10),
-                             (1940, 60), (700, 450), (1000, 400), (1250, 350), (420, 430), (600, 500), (950, 500),
-                             (1200, 450), (1380, 300), (250, 450), (450, 520), (220, 370), (400, 360), (760, 330),
-                             (1430, 420), (1060, 300))
-SMOKE_LEFT: Outline = ((384, 338), (376, 310), (382, 285), (398, 262), (410, 238), (428, 218), (446, 200),
-                       (462, 196), (470, 206), (462, 224), (448, 240), (436, 258), (420, 280), (410, 300),
-                       (412, 320), (404, 338))
-SMOKE_RIGHT: Outline = ((786, 300), (774, 270), (778, 240), (790, 210), (806, 178), (826, 150), (844, 146),
-                        (852, 160), (840, 182), (826, 206), (818, 232), (826, 258), (832, 284), (812, 300))
+BACKGROUND_SEEDS: Outline = ((700, 60), (1000, 100), (300, 120), (1300, 60), (1700, 15), (700, 400), (400, 380),
+                             (1000, 420), (1200, 350), (1960, 350), (1990, 450), (200, 400), (600, 450),
+                             (950, 330), (1150, 300), (1950, 500), (1990, 540))
 # Open woodwork and leaves: their gaps show the mist, their thin rims don't.
-OPEN_ZONES: Sequence[Outline] = (box(745, 445, 962, 575), box(1255, 500, 1432, 582), box(0, 0, 400, 260),
-                                 box(60, 100, 260, 340))
-# Pale mist by a banner pole, and specks above the scaffold.
-MISTY: Sequence[Outline] = (box(500, 362, 521, 392), box(800, 420, 900, 439))
-ROOM_SEEDS: Outline = ((30, 400), (170, 600), (325, 600), (400, 600), (559, 450), (528, 640), (650, 580),
-                       (900, 600), (770, 500), (930, 500), (1132, 450), (1140, 640), (990, 652), (1350, 600),
-                       (1340, 470), (1700, 500), (1000, 655), (1000, 740), (1775, 60), (1580, 60), (1495, 220),
-                       (1537, 200), (1600, 600), (1420, 610), (300, 30), (2060, 300), (2060, 560))
+OPEN_ZONES: Sequence[Outline] = (box(718, 400, 925, 580), box(1080, 460, 1245, 535), box(0, 90, 230, 300),
+                                 box(1780, 0, 2172, 420), box(168, 495, 212, 585))
+SMOKES: Sequence[Smoke] = (
+    Smoke(((180, 296), (172, 270), (176, 240), (190, 215), (206, 208), (218, 222), (206, 250), (200, 296)),
+          (190, 294), 208),
+    Smoke(((378, 294), (374, 262), (384, 232), (404, 214), (424, 212), (432, 228), (414, 250), (398, 294)),
+          (386, 292), 212),
+    Smoke(((598, 276), (586, 240), (592, 200), (608, 168), (630, 150), (656, 152), (650, 176), (628, 210),
+           (620, 276)), (607, 274), 150),
+    Smoke(((876, 290), (870, 256), (880, 226), (900, 204), (922, 200), (926, 218), (904, 248), (894, 290)),
+          (885, 288), 200),
+)
+ROOM_SEEDS: Outline = ((40, 400), (140, 520), (285, 520), (360, 560), (485, 450), (485, 420), (512, 590),
+                       (620, 530), (800, 550), (740, 500), (900, 500), (1010, 450), (1010, 420), (1042, 590),
+                       (860, 597), (1165, 550), (1160, 440), (1500, 500), (1437, 160), (1556, 140), (1592, 40),
+                       (1000, 605), (1000, 690), (1290, 560), (2120, 450), (2000, 60), (1850, 450), (1900, 540))
 
 # --- Layers in front, and the skyline ---------------------------------------------------------------
 
-# The ground's leafy lip and the dark leaves in the corners, and the house right of its door: Rey
-# goes in behind it.
-SHORE_FRONT: Outline = ((0, LIP_Y), (0, 655), (40, 652), (70, LIP_Y), (1950, LIP_Y), (1962, 648),
-                        (1934, 646), (1934, 430), (2084, 430), (2084, 780), (0, 780))
+SHORE_FRONT: Outline = ((0, LIP_Y), (2172, LIP_Y), (2172, 724), (0, 724))    # The ground's leafy lip.
 TREE_TIP = 20          # How far below the skyline the colours still decide.
 SKYLINE: Outline = (   # Left to right: the treetops against the sky, then over the house.
-    (0, 250), (160, 285), (202, 296), (260, 305), (325, 268), (360, 296), (395, 318), (455, 318), (500, 298),
-    (565, 281), (600, 298), (650, 298), (700, 283), (750, 253), (790, 268), (815, 260), (850, 273), (872, 260),
-    (900, 266), (930, 260), (977, 246), (1000, 262), (1035, 238), (1070, 262), (1110, 198), (1135, 228),
-    (1155, 206), (1200, 238), (1260, 190), (1300, 228), (1332, 141), (1380, 188), (1420, 93), (1450, 150),
-    (1500, 150), (1960, 110), (1995, 20), (2038, 20), (2084, 60))
-SKY_ABOVE: Outline = ((0, 0), (2084, 0), *reversed(SKYLINE))
-FOREST_BELOW: Outline = (*((x, y + TREE_TIP) for x, y in SKYLINE), (2084, 780), (0, 780))
+    (0, 230), (150, 240), (200, 258), (272, 255), (330, 255), (355, 222), (380, 255), (500, 256), (552, 258),
+    (600, 270), (672, 285), (700, 262), (820, 262), (912, 255), (962, 250), (1010, 236), (1056, 268),
+    (1104, 260), (1128, 242), (1176, 252), (1224, 230), (1290, 186), (1330, 215), (1392, 180), (1510, 115),
+    (1560, 150), (1700, 160), (1830, 195), (1902, 178), (1950, 230), (2172, 240))
+SKY_ABOVE: Outline = ((0, 0), (2172, 0), *reversed(SKYLINE))
+FOREST_BELOW: Outline = (*((x, y + TREE_TIP) for x, y in SKYLINE), (2172, 724), (0, 724))
 
 # --- Pieces that move on their own ----------------------------------------------------------------
 
-HANGING_LANTERN: Outline = ((1471, 410), (1483, 410), (1484, 460), (1494, 466), (1494, 488), (1488, 492),
-                            (1490, 498), (1466, 498), (1468, 492), (1462, 488), (1462, 466), (1471, 460))
-BUCKET: Outline = ((1347, 511), (1353, 511), (1354, 530), (1364, 540), (1363, 565), (1358, 574), (1342, 574),
-                   (1336, 565), (1334, 540), (1346, 530))
+LANTERN_LEFT: Outline = ((1272, 421), (1280, 421), (1280, 451), (1288, 456), (1288, 484), (1282, 489),
+                         (1270, 489), (1263, 484), (1263, 456), (1272, 451))
+LANTERN_RIGHT: Outline = ((1872, 424), (1880, 424), (1880, 457), (1889, 462), (1889, 480), (1883, 484),
+                          (1871, 484), (1865, 480), (1865, 462), (1872, 457))
+BUCKET: Outline = ((1157, 470), (1163, 470), (1163, 489), (1175, 495), (1174, 518), (1169, 524), (1154, 524),
+                   (1148, 518), (1147, 495), (1157, 489))
 PIECES: Sequence[Piece] = (
-    Piece("lantern", (HANGING_LANTERN,), (1477, 412), {"motion": "pendulum", "degrees": 3.0, "seconds": 4.0}),
-    Piece("bucket", (BUCKET,), (1350, 513), {"motion": "pendulum", "degrees": 2.0, "seconds": 3.0}, reach=1),
+    Piece("lantern_left", (LANTERN_LEFT,), (1276, 422), {"motion": "pendulum", "degrees": 3.0, "seconds": 4.0}),
+    Piece("lantern_right", (LANTERN_RIGHT,), (1876, 425), {"motion": "pendulum", "degrees": 3.0, "seconds": 3.0}),
+    Piece("bucket", (BUCKET,), (1160, 471), {"motion": "pendulum", "degrees": 2.0, "seconds": 3.0}, reach=1),
 )
 LAMPS: Sequence[Lamp] = (
-    Lamp("gate_left", (193, 520), 70,
-         ((205, 492), (232, 490), (248, 515), (242, 545), (215, 552), (205, 545)),
-         box(178, 494, 208, 541), None, core=0.6, solid=(box(140, 470, 178, 640),)),
-    Lamp("gate_right", (344, 524), 70,
-         ((356, 495), (385, 494), (398, 520), (392, 548), (366, 556), (356, 548)),
-         box(330, 499, 358, 543), None, core=0.6, solid=(box(294, 478, 330, 640),)),
+    Lamp("gate_left", (160, 480), 66, ((172, 456), (196, 455), (210, 478), (204, 505), (180, 512), (172, 505)),
+         box(148, 458, 173, 498), None, core=0.6, solid=(box(108, 420, 148, 595),)),
+    Lamp("gate_right", (301, 485), 66, ((312, 462), (336, 461), (350, 484), (344, 510), (320, 517), (312, 510)),
+         box(289, 465, 312, 501), None, core=0.6, solid=(box(256, 436, 289, 595),)),
 )
-# The lit windows, the door and its lanterns.
+# The lit windows and the door's lanterns.
 WINDOW_LIGHTS: Sequence[Light] = (
-    (1882, 186, 70, 0.2), (1532, 315, 30, 0.14), (1632, 290, 30, 0.14), (1815, 298, 32, 0.14), (1587, 462, 30, 0.14),
-    (1660, 460, 34, 0.14), (1642, 185, 18, 0.12), (1882, 560, 90, 0.18), (1750, 548, 34, 0.18),
-    (2008, 548, 34, 0.18))
+    (1632, 228, 64, 0.2), (1400, 335, 30, 0.14), (1325, 345, 18, 0.1), (1398, 482, 30, 0.14), (1595, 325, 30, 0.14),
+    (1705, 328, 30, 0.14), (1835, 485, 18, 0.1), (1545, 492, 40, 0.18), (1740, 492, 40, 0.18))
 VILLAGE_LIGHTS: Sequence[Light] = (
-    (180, 397, 14, 0.12), (247, 385, 14, 0.12), (375, 372, 14, 0.12), (427, 380, 10, 0.1), (675, 352, 14, 0.12),
-    (805, 347, 16, 0.14), (857, 352, 10, 0.1))
+    (182, 342, 12, 0.12), (270, 345, 12, 0.12), (207, 355, 10, 0.1), (405, 332, 10, 0.1), (570, 317, 12, 0.12),
+    (610, 317, 12, 0.12), (662, 335, 10, 0.1), (846, 335, 12, 0.12), (870, 335, 10, 0.1), (895, 330, 12, 0.12))
 
 # --- Where Rey walks, lights and animals -------------------------------------------------------------
 
 LEDGES: Sequence[Outline] = (
-    ((143, 473), (203, 473)), ((296, 480), (355, 480)),                   # The gate's pillars
-    ((352, 578), (475, 578)),                                             # and fence.
-    ((500, 612), (558, 612)), ((1110, 612), (1170, 612)),                  # The two stone blocks.
-    ((592, 546), (640, 552), (760, 600)),                                 # The broken cart.
-    ((765, 573), (1290, 573)),                                            # The courtyard's low wall.
-    ((745, 443), (962, 443)),                                             # The scaffold.
-    ((1248, 500), (1300, 452), (1398, 452), (1440, 500)),                 # The well's roof.
-    ((1525, 520), (1690, 520)), ((1462, 410), (1715, 410)),               # The house's balconies,
-    ((1645, PATH_Y), (1705, STEP_Y), (2084, STEP_Y)),                     # and its steps to the door.
+    ((110, 424), (169, 424)), ((259, 440), (307, 440)),                   # The gate's pillars
+    ((305, 530), (425, 530)),                                             # and fence.
+    ((484, 562), (540, 562)), ((1014, 562), (1070, 562)),                  # The two stone blocks.
+    ((555, 496), (600, 506), (705, 548)),                                 # The broken cart.
+    ((425, 530), (1100, 530)),                                            # The courtyard's low wall.
+    ((720, 402), (922, 402)),                                             # The scaffold.
+    ((1082, 462), (1120, 415), (1200, 415), (1240, 462)),                 # The well's roof.
+    ((1255, 541), (1330, 541)),                                           # Barrels by the house.
+    ((1260, 412), (1892, 412)),                                           # The house's balcony.
+    ((1550, PATH_Y), (1572, STEP_Y), (1712, STEP_Y), (1734, PATH_Y)),       # The step at its door.
 )
 ANIMALS: Sequence[Animal] = (
-    ("bird", 172, 470), ("bird", 860, 441), ("bird", 1350, 450), ("bird", 1600, 408), ("bird", 1132, 345),
-    ("butterfly", 420, 560), ("butterfly", 700, 520), ("butterfly", 1050, 540), ("butterfly", 1480, 560),
-    ("butterfly", 240, 600))
+    ("bird", 140, 422), ("bird", 820, 400), ("bird", 1160, 412), ("bird", 1700, 408), ("bird", 485, 322),
+    ("butterfly", 380, 500), ("butterfly", 640, 470), ("butterfly", 950, 500), ("butterfly", 1930, 520),
+    ("butterfly", 220, 560))
 
 ROOM = PaintedRoom(
-    key="main_house", size=SIZE, path_y=PATH_Y, ground_row=19, background_bottom=642, path_bottom=640,
+    key="main_house", size=SIZE, path_y=PATH_Y, ground_row=19, background_bottom=592, path_bottom=590,
     background_seeds=BACKGROUND_SEEDS, open_zones=OPEN_ZONES, room_seeds=ROOM_SEEDS, shore_front=SHORE_FRONT,
-    sky_above=SKY_ABOVE, forest_below=FOREST_BELOW, ledges=LEDGES, air=(0, 200, 2084, 640),
-    crown=(0, 0, 400, 260), mist_band=(-100, 520, 2184, 640), room_solid=(HANGING_LANTERN, BUCKET), misty=MISTY,
-    lamps=LAMPS, pieces=PIECES, smokes=(Smoke(SMOKE_LEFT, (397, 334), 200), Smoke(SMOKE_RIGHT, (797, 296), 150)),
+    sky_above=SKY_ABOVE, forest_below=FOREST_BELOW, ledges=LEDGES, air=(0, 200, 2172, 590),
+    crown=(1780, 0, 2172, 160), mist_band=(-100, 470, 2272, 590),
+    room_solid=(LANTERN_LEFT, LANTERN_RIGHT, BUCKET), lamps=LAMPS, pieces=PIECES, smokes=SMOKES,
     room_zones=zones.ROOM_ZONES, room_still=zones.ROOM_STILL, forest_zones=zones.FOREST_ZONES,
     forest_still=zones.FOREST_STILL, window_lights=WINDOW_LIGHTS, village_lights=VILLAGE_LIGHTS, animals=ANIMALS)

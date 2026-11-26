@@ -28,6 +28,7 @@ SUN_TIP = 0.13               # By the sun, this much darker than the sky around 
 SUN_REACH = 30               # The sun's sky blends into the rest over this many px.
 GAP_LIGHT = 0.17             # Darker bits in the gaps between leaves are bits of leaf.
 SKY_SPECK = 0.06             # Sky this far from its surroundings is a speck (a bird, a twig).
+WALL_MARGIN = 40             # Indoors, the wall behind a hanging piece is filled in from this far around it, px.
 
 
 @dataclass(frozen=True)
@@ -213,15 +214,35 @@ def cut(painting: Array, masks: Masks, room: PaintedRoom) -> Layers:
            for piece in room.pieces]
     own += [(lamp.label("lantern"), dilate(polygon_mask(shape, lamp.lantern), lamp.piece_reach) & masks.room)
             for lamp in room.lamps if lamp.hangs]
-    taken = np.zeros(shape, bool)
-    for name, mask in own:
-        stack.append((name, _piece(painting, behind, mask)))
-        shown = _over(shown, stack[-1][1])
-        taken |= mask
-    stack.append(("room", _piece(_room_plate(painting, masks, room), behind, masks.room & ~taken)))
+    entries, room_layer, shown = _stack_room(painting, masks, room, own, behind, shown)
+    stack += entries
     if masks.front.any():
-        stack.append(("front", _front_piece(painting, _over(shown, stack[-1][1]), masks.front)))
+        stack.append(("front", _front_piece(painting, shown, masks.front)))
     return Layers(tuple(stack))
+
+
+def _stack_room(painting: Array, masks: Masks, room: PaintedRoom, own: list[tuple[str, Array]], behind: Array,
+                shown: Array) -> tuple[list[tuple[str, Array]], Array, Array]:
+    """The room's layer and its loose pieces, back to front, the room's layer, and all of it over shown.
+
+    Outdoors the pieces are behind the room, which has holes where they are. Indoors they hang in front
+    of the room's own wall, which is painted in behind them.
+    """
+    plate = _room_plate(painting, masks, room)
+    if room.indoors:
+        room_layer = _piece(_wall_behind(plate, masks.room, [mask for _, mask in own]), behind, masks.room)
+        wall = _over(behind, room_layer)
+        entries = [("room", room_layer), *((name, _piece(painting, wall, mask)) for name, mask in own)]
+    else:
+        taken = np.zeros(masks.room.shape, bool)
+        for _, mask in own:
+            taken |= mask
+        entries = [*((name, _piece(painting, behind, mask)) for name, mask in own)]
+        room_layer = _piece(plate, behind, masks.room & ~taken)
+        entries.append(("room", room_layer))
+    for _, layer in entries:
+        shown = _over(shown, layer)
+    return entries, room_layer, shown
 
 
 def recomposed(layers: Layers) -> Array:
@@ -234,6 +255,8 @@ def recomposed(layers: Layers) -> Array:
 
 def _sky_plate(painting: Array, masks: Masks, sails: Array, room: PaintedRoom) -> Array:
     shape = painting.shape[:2]
+    if room.indoors:
+        return _night_plate(painting, masks)
     known = masks.sky & ~dilate(masks.smoke | masks.front, 3) & ~dilate(masks.room | masks.forest, 3)
     specks = _specks(painting, masks.sky, room.sun)
     known &= ~(specks | sails)
@@ -250,6 +273,14 @@ def _sky_plate(painting: Array, masks: Masks, sails: Array, room: PaintedRoom) -
     plate = np.concatenate([filled, below[top:]])
     own = masks.sky & ~dilate(masks.room, room.rim) & ~dilate(masks.forest | masks.smoke | masks.front, 1) & ~(specks | sails)
     return np.where(own[..., None], painting, plate)
+
+
+def _night_plate(painting: Array, masks: Masks) -> Array:
+    """Indoors: the night seen through the windows, spread smoothly behind the walls."""
+    known = masks.sky | masks.forest
+    if not known.any():
+        raise ValueError("An indoor room needs a window: no background was found")
+    return np.where(known[..., None], painting, smooth_fill(np.where(known[..., None], painting, 0.0), known))
 
 
 def _with_whole_sun(painting: Array, known: Array, sun: Sun) -> Array:
@@ -283,6 +314,8 @@ def _specks(painting: Array, sky: Array, sun: Sun | None) -> Array:
 def _forest_plate(painting: Array, masks: Masks, sails: Array, cores: Array, room: PaintedRoom) -> Array:
     """The misty forest and village. Where the room hides it, the fill also decides where its skyline is."""
     shape = painting.shape[:2]
+    if room.indoors:  # The night through the windows is all in the sky's plate.
+        return np.zeros((*shape, 4), np.float32)
     open_air = masks.sky | masks.forest
     known = open_air & ~dilate(masks.front, 3) & ~dilate(masks.room, room.rim + 1) & ~dilate(sails, 1) \
         & ~dilate(masks.smoke, 2) & ~cores
@@ -384,6 +417,23 @@ def _room_plate(painting: Array, masks: Masks, room: PaintedRoom) -> Array:
     filled = fill_hidden(painting[window], known, FillOptions(height_weight=2.0, seed=9))
     image = painting.copy()
     image[window] = np.where(dilate(hidden, 2)[window][..., None], filled, painting[window])
+    return image
+
+
+def _wall_behind(plate: Array, room: Array, pieces: list[Array]) -> Array:
+    """The room's colours with the wall behind each hanging piece painted in, from the wall round it."""
+    image = plate.copy()
+    height, width = room.shape
+    for mask in pieces:
+        hidden = dilate(mask, 2) & room
+        if not hidden.any():
+            continue
+        rows, columns = np.nonzero(hidden)
+        window = (slice(max(int(rows.min()) - WALL_MARGIN, 0), min(int(rows.max()) + WALL_MARGIN + 1, height)),
+                  slice(max(int(columns.min()) - WALL_MARGIN, 0), min(int(columns.max()) + WALL_MARGIN + 1, width)))
+        known = (room & ~hidden)[window]
+        filled = fill_hidden(image[window], known, FillOptions(height_weight=2.0, seed=11))
+        image[window] = np.where(hidden[window][..., None], filled, image[window])
     return image
 
 

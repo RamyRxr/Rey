@@ -32,6 +32,8 @@ COOL = "#A1F2FF"
 MIST = "#7FA9C4"
 EMBER = "#FF9A3C"
 EMBERS = 14
+INDOOR_DUST = 24     # Specks of dust drifting in a room indoors...
+DUST = "#F2C98A"     # ...lit warm by its lamps.
 
 
 @dataclass(frozen=True)
@@ -82,9 +84,11 @@ def export(layers: Layers, room: PaintedRoom, view: RoomView, folder: Path,
     """Writes every image and returns the manifest for layers.json."""
     out = Export(room, folder, Placement.for_room(room, view), sprites=dict(kept_sprites))
     _save_map(out, "room", motion.motion_map(room.shape, room.room_zones, room.room_still))
-    _save_map(out, "forest", motion.motion_map(room.shape, room.forest_zones, room.forest_still))
+    if not room.indoors:
+        _save_map(out, "forest", motion.motion_map(room.shape, room.forest_zones, room.forest_still))
     _layer(out, "sky", layers["sky"], SKY_SCROLL)
-    _layer(out, "forest", layers["forest"], FOREST_SCROLL, wind=("forest", 0.0))
+    if not room.indoors:  # Indoors, the night through the windows is all in the sky.
+        _layer(out, "forest", layers["forest"], FOREST_SCROLL, wind=("forest", 0.0))
     for index, fall in enumerate(room.falls):
         _layer(out, fall_name(index), layers[fall_name(index)], FOREST_SCROLL, effect=_fall_effect(out.place, fall))
     if room.river:
@@ -110,6 +114,8 @@ def _air_name(index: int) -> str:
 
 def _pieces_layer(room: PaintedRoom) -> tuple[str, bool]:
     """The layer the hanging pieces go in (one that scrolls with the room), and whether they go behind it."""
+    if room.indoors:  # In front of the room's walls, which are painted in behind them.
+        return "gameplay", False
     if room.smokes:
         return _air_name(0), False
     if room.river:
@@ -271,12 +277,13 @@ def _prop(out: Export, name: str, layers: Layers, anchor: tuple[float, float], l
 def _manifest(out: Export, view: RoomView) -> dict[str, object]:
     place, room = out.place, out.room
     return {
-        "room": room.key, "painted": True, "pixels_per_tile": PIXELS_PER_TILE, "room_tiles": [view.width, view.height],
+        "room": room.key, "painted": True, "indoors": room.indoors, "pixels_per_tile": PIXELS_PER_TILE, "room_tiles": [view.width, view.height],
         "screen_tiles": list(view.screen), "layers": out.entries, "sprites": out.sprites, "props": out.props,
         "lights": _lights(place, room), "beams": _beams(place, room), "emitters": _emitters(place, room),
         "water": [_wading(place, room.river)] if room.river else [],
         "life": [{"kind": kind, "x": place.tiles(x, y)[0], "y": place.tiles(x, y)[1]} for kind, x, y in room.animals],
-        "flocks": [{"layer": "sky", "y": room.flock_y, "every": 18.0, "count": 5}] if room.flock_y else [],
+        "flocks": [{"layer": "sky", "y": room.flock_y, "every": 18.0, "count": 5}]
+        if room.flock_y and not room.indoors else [],
         "ledges": [[list(place.tiles(x, y)) for x, y in ledge] for ledge in room.ledges],
     }
 
@@ -328,11 +335,14 @@ def _emitters(place: Placement, room: PaintedRoom) -> list[dict[str, object]]:
     for smoke in room.smokes:
         x, y = place.tiles(*smoke.bottom)
         smokes.append({"kind": "smoke", "layer": "air", "x": x, "y": y, "color": "#8FA3B4", "strength": 0.35})
+    embers = [{"kind": "motes", "layer": "gameplay", "rect": _rect(place, area), "amount": EMBERS,
+               "size": [0.015, 0.035], "color": EMBER} for area in room.embers]
+    if room.indoors:  # Only warm dust drifting in the lamplight.
+        return [*smokes, *embers, {"kind": "motes", "layer": "gameplay", "rect": air, "amount": INDOOR_DUST,
+                                   "size": [0.01, 0.02], "color": DUST}]
     return [
         {"kind": "mist", "layer": "forest", "rect": _rect(place, room.mist_band), "amount": 5, "color": MIST},
-        *smokes,
-        *({"kind": "motes", "layer": "gameplay", "rect": _rect(place, area), "amount": EMBERS, "size": [0.015, 0.035],
-           "color": EMBER} for area in room.embers),
+        *smokes, *embers,
         {"kind": "leaves", "layer": "gameplay", "texture": "leaf", "rect": _rect(place, room.crown), "amount": 6},
         {"kind": "motes", "layer": "gameplay", "rect": air, "amount": 60, "size": [0.015, 0.03], "color": "#CFEFA0"},
         {"kind": "motes", "layer": "gameplay", "rect": air, "amount": 14, "size": [0.04, 0.07], "color": "#E8E58A"},

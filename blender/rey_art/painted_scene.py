@@ -67,7 +67,8 @@ def build(folder: Path, strength: float = 1.0, has_pan: bool = True) -> Room:
         _add_piece(room, prop, layers[prop["layer"]], side * depths[prop["layer"]])
     if strength > 0.0:
         _add_lights(room, layers)
-        _add_fireflies(room, layers["gameplay"])
+        if not manifest.get("indoors", False):
+            _add_fireflies(room, layers["gameplay"])
     return room
 
 

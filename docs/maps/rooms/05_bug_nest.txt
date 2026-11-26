@@ -1,6 +1,6 @@
 ; 12 Bug Nest
 ; Rey destroys the nest (gray box until painted)
-; size: 60 x 34 tiles (1.5 x 1.51 screens), world position: x 402, y 54 (tiles)
+; size: 60 x 34 tiles (1.5 x 1.51 screens), world position: x 369, y 54 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ############################################################
 #..........................................................#

@@ -6,34 +6,34 @@ from collections.abc import Sequence
 from .painted_room import Outline, Zone, box
 
 ROOM_ZONES: Sequence[Zone] = (
-    # The great tree's crown, its hanging vines and the plants on the gate's pillars.
-    Zone(box(-20, -20, 410, 270), 0.3, 1.0), Zone(box(90, 120, 240, 345), 0.6, 0.6, 0.0, 130, 340),
-    Zone(box(55, 250, 85, 460), 0.4, 0.3, 0.0, 255, 455), Zone(box(145, 438, 200, 476), 0.3, 0.6, 0.2, 476, 442),
-    # The bushes behind the fence and the low wall, and the cattails by the gate.
-    Zone(box(190, 515, 1520, 600), 0.15, 0.6, 0.3, 600, 525),
-    Zone(box(205, 535, 295, 640), 0.7, 0.2, 0.6, 636, 540, 1.3),
-    # The banners on their poles and on the house, and the vines under its balcony.
-    Zone(box(536, 378, 585, 527), 0.6, 0.1, 0.4, 382, 527), Zone(box(1108, 378, 1158, 529), 0.6, 0.1, 0.4, 382, 529),
-    Zone(box(1738, 253, 1787, 422), 0.45, 0.05, 0.3, 256, 422), Zone(box(1950, 253, 1997, 422),
-                                                                      0.45, 0.05, 0.3, 256, 422),
-    Zone(box(1492, 418, 1526, 502), 0.6, 0.1, 0.0, 420, 500),
-    # The tufts along the path, the ground's leafy lip, and the dark leaves in its corners.
-    Zone(box(-20, 660, 2104, 700), 0.15, 0.45, 0.5, 664, 698),
-    Zone(box(1950, 640, 2104, 800), 0.5, 0.1, 0.0, 800, 650), Zone(box(-20, 640, 80, 760), 0.5, 0.1, 0.0, 760, 648),
+    # The two great trees' crowns and hanging vines.
+    Zone(box(-20, -20, 240, 300), 0.3, 1.0), Zone(box(40, 130, 130, 300), 0.6, 0.6, 0.0, 135, 295),
+    Zone(box(1780, -20, 2192, 160), 0.3, 1.0), Zone(box(1940, 100, 2110, 420), 0.6, 0.5, 0.0, 110, 415),
+    # The bushes behind the fence and the low wall, by the house and under the right tree.
+    Zone(box(200, 470, 1260, 560), 0.15, 0.6, 0.3, 560, 478),
+    Zone(box(1850, 440, 2060, 595), 0.2, 0.6, 0.3, 595, 445),
+    Zone(box(168, 490, 215, 585), 0.3, 0.2, 0.4, 585, 495),
+    # The banners on their poles and on the house.
+    Zone(box(460, 352, 512, 482), 0.6, 0.1, 0.4, 355, 482), Zone(box(985, 360, 1034, 497), 0.6, 0.1, 0.4, 363, 497),
+    Zone(box(1460, 283, 1504, 427), 0.45, 0.05, 0.3, 286, 427),
+    Zone(box(1763, 293, 1802, 427), 0.45, 0.05, 0.3, 296, 427),
+    # The tufts along the path and the ground's leafy lip.
+    Zone(box(-20, 614, 2192, 650), 0.15, 0.45, 0.5, 616, 648),
 )
 # Nothing inside these moves, whatever zone it is in.
 ROOM_STILL: Sequence[Outline] = (
-    # The great trunk, the gate's pillars and fence, the banner poles.
-    ((0, 40), (70, 40), (110, 160), (125, 300), (140, 480), (200, 600), (220, 650), (0, 650)),
-    box(140, 470, 206, 645), box(294, 478, 358, 645), box(350, 572, 478, 640), box(553, 340, 565, 615),
-    box(1126, 340, 1138, 612), box(520, 362, 600, 386), box(1090, 362, 1172, 386),
+    # The great trunks, the gate's pillars and fence, the banner poles.
+    ((0, 100), (80, 100), (100, 300), (110, 500), (190, 590), (0, 600)),
+    ((1950, 140), (2060, 200), (2100, 300), (2090, 450), (2040, 560), (2050, 600), (2192, 600), (2192, 100),
+     (2100, 100), (2000, 120)),
+    box(108, 420, 170, 595), box(255, 436, 315, 595), box(305, 525, 428, 595), box(480, 320, 490, 535),
+    box(1005, 330, 1015, 535), box(448, 340, 522, 356), box(973, 352, 1047, 366),
     # The low wall, the cart, the scaffold, the well, the stone blocks and the shield.
-    box(480, 574, 1460, 645), box(580, 525, 770, 645), box(742, 438, 966, 645), box(1240, 444, 1446, 645),
-    box(495, 605, 562, 672), box(1105, 605, 1175, 672), box(955, 630, 1025, 672),
-    # The house, but for its banners and the vines under its balcony.
-    box(1525, 0, 1738, 650), box(1455, 0, 1525, 418), box(1455, 502, 1525, 650), box(1787, 0, 1950, 650),
-    box(1997, 0, 2104, 650), box(1738, 0, 1787, 253), box(1950, 0, 1997, 253), box(1738, 422, 1787, 650),
-    box(1950, 422, 1997, 650),
+    box(420, 530, 1250, 600), box(540, 488, 720, 595), box(715, 398, 928, 600), box(1078, 408, 1247, 600),
+    box(480, 557, 545, 622), box(1010, 557, 1075, 622), box(830, 582, 895, 612),
+    # The house, but for its banners.
+    box(1255, 0, 1460, 600), box(1504, 0, 1763, 600), box(1802, 0, 1900, 600), box(1460, 0, 1504, 283),
+    box(1460, 427, 1504, 600), box(1763, 0, 1802, 293), box(1763, 427, 1802, 600),
 )
-FOREST_ZONES: Sequence[Zone] = (Zone(box(-20, 180, 2104, 620), 0.28, 0.0, 0.0, 480, 240),)
-FOREST_STILL: Sequence[Outline] = (box(140, 300, 470, 410), box(640, 280, 890, 380))
+FOREST_ZONES: Sequence[Zone] = (Zone(box(-20, 180, 2192, 580), 0.28, 0.0, 0.0, 450, 230),)
+FOREST_STILL: Sequence[Outline] = (box(140, 280, 450, 370), box(540, 270, 700, 345), box(800, 270, 940, 345))
