@@ -7,7 +7,7 @@ size = Vector2(96, 144)
 
 [node name="BoxPlayer" type="CharacterBody2D" groups=["player"]]
 collision_layer = 4
-collision_mask = 1
+collision_mask = 9
 script = ExtResource("1_script")
 
 [node name="Hitbox" type="CollisionShape2D" parent="."]

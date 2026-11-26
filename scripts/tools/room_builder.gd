@@ -27,6 +27,8 @@ const ART_FRONT_Z: int = 30  ## Art layers in front of Rey (grass, framing) from
 ## Glow images are drawn this much brighter than white, so a WorldEnvironment glow blooms them.
 const GLOW_BOOST: float = 1.8
 const WORLD_SCENE_PATH: String = "res://scenes/rooms/demo_world.tscn"
+## Where each room is and which rooms it opens onto, for scenes/main.gd to join them seamlessly.
+const LAYOUT_PATH: String = "res://scenes/rooms/world_layout.json"
 ## Adds a room's moving extras (plants, lights, smoke, water, animals) from its layers.json.
 const LIFE_BUILDER: GDScript = preload("res://scripts/tools/room_life_builder.gd")
 ## Moves the layers of rooms cut from a painting, and adds their ledges.
@@ -39,10 +41,13 @@ const PLATFORM_THICKNESS: float = TILE_SIZE / 4.0
 const SOURCE_ID: int = 0
 const WORLD_PHYSICS_LAYER: int = 0
 const HAZARD_PHYSICS_LAYER: int = 1
-## Collision layer bits. Layer 1: level geometry. Layer 2: thorns. Layer 3: the player.
+const PLATFORM_PHYSICS_LAYER: int = 2
+## Collision layer bits. Layer 1: level geometry. Layer 2: thorns. Layer 3: the player. Layer 4: thin
+## platforms, which Rey can drop through.
 const WORLD_COLLISION_BIT: int = 1
 const HAZARD_COLLISION_BIT: int = 2
 const PLAYER_COLLISION_BIT: int = 4
+const PLATFORM_COLLISION_BIT: int = 8
 const TERRAIN_OVER_CONCEPT: Color = Color(1.0, 1.0, 1.0, 0.4)
 const CONCEPT_Z_INDEX: int = -10
 const EDGE_DARKEN: float = 0.25
@@ -65,14 +70,14 @@ const MARKERS: Dictionary = {
 	"R": "PlayerStart", "S": "SavePoint", "N": "Villager", "F": "Farmer", "E": "WalkerBug",
 	"V": "FlyerBug", "B": "BugNest", "W": "WallJumpPickup", "U": "Upgrade", "M": "MapPiece",
 	"L": "LoreTablet", "O": "Lookout", "P": "WallJumpGate", "s": "WalkerSoldier",
-	"g": "RangedSoldier", "K": "Kobo",
+	"g": "RangedSoldier", "K": "Kobo", "H": "HeartDoor",
 }
-## Markers and tiles that only exist during the attack on the village.
+## Markers and tiles of the attack on the village. The demo starts during the attack, so they are shown.
 const ATTACK_ONLY: String = "sgKf"
 ## Markers placed in mid-air (the others stand on the ground).
 const AIRBORNE: String = "VO"
 ## Markers that appear once per place, so they are not numbered.
-const UNIQUE: String = "RSBWUMOPKF"
+const UNIQUE: String = "RSBWMOPKFH"
 
 ## How much bigger the game is than world.json's pixels (its tiles are 16 px).
 var _design_scale: float = 1.0
@@ -104,7 +109,7 @@ func _initialize() -> void:
 		if not _build_and_save_room(room, tile_set):
 			quit(1)
 			return
-	if not _build_world(rooms):
+	if not _build_world(rooms) or not _save_layout(rooms):
 		quit(1)
 		return
 	quit()
@@ -143,7 +148,7 @@ func _read_grid(path: String, width: int, height: int) -> PackedStringArray:
 func _build_tileset() -> TileSet:
 	var tile_set: TileSet = TileSet.new()
 	tile_set.tile_size = Vector2i(TILE_SIZE, TILE_SIZE)
-	for bit: int in [WORLD_COLLISION_BIT, HAZARD_COLLISION_BIT]:
+	for bit: int in [WORLD_COLLISION_BIT, HAZARD_COLLISION_BIT, PLATFORM_COLLISION_BIT]:
 		tile_set.add_physics_layer()
 		var index: int = tile_set.get_physics_layers_count() - 1
 		tile_set.set_physics_layer_collision_layer(index, bit)
@@ -168,7 +173,11 @@ func _add_tile(source: TileSetAtlasSource, character: String) -> void:
 	var polygon: PackedVector2Array = _tile_polygon(character)
 	if polygon.is_empty():
 		return
-	var layer: int = HAZARD_PHYSICS_LAYER if character == "^" else WORLD_PHYSICS_LAYER
+	var layer: int = WORLD_PHYSICS_LAYER
+	if character == "^":
+		layer = HAZARD_PHYSICS_LAYER
+	elif character == "=":
+		layer = PLATFORM_PHYSICS_LAYER
 	data.add_collision_polygon(layer)
 	data.set_collision_polygon_points(layer, 0, polygon)
 	if character == "=":
@@ -281,7 +290,6 @@ func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -
 	var markers: Node2D = _new_group("Markers")
 	room_root.add_child(markers)
 	var attack: Node2D = _new_group("AttackOnly")
-	attack.visible = false
 	var fire: TileMapLayer = _new_layer("FireWall", tile_set)
 	fire.enabled = false
 	attack.add_child(fire)
@@ -443,6 +451,28 @@ func _build_world(rooms: Array) -> bool:
 		print("Built the world overview: %d places" % rooms.size())
 	world.free()
 	return saved
+
+
+## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels) and its neighbours.
+func _save_layout(rooms: Array) -> bool:
+	var layout: Dictionary = {}
+	for room: Dictionary in rooms:
+		var key: String = str(room["key"])
+		var corner: Vector2 = Vector2(float(room["world_x"]), float(room["world_y"])) * TILE_SIZE
+		var size: Vector2 = Vector2(float(room["width"]), float(room["height"])) * TILE_SIZE
+		layout[key] = {"scene": _scene_path(key), "rect": [corner.x, corner.y, size.x, size.y], "neighbours": []}
+	for room: Dictionary in rooms:
+		for exit: Dictionary in room["exits"]:
+			for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
+				var neighbours: Array = layout[pair[0]]["neighbours"]
+				if not neighbours.has(pair[1]):
+					neighbours.append(pair[1])
+	var file: FileAccess = FileAccess.open(LAYOUT_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not write %s (error %d)" % [LAYOUT_PATH, FileAccess.get_open_error()])
+		return false
+	file.store_string(JSON.stringify(layout, "\t") + "\n")
+	return true
 
 
 ## A camera that fits the whole world in the game's viewport.

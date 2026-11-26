@@ -13,9 +13,27 @@ extends Node2D
 const GLOW_INTENSITY: float = 1.1
 const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: the boosted glow images.
 
+var _fade: Tween
+
 
 func _ready() -> void:
 	_place_layers()
+
+
+## Fades the layers that don't move with the gameplay (sky, forest...) in or out over some seconds.
+## The game shows only the backgrounds of the room Rey is in: its neighbours' would overlap them.
+func fade_backgrounds(is_shown: bool, seconds: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween().set_parallel()
+	for layer: Parallax2D in _layers():
+		if layer.scroll_scale == Vector2.ONE:
+			continue
+		if is_shown:
+			layer.visible = true
+		_fade.tween_property(layer, "modulate:a", 1.0 if is_shown else 0.0, seconds)
+	if not is_shown:
+		_fade.chain().tween_callback(set_backgrounds_visible.bind(false))
 
 
 ## Shows or hides the layers that don't move with the gameplay (sky, far, mid...). The map explorer
@@ -24,6 +42,7 @@ func set_backgrounds_visible(is_shown: bool) -> void:
 	for layer: Parallax2D in _layers():
 		if layer.scroll_scale != Vector2.ONE:
 			layer.visible = is_shown
+			layer.modulate.a = 1.0 if is_shown else 0.0
 
 
 ## A WorldEnvironment that makes the glow images bloom (2D glow needs one that shows the canvas,

@@ -10,7 +10,7 @@ Rules for every AI agent working in this repo. Read this file fully before doing
 ## The game
 - **Title:** Rey: Blade of Chaos. Godot project name: `Rey`.
 - **Genre:** 2D metroidvania with an HD painted 2.5D look (layered, glowing, inspired by Ori). Movement and combat feel like Dead Cells (fast, fluid, punchy). Level structure is a metroidvania: hand-built interconnected rooms, ability-gated paths, backtracking. **Not a roguelite**: no procedural generation, no permadeath runs.
-- **Demo scope (locked):** 1 level, 8–12 rooms, 1 ability unlock (wall jump) that opens a locked path, 3 enemies (walker, flyer, ranged), 1 boss with 3 phases, save point, Blue Dagger healing with limited charges, HUD, main menu, map screen. Full details in `docs/GDD.md`. Do not add features outside this scope.
+- **Demo scope (locked):** 1 level, 13 seamless rooms, 1 ability unlock at the very end (high jump and wall jump, from the first key in the Heart door) that opens the way north, 3 enemies (walker, flyer, ranged), 1 boss with 3 phases, save point, Blue Dagger healing with limited charges, HUD, main menu, map screen. Full details in `docs/GDD.md`. Do not add features outside this scope.
 
 ## Stack
 - Godot 4.7 (Standard build), **Forward+** renderer (for HDR 2D and glow).

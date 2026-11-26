@@ -63,9 +63,9 @@ Six years later, Rey is 18 and still wears the key around his neck. The army is 
 
 The game follows Rey from the attack on the West Village to the final fight against the entity, in five acts.
 
-1. **Act 1: West Village.** Rey helps the villagers and goes into the forest to kill the bugs attacking the farms. While he is away, Kobo's army attacks the village. Rey fights his way back, defeats Kobo, and uses the key Kobo carried to open a hidden room in the village's main house, where he finds the first of four map pieces. He decides to find out who he is and to help the other villages.
-2. **Act 2: the three villages.** Rey travels to the three other villages. In each, he helps the people against the army and earns another map piece. Together, the four pieces show the way to the Heart of the Forest.
-3. **Act 3: the Heart of the Forest.** The map leads to the Heart of the Forest village, deep inside a great forest with giant trees at its center. Between those trees, Rey finds the Heart itself: a large lake full of the material the Blade is made of.
+1. **Act 1: West Village.** The game opens with Kobo's army attacking the village. Rey fights through it and defeats Kobo in front of the main house. Kobo's key opens the vault under the house, where Rey finds the West Village's map piece and the first of four Heart keys. He crosses the Elderwood, destroys a bug nest and puts the first key in the door to the Heart of the Forest. It gives him the high jump, opening the way north. He decides to find out who he is and to help the other villages.
+2. **Act 2: the three villages.** Rey travels to the three other villages along the paths between them. In each, he defeats the army's commander and earns another map piece and Heart key. Each key he puts in the door gives him a new ability: the second lets him break metal doors, opening the paths to the south village. The door opens only with all four keys.
+3. **Act 3: the Heart of the Forest.** With all four keys, the door opens onto the Heart of the Forest village, deep inside a great forest with giant trees at its center. Between those trees, Rey finds the Heart itself: a large lake full of the material the Blade is made of.
 4. **The reveal.** Beside the lake is a slot shaped like a dagger. Rey places the Blue Dagger in it, and the ghost of his great-great-grandfather appears and tells him the whole story: the Blade, the daggers, the entity, his father and uncle, and who Rey really is.
 5. **The forge.** A box rises from the middle of the lake. Rey opens it with his key, chooses the shape of his weapon, and forges a new Blade. With only the Blue Dagger in it, it becomes the **Blade of Space**.
 6. **Act 4: the uncle.** Rey climbs back up the mountain to Mountain Head Village and fights his uncle, who wields the original Blade as the Blade of Destruction. Rey defeats him.
@@ -82,11 +82,11 @@ The game follows Rey from the attack on the West Village to the final fight agai
 | Rey's mother | Escaped with the father and Rey | To get Rey to safety | Unknown |
 | Great-great-grandfather | Founder, forged the Blade; appears as a ghost | To pass on the truth | The memory of the whole story |
 | The armies | The uncle's five armies: four attack the four villages at once, one stays at Mountain Head Village | To find Rey, the Blue Dagger and the Heart of the Forest | Enemies across all regions |
-| Kobo | Act 1 boss, commander of the army sent to the West Village | To find the Blue Dagger | A second weapon, and the key to a hidden room in the West Village's main house |
+| Kobo | Act 1 boss, commander of the army sent to the West Village | To find the Blue Dagger | A second weapon, and the key to the vault under the West Village's main house |
 
 ## Regions and progression
 
-The West Village opens the game, three more villages each give a map piece, and the Heart of the Forest sends Rey back up the mountain for the finale.
+The West Village opens the game, three more villages each give a map piece and a Heart key, and the Heart of the Forest sends Rey back up the mountain for the finale. All four villages lead through the Elderwood to the same door room, which only opens from the inside, and paths join each village to the next. Each map piece reveals its village and part of the Elderwood on the map.
 
 &#91;embedded content: Rey's journey · 6 regions\]
 
@@ -98,16 +98,16 @@ The demo is Act 1: about 10 to 15 minutes, from an ordinary day in the West Vill
 
 | Element | In the demo |
 | --- | --- |
-| Rooms | 8 to 12 connected rooms in and around the West Village |
-| Opening | Rey, 18, already lives in the West Village. He talks to the villagers, then clears the bugs attacking the farms in the forest |
+| Rooms | 13 seamless rooms: the West Village, the Elderwood beyond it and the Heart door |
+| Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack |
 | Weapon | The Blue Dagger: 3-hit combo |
 | Healing | Blue Dagger healing, with limited charges refilled at the save point |
-| Ability unlock | Wall jump, opening a path seen earlier |
+| Ability unlock | The high jump and wall jump, from the first key at the Heart door, showing the way north |
 | Enemies | 3 types: walker, flyer, ranged. Bugs in the forest, soldiers in the village (which is which is still open) |
 | Boss | Kobo, commander of the army attacking the village, 3 phases |
-| Story | While Rey is in the forest, the army attacks; he fights his way back and defeats Kobo. Lore tablets hint at the Blade and the two daggers |
-| Reward | Kobo's key opens a hidden room in the village's main house, with map piece 1 of 4, and a reason to leave for the next village |
-| Ending | A short screen: Rey sets out to find the other villages |
+| Story | Rey fights through the village and defeats Kobo, finds the map piece and the first key under the main house, and crosses the Elderwood. Lore tablets hint at the Blade and the two daggers |
+| Reward | Kobo's key opens the vault under the main house: map piece 1 of 4 and the first Heart key |
+| Ending | Rey puts the first key in the Heart door and gains the high jump |
 
 ## Open questions
 
@@ -120,5 +120,6 @@ The demo is Act 1: about 10 to 15 minutes, from an ordinary day in the West Vill
 - [ ] **The final blade:** this doc reads it as Rey taking the uncle's Blade and adding his Blue Dagger to make the Blade of Chaos. Does Rey's own forged blade still matter in the last fight?
 - [ ] **The uncle's end:** saved once the entity leaves him, or lost?
 - [ ] **Names:** named so far: the Mountain Blade, Whisperfall Woods, the Elderwood, the West Village (no other name) and Kobo. Still needed: the uncle, the entity, the parents and the other three villages.
-- [ ] **Kobo's key:** how did Kobo get the key to the hidden room in the West Village's main house?
+- [ ] **Kobo's key:** how did Kobo get the key to the vault under the West Village's main house?
+- [ ] **The Heart keys:** who made them, and why each gives Rey an ability.
 - [ ] **Weapon shapes:** which shapes can Rey choose at the forge (sword, spear, scythe, gauntlets)?

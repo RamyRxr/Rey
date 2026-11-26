@@ -1,6 +1,6 @@
-; 10 Hidden room
-; Under the main house; map piece 1, then the demo ends
-; size: 40 x 23 tiles (1 x 1 screens), world position: x 23, y 80 (tiles)
+; 4 Storage Cellar
+; Under the village square's hall, locked until Kobo is dead: loot, food and a few enemies
+; size: 40 x 23 tiles (1 x 1 screens), world position: x 23, y 78 (tiles)
 ; tile legend: docs/GDD.md, section 12
 ##############....######################
 ##############....######################

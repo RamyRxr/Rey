@@ -14,7 +14,7 @@ const PUSH_PX: float = 26.0
 const PENDULUM: Script = preload("res://scripts/components/pendulum.gd")
 const BOB: Script = preload("res://scripts/components/water_bob.gd")
 const FLICKER: Script = preload("res://scripts/components/light_flicker.gd")
-const WORLD_COLLISION_BIT: int = 1
+const PLATFORM_COLLISION_BIT: int = 8  ## Thin platforms, which Rey can drop through (room_builder.gd).
 const LEDGE_THICKNESS: float = 14.0  ## Thick enough to stand on at falling speed, thin enough not to snag.
 
 
@@ -80,7 +80,7 @@ static func moving_piece(sprite: Sprite2D, prop: Dictionary) -> Node2D:
 static func ledges(manifest: Dictionary, folder: String) -> StaticBody2D:
 	var body: StaticBody2D = StaticBody2D.new()
 	body.name = "Ledges"
-	body.collision_layer = WORLD_COLLISION_BIT
+	body.collision_layer = PLATFORM_COLLISION_BIT
 	body.collision_mask = 0
 	var count: int = 0
 	for ledge: Array in manifest.get("ledges", []):

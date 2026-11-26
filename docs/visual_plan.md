@@ -376,7 +376,7 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 **Village Square** (`blender/paintings/village_square.png`, 2017 x 780)
 - Moving: the windmill's sails, five lanterns, the rope's pennants, the hall's banners, pots and fire (with rising embers), both chimneys' smoke, leaves, vines, bushes and treetops. The crystal's glow on the mist wavers: it is a `Lamp` that doesn't hang, in its own colour.
 - The watchtower's beams are an `open_zone`: its gaps show the background, its thin rims don't.
-- The climb: the watchtower's five platforms up to the lookout, where the Treetop Path's drop lands, and from them across to the hall's balcony. Also: barrel to awning to the house's roof, hay to the arch.
+- The climb: the watchtower's five platforms up to the lookout, and from them across to the hall's balcony. Also: barrel to awning to the house's roof, hay to the arch.
 - The hall is walked through in front of its table. The trapdoor is the grid's `D` tiles (columns 37 to 40), over the way down to the Storage Cellar.
 - Its path is lower still in the painting: the bottom 15 px of dark earth are mirrored.
 - The rooms to its right moved 60 tiles left, as it is half the old village's width.
@@ -386,7 +386,7 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 - It has no chimney, so its hanging pieces go in the `river` layer.
 - The two lanterns by the barn hang in front of its walls, so they sway with the motion map instead of being cut out (that would leave holes in the walls).
 - Rey can wade in the pond (the grid's `~` tiles). The climbs: the cart to the loft to the roof, the jetty over the pond, the ladder to the apple tree's branches, and the great trunk's fungi.
-- It is 20 tiles shorter than the old farm, so the rooms to its right moved 20 tiles left. The Treetop Path starts 20 tiles left of where its drop lands, so on the world overview that drop is about 40 tiles left of the watchtower (Elderwood Edge moved it again). In the game it lands on the tower. It will line up when the Treetop Path is painted.
+- It is 20 tiles shorter than the old farm, so the rooms to its right moved 20 tiles left.
 
 **Elderwood Edge** (`blender/paintings/elderwood_edge.png`, 1672 x 941)
 - The first room taller than one screen (60 x 34 tiles). Its Blender video pans from the top left to the bottom right.

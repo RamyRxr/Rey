@@ -1,0 +1,169 @@
+{
+	"bug_nest": {
+		"neighbours": [
+			"elderwood_hollow",
+			"heart_gate"
+		],
+		"rect": [
+			19200.0,
+			2592.0,
+			2880.0,
+			1632.0
+		],
+		"scene": "res://scenes/rooms/bug_nest.tscn"
+	},
+	"deep_elderwood": {
+		"neighbours": [
+			"elderwood_edge",
+			"elderwood_hollow"
+		],
+		"rect": [
+			13440.0,
+			2592.0,
+			2880.0,
+			1632.0
+		],
+		"scene": "res://scenes/rooms/deep_elderwood.tscn"
+	},
+	"elderwood_edge": {
+		"neighbours": [
+			"main_house_hall",
+			"deep_elderwood"
+		],
+		"rect": [
+			10560.0,
+			2592.0,
+			2880.0,
+			1632.0
+		],
+		"scene": "res://scenes/rooms/elderwood_edge.tscn"
+	},
+	"elderwood_hollow": {
+		"neighbours": [
+			"deep_elderwood",
+			"bug_nest"
+		],
+		"rect": [
+			16320.0,
+			2592.0,
+			2880.0,
+			1632.0
+		],
+		"scene": "res://scenes/rooms/elderwood_hollow.tscn"
+	},
+	"farmlands": {
+		"neighbours": [
+			"village_square",
+			"main_house"
+		],
+		"rect": [
+			2880.0,
+			2640.0,
+			2880.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/farmlands.tscn"
+	},
+	"heart_gate": {
+		"neighbours": [
+			"bug_nest"
+		],
+		"rect": [
+			22080.0,
+			2592.0,
+			1920.0,
+			1632.0
+		],
+		"scene": "res://scenes/rooms/heart_gate.tscn"
+	},
+	"hidden_room": {
+		"neighbours": [
+			"village_square"
+		],
+		"rect": [
+			1104.0,
+			3744.0,
+			1920.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/hidden_room.tscn"
+	},
+	"main_house": {
+		"neighbours": [
+			"farmlands",
+			"main_house_hall"
+		],
+		"rect": [
+			5760.0,
+			2640.0,
+			2880.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/main_house.tscn"
+	},
+	"main_house_hall": {
+		"neighbours": [
+			"main_house",
+			"elderwood_edge",
+			"vault"
+		],
+		"rect": [
+			8640.0,
+			2640.0,
+			1920.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/main_house_hall.tscn"
+	},
+	"reys_home": {
+		"neighbours": [
+			"village_lane"
+		],
+		"rect": [
+			-5760.0,
+			2688.0,
+			2880.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/reys_home.tscn"
+	},
+	"vault": {
+		"neighbours": [
+			"main_house_hall"
+		],
+		"rect": [
+			7392.0,
+			3744.0,
+			1920.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/vault.tscn"
+	},
+	"village_lane": {
+		"neighbours": [
+			"reys_home",
+			"village_square"
+		],
+		"rect": [
+			-2880.0,
+			2640.0,
+			2880.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/village_lane.tscn"
+	},
+	"village_square": {
+		"neighbours": [
+			"village_lane",
+			"farmlands",
+			"hidden_room"
+		],
+		"rect": [
+			0.0,
+			2640.0,
+			2880.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/village_square.tscn"
+	}
+}

@@ -1,6 +1,6 @@
-; 6 Elderwood Edge
+; 9 Elderwood Edge
 ; The forest floor steps down; bugs, a thorn pit with a log bridge, a tree to climb with a lore tablet
-; size: 60 x 34 tiles (1.5 x 1.5 screens), world position: x 120, y 54 (tiles)
+; size: 60 x 34 tiles (1.5 x 1.5 screens), world position: x 220, y 54 (tiles)
 ; platforms (second terrace, log, bridge, mushrooms, tree, boulder): LEDGES in blender/rey_art/painted_edge.py
 ; tile legend: docs/GDD.md, section 12
 #..........................................................#

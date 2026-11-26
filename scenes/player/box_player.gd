@@ -11,6 +11,7 @@ const EDGE_WIDTH: float = 3.0
 const EYE_SIZE: Vector2 = Vector2(8.0, 16.0)
 const EYE_HEIGHT: float = 104.0   ## Eyes' centre above the feet, px.
 const EYE_GAP: float = 12.0       ## Each eye's distance from the middle of the face, px.
+const PLATFORM_LAYER: int = 4  ## The physics layer of thin platforms (scripts/tools/room_builder.gd).
 const LOOK_SHIFT: float = 0.18    ## How far the face turns toward where it runs, as a share of the width.
 
 @export var run_speed: float = 520.0
@@ -25,10 +26,12 @@ const LOOK_SHIFT: float = 0.18    ## How far the face turns toward where it runs
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.12
 @export var water_speed_scale: float = 0.6
+@export var drop_time: float = 0.25  ## Seconds Rey falls through thin platforms after pressing down.
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _is_in_water: bool = false
+var _drop_timer: float = 0.0
 var _face: Node2D
 
 @onready var _camera: Camera2D = $Camera
@@ -43,17 +46,20 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_run(delta)
 	_jump()
+	_drop_through(delta)
 	move_and_slide()
 	RenderingServer.global_shader_parameter_set("player_position", global_position)
 
 
-## Keeps the camera inside a room (pixels) and snaps it there.
-func set_camera_limits(limits: Rect2i) -> void:
+## Keeps the camera inside a room (pixels): it glides there, or snaps when is_glide is false.
+func set_camera_limits(limits: Rect2i, is_glide: bool = false) -> void:
+	_camera.limit_smoothed = is_glide
 	_camera.limit_left = limits.position.x
 	_camera.limit_top = limits.position.y
 	_camera.limit_right = limits.end.x
 	_camera.limit_bottom = limits.end.y
-	_camera.reset_smoothing()
+	if not is_glide:
+		_camera.reset_smoothing()
 
 
 ## Called by WaterSurface: wading is slower.
@@ -67,6 +73,14 @@ func _update_timers(delta: float) -> void:
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+
+
+## Pressing down on a thin platform drops Rey through it.
+func _drop_through(delta: float) -> void:
+	if is_on_floor() and Input.is_action_just_pressed("down"):
+		_drop_timer = drop_time
+	_drop_timer = maxf(0.0, _drop_timer - delta)
+	set_collision_mask_value(PLATFORM_LAYER, _drop_timer <= 0.0)
 
 
 func _apply_gravity(delta: float) -> void:
