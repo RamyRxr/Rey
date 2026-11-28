@@ -175,7 +175,7 @@ The village is under attack from the start.
 | 5 | Farmlands | Soldiers among the farm |
 | 6 | Main House | The village's main room: Rey fights **Kobo** in front of the main house and takes his key. The path goes on east past the house to the Elderwood |
 | 7 | Main House Hall | Inside the house, through its door: loot and food, a gallery, and at its end the stairs down |
-| 8 | Vault | Under the house: Kobo's key opens its door. The **map piece** and the **first Heart key** |
+| 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which Kobo's key opens, to the secret room with the **map piece**, the **first Heart key** and the way out (to be painted) |
 | 9 | Elderwood Edge | The forest begins: bugs, a tree to climb with a lore tablet |
 | 10 | Deep Elderwood | Bugs |
 | 11 | Elderwood Hollow | Bugs |
@@ -209,7 +209,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Heart Gate | To be painted: an ancient door in a ring of giant roots, its four key slots, and a high wall up to the way north |
 | Main House | Teal dusk after a raid: the village's grandest house with a round glowing window and a closed door, a courtyard with a scaffold, a well, banners and a broken cart, great trees at both ends. Its fires are to be added as moving effects |
 | Main House Hall | Warm amber night inside: a fireplace with a cauldron, a candle chandelier with sausages and herbs, shelves of bread and cheese, a gallery, banners, and stone stairs down into the dark |
-| Vault | To be painted: a stone vault with a heavy door |
+| Vault | A dim, damp cellar: stone pillars, old crates, barrels and jars, two lanterns, the broken ladder hanging under the trapdoor's warm light, and the secret door glowing teal at its edges |
 | Storage Cellar | Warm stone cellar lit by a lantern |
 
 ### Design rules
@@ -244,8 +244,8 @@ These were suggested earlier and are open to change:
 | 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square | Loot, food and a few enemies |
 | 5 | Farmlands | 60 x 23 | 1.5 x 1 | Village Square, Main House | The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree to climb, soldiers. Its platforms are ledges from its painting |
 | 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands, Elderwood Edge, Main House Hall (door) | The courtyard where Rey fights Kobo, the whole main house with its closed door (up or interact goes in), and the path on east between great trees. Its platforms (gate, fence, cart, low wall, scaffold, well, barrels, balcony, the door's step) are ledges from its painting |
-| 7 | Main House Hall | 46 x 23 | 1.15 x 1 | Main House (door), Vault (stairs) | Its only door with two steps down, shelves, a cupboard and a chest up to the gallery, the table, the fireplace, stairs up, and at its end the stairs down to the vault. Loot and food. Its platforms are ledges from its painting |
-| 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall | A door Kobo's key opens, the map piece and the first Heart key |
+| 7 | Main House Hall | 46 x 23 | 1.15 x 1 | Main House (door), Vault (stairs) | Its only door with two steps down, shelves, a cupboard and a crate up to the gallery, the table and the mantel, and at its end stairs down to a passage with a trapdoor into the vault. Loot and food. Its platforms are ledges from its painting |
+| 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall (one way, from above), the secret room (secret door) | The trapdoor's broken ladder, the tall shelf, sacks and crates, the table and wall shelf, barrels, and the secret door on the left. None of its platforms reaches back up. Its platforms are ledges from its painting |
 | 9 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House, Deep Elderwood | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
 | 10 | Deep Elderwood | 60 x 34 | 1.5 x 1.5 | Elderwood Edge, Elderwood Hollow | Bugs |
 | 11 | Elderwood Hollow | 60 x 34 | 1.5 x 1.5 | Deep Elderwood, Bug Nest | Bugs |

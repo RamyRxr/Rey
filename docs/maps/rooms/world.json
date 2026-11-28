@@ -205,7 +205,7 @@
           "target": "main_house_hall",
           "target_position": [
             72.0,
-            260
+            242
           ]
         }
       ]
@@ -229,7 +229,7 @@
           "target": "vault",
           "target_position": [
             512.0,
-            272
+            240
           ]
         }
       ],

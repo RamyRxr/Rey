@@ -339,7 +339,7 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Seven rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors) and Elderwood Edge.
+Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Eight rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault and Elderwood Edge.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
@@ -397,9 +397,14 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 
 **Main House Hall** (`blender/paintings/main_house_hall.png`, 1774 x 887), the first room indoors
 - `indoors=True`: there is no mist, so almost everything is the room's own layer; only the night through the four windows is background (one plate, behind the room). No mist, falling leaves, fireflies or birds: warm dust drifts instead. The lanterns hang in front of the walls, so the wall behind each is painted in (patch fill) and they swing in front of it.
-- The chandelier stays still (cut out, it would take the gallery behind it along); its candles flicker and the sausages and herbs under it sway. The fire's flames move, with embers.
-- Rey comes in on the landing inside the door (two steps down to the floor). The climb: crates and shelves, or a barrel and the cupboard, to the chest and the gallery that runs along the hall; on the right, a small table to the mantel and the gallery. The stairs up at the end are a climb; the stairs down lead out of its floor into the vault below.
+- The chandelier stays still (cut out, it would take the gallery behind it along); its candles flicker and the sausages and herbs under it sway. The fire's flames move, with embers. Its painting was replaced on 2026-11-28 (the stairs down now lead to a passage with a trapdoor).
+- Rey comes in on the landing inside the door (two steps down to the floor). The climb: crates and shelves, or a barrel, the cupboard and the crate on it, to the gallery that runs along the hall; on the right, the table to the mantel and on to the gallery. At its right end, stairs go down under the floor to a passage, where a trapdoor (down to drop) leads into the vault below.
 - It sits apart in the world (x 125, y 110), reached only by the door, with the vault under its stairs.
+
+**Vault** (`blender/paintings/vault.png`, 1659 x 948), the cellar under the Main House
+- Indoors with no window: the whole painting is the room (its night plate is the painting itself). Its lanterns and the broken ladder hang in front of the wall and swing; the chain, the roots and the cobwebs sway. The secret door glows teal (`cool_lights`).
+- Rey drops in from the hall's trapdoor. No platform reaches back up to it (a headless check jumps from every spot: his feet never come within 7 tiles of the ceiling). The way on is the secret door on the left, to the secret room once it is painted.
+- The climbs: the tall shelf, the sacks and crates, the table to the wall shelf, a barrel and a crate, and the barrels by the far wall.
 
 **Elderwood Edge** (`blender/paintings/elderwood_edge.png`, 1672 x 941)
 - The first room taller than one screen (60 x 34 tiles). Its Blender video pans from the top left to the bottom right.

@@ -31,7 +31,7 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 15}
+MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -152,11 +152,11 @@ class IndoorCutTests(unittest.TestCase):
         np.testing.assert_allclose(filled[30:50, 30:50], 0.3, atol=0.02)
         np.testing.assert_array_equal(filled[:20], plate[:20])
 
-    def test_a_room_indoors_needs_a_window(self) -> None:
+    def test_a_room_indoors_without_a_window_keeps_the_painting_behind_it(self) -> None:
         nothing = np.zeros((8, 8), bool)
         masks = cutting.Masks(np.ones((8, 8), bool), nothing, nothing, nothing, nothing, nothing)
-        with self.assertRaises(ValueError):
-            cutting._night_plate(np.zeros((8, 8, 3), np.float32), masks)
+        painting = np.random.default_rng(1).random((8, 8, 3)).astype(np.float32)
+        np.testing.assert_array_equal(cutting._night_plate(painting, masks), painting)
 
     def test_the_hall_put_back_together_shows_the_painting(self) -> None:
         hall = ROOMS["main_house_hall"]

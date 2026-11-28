@@ -2,7 +2,8 @@
 
 Every position is in the painting's own pixels (x right, y down). ROOM, at the end, gathers it all
 (painted_room.py says what each part means). It is indoors: the only background is the night seen
-through its four windows, and its lanterns hang in front of its walls.
+through its four windows, and its lanterns hang in front of its walls. At its right end, stairs go
+down under the floor to a passage, where a trapdoor leads down to the vault.
 """
 from __future__ import annotations
 
@@ -11,37 +12,41 @@ from collections.abc import Sequence
 from .painted_room import Light, Outline, PaintedRoom, Piece, Zone, box
 
 SIZE = (1774, 887)
-PATH_Y = 705.0
-LIP_Y = 722            # The floor's front edge: from here down, the foundations are drawn in front of Rey.
-LANDING_Y = 642.0      # The landing inside the door...
-STAIRS_X = 1450.0      # ...and where the stairs down to the vault begin.
+PATH_Y = 668.0
+LIP_Y = 676            # The floor's front edge: from here down, the foundations are drawn in front of Rey.
+LANDING_Y = 603.0      # The landing inside the door...
+STAIRS_X = 1167.0      # ...where the stairs down to the cellar passage begin...
+PASSAGE_Y = 826.0      # ...and its floor, with the trapdoor down to the vault.
 
 # --- Telling the background (the night through the windows) from the room itself -------------------
 
-WINDOWS: Sequence[Outline] = (box(500, 130, 590, 295), box(1037, 430, 1110, 580), box(1530, 125, 1635, 285),
-                              box(1350, 425, 1432, 580))
-BACKGROUND_SEEDS: Outline = ((545, 200), (1075, 500), (1580, 200), (1390, 500), (545, 260), (1075, 550),
-                             (1580, 260), (1390, 550))
+WINDOWS: Sequence[Outline] = (box(490, 110, 595, 280), box(1022, 400, 1102, 562), box(1525, 110, 1630, 275),
+                              box(1358, 400, 1442, 550))
+BACKGROUND_SEEDS: Outline = ((542, 190), (1062, 480), (1577, 190), (1400, 475), (542, 250), (1062, 530),
+                             (1577, 250), (1400, 525))
 ROOM_SEEDS: Outline = ((300, 750), (100, 500), (800, 150), (1220, 300), (1650, 400), (905, 330), (480, 560),
-                       (900, 620), (1230, 630), (1600, 700), (1750, 500), (300, 250))
+                       (900, 620), (1230, 630), (1600, 760), (1760, 500), (300, 250), (1600, 835))
 # The skyline seen through the windows: pine tops low in each.
 SKY_ABOVE: Outline = ((0, 0), (1774, 0), (1774, 240), (1200, 240), (1200, 480), (1000, 480), (1000, 240), (0, 240))
 FOREST_BELOW: Outline = ((0, 260), (1000, 260), (1000, 500), (1200, 500), (1200, 260), (1774, 260), (1774, 887),
                          (0, 887))
-SHORE_FRONT: Outline = ((0, LIP_Y), (STAIRS_X - 10, LIP_Y), (STAIRS_X - 10, 887), (0, 887))
+SHORE_FRONT: Outline = ((0, LIP_Y), (STAIRS_X - 7, LIP_Y), (STAIRS_X - 7, 887), (0, 887))
 
 # --- Pieces that move on their own ----------------------------------------------------------------
 
-LANTERN_DOOR: Outline = ((206, 414), (220, 414), (222, 440), (230, 448), (230, 495), (220, 502), (198, 502),
-                         (190, 495), (190, 448), (200, 440))
-LANTERN_SHELVES: Outline = ((552, 343), (562, 343), (562, 404), (576, 412), (576, 452), (568, 460), (546, 460),
-                            (538, 452), (538, 412), (552, 404))
-LANTERN_STAIRS: Outline = ((1472, 445), (1484, 445), (1484, 462), (1497, 470), (1497, 515), (1488, 522),
-                           (1468, 522), (1459, 515), (1459, 470), (1472, 462))
+def _lantern(x: float, top: float, body: float, bottom: float, half: float) -> Outline:
+    """A hanging lantern: its chain from top, then its body, half as wide as twice half."""
+    return ((x - 6, top), (x + 6, top), (x + 6, body), (x + half, body + 8), (x + half, bottom - 7),
+            (x + half - 8, bottom), (x - half + 8, bottom), (x - half, bottom - 7), (x - half, body + 8), (x - 6, body))
+
+
+LANTERN_DOOR: Outline = _lantern(205, 380, 402, 470, 18)
+LANTERN_SHELVES: Outline = _lantern(548, 322, 368, 434, 20)
+LANTERN_WINDOW: Outline = _lantern(1488, 400, 428, 490, 19)
 PIECES: Sequence[Piece] = (
-    Piece("lantern_door", (LANTERN_DOOR,), (213, 416), {"motion": "pendulum", "degrees": 2.0, "seconds": 4.0}),
-    Piece("lantern_shelves", (LANTERN_SHELVES,), (557, 345), {"motion": "pendulum", "degrees": 2.0, "seconds": 3.0}),
-    Piece("lantern_stairs", (LANTERN_STAIRS,), (1478, 447), {"motion": "pendulum", "degrees": 2.0, "seconds": 4.0}),
+    Piece("lantern_door", (LANTERN_DOOR,), (205, 382), {"motion": "pendulum", "degrees": 2.0, "seconds": 4.0}),
+    Piece("lantern_shelves", (LANTERN_SHELVES,), (548, 324), {"motion": "pendulum", "degrees": 2.0, "seconds": 3.0}),
+    Piece("lantern_window", (LANTERN_WINDOW,), (1488, 402), {"motion": "pendulum", "degrees": 2.0, "seconds": 4.0}),
 )
 # The fire, the candles and the lanterns.
 WINDOW_LIGHTS: Sequence[Light] = (
@@ -52,33 +57,33 @@ EMBERS = ((1185, 585, 1285, 660),)
 # --- Where Rey walks -------------------------------------------------------------------------------
 
 LEDGES: Sequence[Outline] = (
-    ((0, LANDING_Y), (205, LANDING_Y), (275, PATH_Y)),                    # The landing and its steps.
-    ((232, 600), (300, 600)), ((402, 617), (510, 617)),                    # Crates,
-    ((288, 565), (495, 565)), ((288, 523), (495, 523)), ((288, 481), (440, 481)),   # the shelves,
-    ((685, 547), (745, 547)), ((535, 495), (675, 495)), ((585, 459), (650, 459)),   # a barrel, the cupboard, a chest.
-    ((688, 598), (1063, 598)),                                            # The table.
-    ((205, 310), (1740, 311)),                                            # The gallery.
-    ((1345, 627), (1390, 627)), ((1390, 612), (1465, 612)), ((1160, 470), (1345, 470)),   # Barrel, table, mantel.
-    ((1495, 692), (1740, 528)),                                           # The stairs up...
-    ((STAIRS_X, 700), (1639, 858)),                                       # ...and down to the vault.
+    ((0, LANDING_Y), (210, LANDING_Y), (262, PATH_Y)),                    # The landing and its steps.
+    ((232, 565), (320, 565)), ((407, 577), (512, 577)),                    # Crates,
+    ((285, 522), (492, 522)), ((285, 482), (490, 482)), ((285, 447), (435, 447)),   # the shelves,
+    ((682, 522), (737, 522)), ((525, 461), (679, 461)), ((577, 427), (627, 427)),   # a barrel, the cupboard, a crate.
+    ((681, 569), (1065, 569)),                                            # The table.
+    ((205, 292), (1740, 292)),                                            # The gallery.
+    ((1107, 432), (1350, 432)),                                           # The mantel,
+    ((1340, 595), (1390, 595)), ((1382, 580), (1460, 580)), ((1457, 586), (1507, 586)),   # barrels and a table.
+    ((STAIRS_X, 700), (1490, PASSAGE_Y)), ((1490, PASSAGE_Y), (1745, PASSAGE_Y)),   # The stairs and the passage.
 )
 
 # --- What moves --------------------------------------------------------------------------------------
 
 ROOM_ZONES: Sequence[Zone] = (
-    Zone(box(1180, 580, 1290, 665), 0.15, 0.9),                           # The fire's flames,
-    Zone(box(795, 262, 1012, 302), 0.1, 0.8),                             # the candles' flames,
-    Zone(box(770, 383, 1032, 494), 0.35, 0.05, 0.0, 386, 492),            # the sausages and herbs.
-    Zone(box(426, 310, 474, 457), 0.25, 0.05, 0.2, 312, 457), Zone(box(698, 310, 747, 457), 0.25, 0.05, 0.2, 312, 457),
-    Zone(box(1080, 310, 1127, 442), 0.25, 0.05, 0.2, 312, 442),
-    Zone(box(1458, 310, 1507, 457), 0.25, 0.05, 0.2, 312, 457),           # The banners.
+    Zone(box(1185, 575, 1285, 640), 0.15, 0.9),                           # The fire's flames,
+    Zone(box(795, 250, 1000, 300), 0.1, 0.8),                             # the candles' flames,
+    Zone(box(770, 345, 1012, 460), 0.35, 0.05, 0.0, 348, 458),            # the sausages and herbs.
+    Zone(box(422, 292, 470, 415), 0.25, 0.05, 0.2, 294, 415), Zone(box(690, 292, 735, 425), 0.25, 0.05, 0.2, 294, 425),
+    Zone(box(1064, 292, 1112, 415), 0.25, 0.05, 0.2, 294, 415),
+    Zone(box(1458, 292, 1506, 418), 0.25, 0.05, 0.2, 294, 418),           # The banners.
 )
 
 ROOM = PaintedRoom(
-    key="main_house_hall", size=SIZE, path_y=PATH_Y, ground_row=18, background_bottom=590, path_bottom=590,
+    key="main_house_hall", size=SIZE, path_y=PATH_Y, ground_row=17, background_bottom=590, path_bottom=590,
     background_seeds=BACKGROUND_SEEDS, room_seeds=ROOM_SEEDS, shore_front=SHORE_FRONT, sky_above=SKY_ABOVE,
-    forest_below=FOREST_BELOW, ledges=LEDGES, air=(150, 120, 1700, 690), crown=(0, 0, 1, 1),
+    forest_below=FOREST_BELOW, ledges=LEDGES, air=(150, 120, 1700, 660), crown=(0, 0, 1, 1),
     mist_band=(0, 0, 1, 1), background_holes=WINDOWS,
-    room_solid=(LANTERN_DOOR, LANTERN_SHELVES, LANTERN_STAIRS),
+    room_solid=(LANTERN_DOOR, LANTERN_SHELVES, LANTERN_WINDOW),
     pieces=PIECES, room_zones=ROOM_ZONES, window_lights=WINDOW_LIGHTS, embers=EMBERS,
     flock_y=None, indoors=True)

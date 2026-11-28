@@ -276,10 +276,11 @@ def _sky_plate(painting: Array, masks: Masks, sails: Array, room: PaintedRoom) -
 
 
 def _night_plate(painting: Array, masks: Masks) -> Array:
-    """Indoors: the night seen through the windows, spread smoothly behind the walls."""
+    """Indoors: the night seen through the windows, spread smoothly behind the walls. With no window,
+    the room covers it all, and the painting itself is kept behind it."""
     known = masks.sky | masks.forest
     if not known.any():
-        raise ValueError("An indoor room needs a window: no background was found")
+        return painting.copy()
     return np.where(known[..., None], painting, smooth_fill(np.where(known[..., None], painting, 0.0), known))
 
 

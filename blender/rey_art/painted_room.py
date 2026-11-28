@@ -163,6 +163,7 @@ class PaintedRoom:
     forest_zones: Sequence[Zone] = ()
     forest_still: Sequence[Outline] = ()
     window_lights: Sequence[Light] = ()
+    cool_lights: Sequence[Light] = ()          # Teal magic glows (a secret door, a crystal key).
     embers: Sequence[Rect] = ()                # Where sparks rise from a fire.
     village_lights: Sequence[Light] = ()
     beams: Sequence[Beam] = ()

@@ -1,7 +1,7 @@
 ; 7 Main House Hall
-; Inside the main house: food and loot, a gallery, and at its end the stairs down to the vault
+; Inside the main house: food and loot, a gallery, and at its end the stairs down to a passage and its trapdoor to the vault
 ; size: 46 x 23 tiles (1.15 x 1.02 screens), world position: x 125, y 110 (tiles)
-; platforms (the landing and steps by the door, shelves, barrel, cupboard, gallery, table, both stairs): LEDGES in blender/rey_art/painted_hall.py
+; platforms (the landing and steps by the door, shelves, barrel, cupboard, gallery, table, mantel, the stairs and the passage): LEDGES in blender/rey_art/painted_hall.py
 ; doors: its only door (columns 0-5) leads out to the Main House: world.json, "doors"
 ; tile legend: docs/GDD.md, section 12
 ##############################################
@@ -20,10 +20,10 @@
 #............................................#
 #............................................#
 #............................................#
-#............................................#
 ####................U.......U................#
-######################################.......#
-######################################.......#
-######################################.......#
-######################################.......#
+##############################...............#
+##############################...............#
+##############################...............#
+##############################...............#
+#########################################....#
 #########################################....#

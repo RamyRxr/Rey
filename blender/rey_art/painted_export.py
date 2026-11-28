@@ -31,6 +31,7 @@ WARM = "#FFB45A"
 COOL = "#A1F2FF"
 MIST = "#7FA9C4"
 EMBER = "#FF9A3C"
+SECRET_GLOW = "#57E6FF"   # Teal magic: a secret door, a crystal key.
 EMBERS = 14
 INDOOR_DUST = 24     # Specks of dust drifting in a room indoors...
 DUST = "#F2C98A"     # ...lit warm by its lamps.
@@ -307,6 +308,7 @@ def _lights(place: Placement, room: PaintedRoom) -> list[dict[str, object]]:
     return [*sun,
             *(_light(place, "forest", FOREST_SCROLL, light, WARM, 0.6) for light in room.village_lights),
             *(_light(place, "gameplay", 1.0, light, WARM, 0.7) for light in room.window_lights),
+            *(_light(place, "gameplay", 1.0, light, SECRET_GLOW, 0.35) for light in room.cool_lights),
             *(_light(place, "gameplay", 1.0, _lamp_glow(lamp), lamp.tint, lamp.flicker) for lamp in room.lamps)]
 
 
