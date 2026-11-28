@@ -1,34 +1,7 @@
 {
-	"bug_nest": {
-		"neighbours": [
-			"elderwood_hollow",
-			"heart_gate"
-		],
-		"rect": [
-			17712.0,
-			2592.0,
-			2880.0,
-			1632.0
-		],
-		"scene": "res://scenes/rooms/bug_nest.tscn"
-	},
-	"deep_elderwood": {
-		"neighbours": [
-			"elderwood_edge",
-			"elderwood_hollow"
-		],
-		"rect": [
-			11952.0,
-			2592.0,
-			2880.0,
-			1632.0
-		],
-		"scene": "res://scenes/rooms/deep_elderwood.tscn"
-	},
 	"elderwood_edge": {
 		"neighbours": [
-			"main_house",
-			"deep_elderwood"
+			"main_house"
 		],
 		"rect": [
 			9072.0,
@@ -37,19 +10,6 @@
 			1632.0
 		],
 		"scene": "res://scenes/rooms/elderwood_edge.tscn"
-	},
-	"elderwood_hollow": {
-		"neighbours": [
-			"deep_elderwood",
-			"bug_nest"
-		],
-		"rect": [
-			14832.0,
-			2592.0,
-			2880.0,
-			1632.0
-		],
-		"scene": "res://scenes/rooms/elderwood_hollow.tscn"
 	},
 	"farmlands": {
 		"neighbours": [
@@ -63,18 +23,6 @@
 			1104.0
 		],
 		"scene": "res://scenes/rooms/farmlands.tscn"
-	},
-	"heart_gate": {
-		"neighbours": [
-			"bug_nest"
-		],
-		"rect": [
-			20592.0,
-			2592.0,
-			1920.0,
-			1632.0
-		],
-		"scene": "res://scenes/rooms/heart_gate.tscn"
 	},
 	"hidden_room": {
 		"neighbours": [

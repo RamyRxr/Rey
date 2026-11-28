@@ -175,23 +175,20 @@ The village is under attack from the start.
 | 5 | Farmlands | Soldiers among the farm |
 | 6 | Main House | The village's main room: Rey fights **Kobo** in front of the main house and takes his key. The path goes on east past the house to the Elderwood |
 | 7 | Main House Hall | Inside the house, through its door: loot and food, a gallery, and at its end the stairs down |
-| 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which Kobo's key opens, to the secret room with the **map piece**, the **first Heart key** and the way out (to be painted) |
+| 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which Kobo's key opens, to the secret room with the **map piece**, the **first Heart key**, and the way out: up the old well, into the Main House's courtyard (to be painted) |
 | 9 | Elderwood Edge | The forest begins: bugs, a tree to climb with a lore tablet |
-| 10 | Deep Elderwood | Bugs |
-| 11 | Elderwood Hollow | Bugs |
-| 12 | Bug Nest | Rey destroys the nest |
-| 13 | Heart Gate | The door to the Heart of the Forest. Rey puts in the first key, gains the high jump and sees the way north. **The demo ends** |
 
-**Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → 7 → 6 → 9 → 10 → 11 → 12 → 13. The hall is entered through the house's door, and left the same way. The storage cellar (4) is a side trip back to the square once Kobo is dead.
+**Taken off the map for now** (2026-11-28), to come back after the player, Kobo and the gameplay are made: Deep Elderwood (bugs), Elderwood Hollow (bugs), the Bug Nest (Rey destroys the nest) and the Heart Gate (Rey puts in the first key, gains the high jump and sees the way north; **the demo ends** there). For now the map ends at the Elderwood Edge.
 
-Rooms 1, 2, 3, 5, 6, 7 and 9 are painted. The others are gray boxes until their paintings exist. The grid files keep their old numbers.
+**Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → the secret room → up the well into 6 → 9. The hall is entered through the house's door; the vault is a one-way drop from it. The storage cellar (4) is a side trip back to the square once Kobo is dead.
+
+Rooms 1 to 3 and 5 to 9 are painted. The Storage Cellar (4) is a gray box until its painting exists, and the secret room is next. The grid files keep their old numbers.
 
 ## 12. Level layout
 
 Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept, and then turned into a tile grid. The HD art of every place is now rendered in Blender from its grid ([visual_plan.md](visual_plan.md), section 13):
 
-- [maps/concepts/](maps/concepts/): the concepts. `NN_place_view.png` is what the player sees, `NN_place_full.png` is the whole place at its real size, and `world_painted.png` shows every place together.
-- [maps/demo_layout.svg](maps/demo_layout.svg): the first ten grids fitted together where they sat in the world. It is older than the split of the West Village, so it doesn't show rooms 1 to 3, 5 and 6 as they are now.
+- [maps/world_map.svg](maps/world_map.svg): every room where it sits in the world, with its exits (yellow) and doors (dashed). `python3 blender/draw_world_map.py` draws it again from `world.json`.
 - [maps/rooms/](maps/rooms/): one grid per place, plus `world.json` (positions and exits), which the Godot builder reads.
 
 ### Look of each place
@@ -203,10 +200,6 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Village Square | Teal dusk, darker: the crystal's cyan glow, the hall's fire, lanterns on a rope, the windmill turning in the mist |
 | Farmlands | Teal dusk with gold in the wheat and hay: a barn, a scarecrow, a pond, an apple tree, the windmill in the mist |
 | Elderwood Edge | Blue-green dusk under great trees: vines, glowing orange mushrooms, far waterfalls |
-| Deep Elderwood | Pink-violet mist, layered firs, glowing fungi |
-| Bug Nest | Dark purple root cave with glowing pink eggs |
-| Elderwood Hollow | To be painted: deeper forest, darker and stranger |
-| Heart Gate | To be painted: an ancient door in a ring of giant roots, its four key slots, and a high wall up to the way north |
 | Main House | Teal dusk after a raid: the village's grandest house with a round glowing window and a closed door, a courtyard with a scaffold, a well, banners and a broken cart, great trees at both ends. Its fires are to be added as moving effects |
 | Main House Hall | Warm amber night inside: a fireplace with a cauldron, a candle chandelier with sausages and herbs, shelves of bread and cheese, a gallery, banners, and stone stairs down into the dark |
 | Vault | A dim, damp cellar: stone pillars, old crates, barrels and jars, two lanterns, the broken ladder hanging under the trapdoor's warm light, and the secret door glowing teal at its edges |
@@ -246,13 +239,9 @@ These were suggested earlier and are open to change:
 | 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands, Elderwood Edge, Main House Hall (door) | The courtyard where Rey fights Kobo, the whole main house with its closed door (up or interact goes in), and the path on east between great trees. Its platforms (gate, fence, cart, low wall, scaffold, well, barrels, balcony, the door's step) are ledges from its painting |
 | 7 | Main House Hall | 46 x 23 | 1.15 x 1 | Main House (door), Vault (stairs) | Its only door with two steps down, shelves, a cupboard and a crate up to the gallery, the table and the mantel, and at its end stairs down to a passage with a trapdoor into the vault. Loot and food. Its platforms are ledges from its painting |
 | 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall (one way, from above), the secret room (secret door) | The trapdoor's broken ladder, the tall shelf, sacks and crates, the table and wall shelf, barrels, and the secret door on the left. None of its platforms reaches back up. Its platforms are ledges from its painting |
-| 9 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House, Deep Elderwood | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
-| 10 | Deep Elderwood | 60 x 34 | 1.5 x 1.5 | Elderwood Edge, Elderwood Hollow | Bugs |
-| 11 | Elderwood Hollow | 60 x 34 | 1.5 x 1.5 | Deep Elderwood, Bug Nest | Bugs |
-| 12 | Bug Nest | 60 x 34 | 1.5 x 1.5 | Elderwood Hollow, Heart Gate | The nest and its bugs |
-| 13 | Heart Gate | 40 x 34 | 1 x 1.5 | Bug Nest | The Heart door, and a high wall up to the way north |
+| 9 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House (the map ends here for now) | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
 
-In total that's about 21 screens of space.
+In total that's about 13 screens of space.
 
 ### Tile legend for the grids
 
