@@ -29,7 +29,7 @@
 			"village_square"
 		],
 		"rect": [
-			1104.0,
+			1152.0,
 			3744.0,
 			1920.0,
 			1104.0
@@ -40,7 +40,8 @@
 		"neighbours": [
 			"farmlands",
 			"elderwood_edge",
-			"main_house_hall"
+			"main_house_hall",
+			"secret_room"
 		],
 		"rect": [
 			5760.0,
@@ -75,9 +76,23 @@
 		],
 		"scene": "res://scenes/rooms/reys_home.tscn"
 	},
+	"secret_room": {
+		"neighbours": [
+			"vault",
+			"main_house"
+		],
+		"rect": [
+			4608.0,
+			6384.0,
+			1920.0,
+			1104.0
+		],
+		"scene": "res://scenes/rooms/secret_room.tscn"
+	},
 	"vault": {
 		"neighbours": [
-			"main_house_hall"
+			"main_house_hall",
+			"secret_room"
 		],
 		"rect": [
 			6528.0,

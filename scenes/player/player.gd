@@ -1,0 +1,479 @@
+class_name Player
+extends CharacterBody2D
+## Rey. His feet are at the node's origin and his body is 96 x 144 px. What he is doing is one state
+## of his StateMachine (scripts/states/); this script holds his numbers and the moves the states share.
+## Hitting with the Blue Dagger fills its charge, which heals him. Every frame he tells the art
+## shaders where he is (the global shader parameter player_position), so plants lean away.
+
+signal charge_changed(charge: int, maximum: int)
+signal died
+
+const SAFE_GROUND_TIME: float = 0.2   ## Standing this long on the ground makes it the safe ground.
+const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so headless tools load this.
+const PLATFORM_LAYER_NUMBER: int = 4   ## Layers.PLATFORM, as a layer number for set_collision_mask_value().
+const LADDER_REACH: Vector2 = Vector2(0.0, -72.0)   ## The point of him that must be on a ladder: his middle.
+const LADDER_TOP_MARGIN: float = 12.0   ## He stops climbing with his middle this far below a ladder's top (px).
+const STRIKE_SHAKE: float = 0.25       ## Camera shake when a strike lands...
+const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
+
+@export_group("Running and jumping")
+@export var run_speed: float = 520.0
+@export var acceleration: float = 4200.0
+@export var friction: float = 5200.0
+@export var air_control: float = 0.75   ## Share of the ground acceleration he has in the air.
+@export var gravity: float = 2600.0
+@export var fall_gravity_scale: float = 1.6
+@export var max_fall_speed: float = 1500.0
+@export var jump_velocity: float = 1060.0   ## About 4.5 tiles high.
+@export var jump_cut: float = 0.45   ## Share of the upward speed kept when jump is let go early.
+@export var coyote_time: float = 0.1
+@export var jump_buffer_time: float = 0.12
+@export var drop_time: float = 0.25   ## Seconds he falls through thin platforms after pressing down.
+@export var water_speed_scale: float = 0.6
+@export_group("Dash and wall")
+@export var dash_speed: float = 1300.0
+@export var dash_time: float = 0.2
+@export var dash_cooldown: float = 0.6
+@export var wall_slide_speed: float = 200.0
+@export var wall_jump_velocity: Vector2 = Vector2(560.0, 980.0)
+@export var wall_jump_lock: float = 0.15   ## Seconds his push away from the wall can't be steered back.
+@export var wall_grace: float = 0.1   ## Jump this soon after leaving a wall still jumps off it.
+@export var climb_speed: float = 380.0   ## Up and down a ladder (px/s).
+@export var climb_pull: float = 12.0     ## How fast he is drawn to a ladder's middle (per second).
+@export var ladder_regrab: float = 0.3   ## After jumping off a ladder, he can't grab one again for this long.
+@export_group("Blue Dagger")
+@export var combo_window: float = 0.35   ## Strike again within this long to go on with the combo.
+@export var pogo_velocity: float = 950.0
+@export var strike_recoil: float = 260.0   ## How far a side strike that lands pushes him back (px/s).
+@export var charge_max: int = 99
+@export var charge_per_hit: int = 11
+@export var heal_cost: int = 33
+@export var heal_amount: int = 1
+@export var heal_time: float = 0.9
+@export_group("Being hurt")
+@export var invincible_time: float = 1.3
+@export var hurt_time: float = 0.25
+@export var hurt_knockback: Vector2 = Vector2(520.0, 520.0)
+@export var hurt_freeze: float = 0.12
+@export var strike_freeze: float = 0.035
+@export var death_time: float = 0.9
+
+var facing: float = 1.0
+var charge: int = 0
+var is_returning_from_hazard: bool = false
+var _coyote_timer: float = 0.0
+var _jump_buffer_timer: float = 0.0
+var _is_jump_pending: bool = false
+var _drop_timer: float = 0.0
+var _dash_cooldown_timer: float = 0.0
+var _has_air_dash: bool = true
+var _wall_lock_timer: float = 0.0
+var _wall_grace_timer: float = 0.0
+var _last_wall_side: float = 1.0
+var _invincible_timer: float = 0.0
+var _combo_step: int = 0
+var _combo_timer: float = 0.0
+var _is_in_water: bool = false
+var _safe_ground: Vector2 = Vector2.ZERO
+var _safe_timer: float = 0.0
+var _fall_speed: float = 0.0   ## How fast he was falling just before this frame's move.
+var _freeze_until: int = 0     ## When the current freeze ends (ms of real time).
+var _is_climbing: bool = false
+var _ladder_lock_timer: float = 0.0
+
+@onready var health: HealthComponent = $Health
+@onready var hurtbox: HurtboxComponent = $Hurtbox
+@onready var strike: PlayerStrike = $Strike
+@onready var look: PlayerLook = $Look
+@onready var camera: PlayerCamera = $Camera
+@onready var states: StateMachine = $StateMachine
+
+
+func _ready() -> void:
+	hurtbox.collision_layer = Layers.PLAYER_HURTBOX
+	hurtbox.collision_mask = Layers.HAZARD
+	strike.collision_layer = Layers.PLAYER_HITBOX
+	strike.collision_mask = Layers.ENEMY_HURTBOX | Layers.HAZARD
+	hurtbox.hurt.connect(_on_hurt)
+	hurtbox.body_entered.connect(_on_hazard)
+	hurtbox.set_deferred("monitoring", true)   # It watches for thorns.
+	strike.landed.connect(_on_strike_landed)
+	_safe_ground = global_position
+	states.setup(self)
+
+
+func _physics_process(delta: float) -> void:
+	_update_timers(delta)
+	_drop_through()
+	states.physics_update(delta)
+	_fall_speed = velocity.y
+	move_and_slide()
+	_remember_safe_ground(delta)
+	RenderingServer.global_shader_parameter_set("player_position", global_position)
+
+
+# --- Called by the world ------------------------------------------------------------------------
+
+## Keeps the camera inside a room (pixels): it glides there, or snaps when is_glide is false.
+func set_camera_limits(limits: Rect2i, is_glide: bool = false) -> void:
+	camera.set_limits(limits, is_glide)
+
+
+## False while he is hurt or dying: doors and save points ignore him then.
+func can_use_doors() -> bool:
+	return not states.is_in(&"Hurt") and not states.is_in(&"Death") and not health.is_dead()
+
+
+## Called by WaterSurface: wading is slower.
+func set_in_water(is_in_water: bool) -> void:
+	_is_in_water = is_in_water
+
+
+## Back on his feet at a save point: full health, an empty charge, standing.
+func respawn(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	_safe_ground = at
+	health.refill()
+	_set_charge(0)
+	_invincible_timer = 0.0
+	hurtbox.is_invincible = false
+	is_returning_from_hazard = false
+	look.reset()
+	states.change(&"Idle")
+	camera.reset_smoothing()   # No glide from where he fell.
+
+
+# --- Movement, used by the states ----------------------------------------------------------------
+
+func move_input() -> float:
+	return Input.get_axis("move_left", "move_right")
+
+
+func apply_gravity(delta: float) -> void:
+	if is_on_floor():
+		return
+	var pull: float = gravity * (fall_gravity_scale if velocity.y > 0.0 else 1.0)
+	velocity.y = minf(velocity.y + pull * delta, max_fall_speed)
+
+
+func run(delta: float) -> void:
+	var direction: float = move_input()
+	if _wall_lock_timer > 0.0:
+		return
+	var top_speed: float = run_speed * (water_speed_scale if _is_in_water else 1.0)
+	var control: float = 1.0 if is_on_floor() else air_control
+	if is_zero_approx(direction):
+		velocity.x = move_toward(velocity.x, 0.0, friction * control * delta)
+		return
+	velocity.x = move_toward(velocity.x, direction * top_speed, acceleration * control * delta)
+	if not states.is_in(&"Attack"):   # He keeps facing the way he strikes.
+		face(signf(direction))
+
+
+func face(direction: float) -> void:
+	if not is_zero_approx(direction):
+		facing = signf(direction)
+		look.set_facing(facing)
+
+
+## True (and the jump is used up) if jump was pressed just now, or a moment ago, while he could jump.
+func try_jump() -> bool:
+	if _jump_buffer_timer <= 0.0 or _coyote_timer <= 0.0:
+		return false
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	_is_jump_pending = true
+	return true
+
+
+## True once after try_jump(): the Jump state then gives him the jump's speed.
+func take_jump() -> bool:
+	var was_pending: bool = _is_jump_pending
+	_is_jump_pending = false
+	return was_pending
+
+
+func land() -> void:
+	reset_air_dash()
+	look.land(_fall_speed)
+
+
+func reset_air_dash() -> void:
+	_has_air_dash = true
+
+
+# --- Wall ---------------------------------------------------------------------------------------
+
+func can_wall_slide() -> bool:
+	var game: Node = get_node_or_null(GAME_STATE)
+	var has_wall_jump: bool = game != null and bool(game.get("has_wall_jump"))
+	if not has_wall_jump or is_on_floor() or not is_on_wall() or velocity.y < 0.0:
+		return false
+	return signf(move_input()) == -wall_side()
+
+
+## True if he has run into a wall in front of him (not one behind him he is leaving).
+func is_against_wall_ahead() -> bool:
+	return is_on_wall() and signf(get_wall_normal().x) == -facing
+
+
+## Which way is away from the wall he touches: 1 (right) or -1 (left).
+func wall_side() -> float:
+	return signf(get_wall_normal().x)
+
+
+## Called while he slides down a wall, so a jump just after he lets go still kicks off it.
+func touch_wall() -> void:
+	_wall_grace_timer = wall_grace
+	_last_wall_side = wall_side()
+
+
+## True (and the wall jump is used up) if jump is pressed just after he left a wall.
+func try_late_wall_jump() -> bool:
+	if _wall_grace_timer <= 0.0 or not Input.is_action_just_pressed("jump"):
+		return false
+	_wall_grace_timer = 0.0
+	wall_jump(_last_wall_side)
+	return true
+
+
+func wall_jump(away: float = 0.0) -> void:
+	if is_zero_approx(away):
+		away = wall_side()
+	velocity = Vector2(away * wall_jump_velocity.x, -wall_jump_velocity.y)
+	face(away)
+	_wall_lock_timer = wall_jump_lock
+
+
+# --- Ladders ------------------------------------------------------------------------------------
+
+## The ladder he is on (its rectangle, world px), or an empty Rect2 if there is none.
+func ladder_rect() -> Rect2:
+	var query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
+	query.position = global_position + LADDER_REACH
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	query.collision_mask = Layers.LADDER
+	for found: Dictionary in get_world_2d().direct_space_state.intersect_point(query, 1):
+		var ladder: Area2D = found.get("collider") as Area2D
+		var shape: CollisionShape2D = ladder.get_node_or_null("Shape") as CollisionShape2D if ladder != null else null
+		var box: RectangleShape2D = shape.shape as RectangleShape2D if shape != null else null
+		if box != null:
+			return Rect2(shape.global_position - box.size / 2.0, box.size)
+	return Rect2()
+
+
+## The middle of the ladder he is on (x, world px), or NAN if there is none.
+func ladder_x() -> float:
+	var ladder: Rect2 = ladder_rect()
+	return NAN if not ladder.has_area() else ladder.get_center().x
+
+
+## Up (or down, standing on it) on a ladder starts climbing it.
+func wants_climb() -> bool:
+	if _ladder_lock_timer > 0.0 or Input.is_action_pressed("attack") or is_nan(ladder_x()):
+		return false
+	return Input.is_action_pressed("up") or (Input.is_action_pressed("down") and not is_on_floor())
+
+
+func set_climbing(is_climbing: bool) -> void:
+	_is_climbing = is_climbing
+
+
+func jump_off_ladder() -> void:
+	_is_jump_pending = true
+	_coyote_timer = 0.0
+	_ladder_lock_timer = ladder_regrab
+
+
+# --- Dash ---------------------------------------------------------------------------------------
+
+func wants_dash() -> bool:
+	if not Input.is_action_just_pressed("roll") or _dash_cooldown_timer > 0.0:
+		return false
+	return is_on_floor() or _has_air_dash
+
+
+func start_dash(may_turn: bool = true) -> void:
+	if may_turn:
+		face(move_input())
+	if not is_on_floor():
+		_has_air_dash = false
+	_dash_cooldown_timer = dash_cooldown
+	look.set_dashing(true)
+
+
+func end_dash() -> void:
+	look.set_dashing(false)
+
+
+# --- The Blue Dagger ----------------------------------------------------------------------------
+
+func wants_attack() -> bool:
+	return Input.is_action_just_pressed("attack")
+
+
+func attack_direction() -> Vector2:
+	if Input.is_action_pressed("up"):
+		return Vector2.UP
+	if Input.is_action_pressed("down") and not is_on_floor():
+		return Vector2.DOWN
+	return Vector2(facing, 0.0)
+
+
+## Starts a strike that way, and how long it lasts. Side strikes go round the 3-hit combo.
+func start_strike(direction: Vector2) -> float:
+	var step: int = 0
+	if is_zero_approx(direction.y):
+		_combo_step = (_combo_step % 3) + 1 if _combo_timer > 0.0 else 1
+		step = _combo_step
+		if step == 3:
+			velocity.x += facing * strike.final_lunge
+	look.show_slash(direction, step == 3)
+	return strike.start(direction, step)
+
+
+func update_strike(elapsed: float) -> void:
+	strike.update(elapsed)
+
+
+func end_strike() -> void:
+	strike.stop()
+	_combo_timer = combo_window
+
+
+func strike_has_bounced() -> bool:
+	return strike.has_bounced
+
+
+func pogo() -> void:
+	velocity.y = -pogo_velocity
+	reset_air_dash()
+	_dash_cooldown_timer = 0.0
+
+
+func _on_strike_landed(_hurtbox_hit: HurtboxComponent, direction: Vector2) -> void:
+	_set_charge(charge + charge_per_hit)
+	freeze(strike_freeze)
+	camera.shake(STRIKE_SHAKE)
+	if is_zero_approx(direction.y):
+		velocity.x -= direction.x * strike_recoil
+
+
+# --- Healing ------------------------------------------------------------------------------------
+
+func can_heal() -> bool:
+	return charge >= heal_cost and not health.is_full()
+
+
+func set_healing(is_healing: bool) -> void:
+	look.set_healing(is_healing)
+
+
+func heal_once() -> void:
+	health.heal(heal_amount)
+	_set_charge(charge - heal_cost)
+	look.flash_heal()
+
+
+func _set_charge(value: int) -> void:
+	charge = clampi(value, 0, charge_max)
+	charge_changed.emit(charge, charge_max)
+
+
+# --- Being hurt ---------------------------------------------------------------------------------
+
+func _on_hurt(from: HitboxComponent) -> void:
+	var push: float = signf(global_position.x - from.global_position.x)
+	_get_hurt(push if not is_zero_approx(push) else -facing)
+
+
+## Thorns: they hurt, and put him back on the last safe ground.
+func _on_hazard(_body: Node2D) -> void:
+	if states.is_in(&"Death") or is_returning_from_hazard:
+		return
+	is_returning_from_hazard = true
+	if _invincible_timer <= 0.0:
+		health.take_damage(1)
+	_get_hurt(-facing)
+
+
+func _get_hurt(push: float) -> void:
+	if states.is_in(&"Death"):
+		return
+	velocity = Vector2(push * hurt_knockback.x, -hurt_knockback.y)
+	_invincible_timer = invincible_time
+	hurtbox.is_invincible = true
+	_combo_step = 0
+	freeze(hurt_freeze)
+	camera.shake(HURT_SHAKE)
+	look.hurt()
+	states.change(&"Hurt")
+
+
+func return_to_safe_ground() -> void:
+	is_returning_from_hazard = false
+	global_position = _safe_ground
+	velocity = Vector2.ZERO
+	look.fade_in()
+
+
+func on_death_started() -> void:
+	hurtbox.is_invincible = true
+	look.die()
+
+
+## Called by the Death state once he has faded: the world brings him back.
+func finish_dying() -> void:
+	died.emit()
+
+
+## Stops the game for a moment, so a hit is felt. Freezes that overlap end at the latest one's end.
+func freeze(seconds: float) -> void:
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	_freeze_until = maxi(_freeze_until, until)
+	Engine.time_scale = 0.0
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	if until >= _freeze_until:   # Only the freeze that ends last lets time run again.
+		Engine.time_scale = 1.0
+
+
+# --- Timers -------------------------------------------------------------------------------------
+
+func _update_timers(delta: float) -> void:
+	_coyote_timer = coyote_time if is_on_floor() else maxf(0.0, _coyote_timer - delta)
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_timer = jump_buffer_time
+	else:
+		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
+	if is_on_floor():
+		_has_air_dash = true   # Whatever he was doing when he landed.
+	_wall_lock_timer = maxf(0.0, _wall_lock_timer - delta)
+	_wall_grace_timer = maxf(0.0, _wall_grace_timer - delta)
+	_ladder_lock_timer = maxf(0.0, _ladder_lock_timer - delta)
+	_combo_timer = maxf(0.0, _combo_timer - delta)
+	if _invincible_timer > 0.0:
+		_invincible_timer -= delta
+		look.set_blinking(_invincible_timer > 0.0 and not states.is_in(&"Death"))
+		if _invincible_timer <= 0.0:
+			hurtbox.is_invincible = false
+
+
+## Pressing down on a thin platform drops him through it.
+func _drop_through() -> void:
+	if is_on_floor() and Input.is_action_just_pressed("down") and not states.is_in(&"Attack"):
+		_drop_timer = drop_time
+	_drop_timer = maxf(0.0, _drop_timer - get_physics_process_delta_time())
+	set_collision_mask_value(PLATFORM_LAYER_NUMBER, _drop_timer <= 0.0 and not _is_climbing)
+
+
+## The last place he stood a while on, for thorns to put him back on.
+func _remember_safe_ground(delta: float) -> void:
+	if not is_on_floor() or is_returning_from_hazard or not hurtbox.get_overlapping_bodies().is_empty():
+		_safe_timer = 0.0
+		return
+	_safe_timer += delta
+	if _safe_timer >= SAFE_GROUND_TIME:
+		_safe_ground = global_position

@@ -45,7 +45,7 @@ No magic numbers: tunable values are `@export` vars or named constants.
 
 ## Architecture
 - **Autoloads** (global singletons, in `scripts/autoload/`): `GameState` (abilities, upgrades, flags), `SaveManager` (save/load to `user://`), `AudioManager` (buses Master/Music/SFX), `SceneManager` (room loading and fades). Do not give an autoload a `class_name`.
-- **Player** uses a state machine: Idle, Run, Jump, Fall, WallSlide, Roll, Attack, Hurt. One script per state in `scripts/states/`.
+- **Player** uses a state machine: Idle, Run, Jump, Fall, WallSlide, Dash, Attack, Hurt, Heal, Death, Climb. One script per state in `scripts/states/`.
 - **Combat** uses reusable components in `scripts/components/`: HealthComponent, HitboxComponent, HurtboxComponent.
 - Prefer signals over direct references between unrelated nodes. Prefer composition (child component nodes) over deep inheritance.
 

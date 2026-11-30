@@ -286,6 +286,7 @@ def _manifest(out: Export, view: RoomView) -> dict[str, object]:
         "flocks": [{"layer": "sky", "y": room.flock_y, "every": 18.0, "count": 5}]
         if room.flock_y and not room.indoors else [],
         "ledges": [[list(place.tiles(x, y)) for x, y in ledge] for ledge in room.ledges],
+        "ladders": [_rect(place, area) for area in room.ladders],
     }
 
 

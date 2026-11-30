@@ -31,7 +31,8 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33}
+MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33,
+               "secret_room": 16, "hidden_room": 35}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -295,6 +296,13 @@ class WorldTests(unittest.TestCase):
             text = (self.folder / room["file"]).read_text(encoding="utf-8")
             self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
 
+    def test_the_cellar_ladder_ends_under_the_square_s_trapdoor(self) -> None:
+        cellar = ROOMS["hidden_room"]
+        place = Placement.for_room(cellar, view_of(cellar))
+        top = self.rooms["hidden_room"]["world_y"] + place.tiles(0.0, cellar.ladders[0][1])[1]
+        trapdoor_bottom = self.rooms["village_square"]["world_y"] + 20   # Its D tiles are row 19.
+        self.assertAlmostEqual(top, trapdoor_bottom, delta=0.1)
+
     def test_doors_lead_into_a_room_that_has_a_door_back(self) -> None:
         for room in self.rooms.values():
             for door in room.get("doors", []):
@@ -304,6 +312,8 @@ class WorldTests(unittest.TestCase):
                 target = self.rooms[door["target"]]
                 x, y = (value / 16.0 for value in door["target_position"])
                 self.assertTrue(0 < x < target["width"] and 0 < y < target["height"], (room["key"], door["target"]))
+                if door.get("one_way", False):   # A way out that doesn't lead back (the well).
+                    continue
                 backs = [other["target"] for other in target.get("doors", [])]
                 self.assertIn(room["key"], backs, (room["key"], door["target"]))
 

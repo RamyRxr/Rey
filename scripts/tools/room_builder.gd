@@ -70,7 +70,7 @@ const MARKERS: Dictionary = {
 	"R": "PlayerStart", "S": "SavePoint", "N": "Villager", "F": "Farmer", "E": "WalkerBug",
 	"V": "FlyerBug", "B": "BugNest", "W": "WallJumpPickup", "U": "Upgrade", "M": "MapPiece",
 	"L": "LoreTablet", "O": "Lookout", "P": "WallJumpGate", "s": "WalkerSoldier",
-	"g": "RangedSoldier", "K": "Kobo", "H": "HeartDoor",
+	"g": "RangedSoldier", "K": "Kobo", "H": "HeartDoor", "T": "TrainingDummy",
 }
 ## Markers and tiles of the attack on the village. The demo starts during the attack, so they are shown.
 const ATTACK_ONLY: String = "sgKf"
@@ -310,6 +310,8 @@ func _add_painted_parts(room_root: Node2D, key: String) -> bool:
 	if ledges == null:
 		return false
 	room_root.add_child(ledges)
+	if not (manifest.get("ladders", []) as Array).is_empty():
+		room_root.add_child(PAINTED_BUILDER.ladders(manifest))
 	room_root.set_meta("is_painted", true)
 	return true
 

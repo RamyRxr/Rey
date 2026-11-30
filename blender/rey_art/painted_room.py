@@ -164,6 +164,7 @@ class PaintedRoom:
     forest_still: Sequence[Outline] = ()
     window_lights: Sequence[Light] = ()
     cool_lights: Sequence[Light] = ()          # Teal magic glows (a secret door, a crystal key).
+    ladders: Sequence[Rect] = ()               # Ladders Rey climbs; a top above 0 goes on up out of the room.
     embers: Sequence[Rect] = ()                # Where sparks rise from a fire.
     village_lights: Sequence[Light] = ()
     beams: Sequence[Beam] = ()

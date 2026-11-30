@@ -319,7 +319,7 @@ After Ramy compared it with screenshots of both games, Rey's Home took on more o
 - `blender/rey_art/ink.py` holds the materials and `shapes.py` the shapes. `trees.py` builds the trees (the climbing tree, willow, broadleaf trees and distant firs), and `village_parts.py` the West Village's other pieces (huts, jetty, boat, fence, lantern, swing, signpost, windmill). `home_sprites.py` holds the moving sprites. `home_common.py` holds the room's shared settings and materials, `home_layers.py` its background and foreground layers, and `home_stage.py` its gameplay layer.
 - `blender/build_reys_home.py` renders the layers, the moving sprites and `layers.json` in about 10 seconds. With `--preview CAMERA_X` it renders one stacked screen to `blender/build/reys_home_preview.png` for quick checks.
 - Besides its layers, `layers.json` now lists extras that Godot builds (`scripts/tools/room_life_builder.gd`):
-  - **props**: sprites placed many times that sway in the wind (grass tufts, reeds, flowers), hang and swing (willow fronds, moss, vines, the rope swing), rustle (the big tree's crown) or turn (the windmill's sails). The box player pushes plants aside as he passes, through the global shader parameter `player_position` (`assets/shaders/wind_sway.gdshader`).
+  - **props**: sprites placed many times that sway in the wind (grass tufts, reeds, flowers), hang and swing (willow fronds, moss, vines, the rope swing), rustle (the big tree's crown) or turn (the windmill's sails). Rey pushes plants aside as he passes, through the global shader parameter `player_position` (`assets/shaders/wind_sway.gdshader`).
   - **lights**: soft additive glows on windows, lanterns (flickering) and the sun. **beams**: slow-breathing light shafts.
   - **emitters**: chimney smoke, floating motes, falling leaves and drifting mist.
   - **water**: a `WaterSurface` (`assets/shaders/water.gdshader`) drawn over whoever wades in. It slows the player and splashes and ripples when the player or a frog goes in.
@@ -333,13 +333,13 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 ```
 
 **Result (2026-11-21)**
-- Rey's Home runs in `scenes/main.tscn` with the temporary box player and everything above moving. Captures are in `docs/visual/reys_home/`.
+- Rey's Home runs in `scenes/main.tscn` with Rey and everything above moving. Captures are in `docs/visual/reys_home/`.
 - It runs at the same frame rate as the map explorer under the capture tool.
 - The art is about 1 MB.
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Eight rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault and Elderwood Edge.
+Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
@@ -405,6 +405,10 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 - Indoors with no window: the whole painting is the room (its night plate is the painting itself). Its lanterns and the broken ladder hang in front of the wall and swing; the chain, the roots and the cobwebs sway. The secret door glows teal (`cool_lights`).
 - Rey drops in from the hall's trapdoor. No platform reaches back up to it (a headless check jumps from every spot: his feet never come within 7 tiles of the ceiling). The way on is the secret door on the left, to the secret room once it is painted.
 - The climbs: the tall shelf, the sacks and crates, the table to the wall shelf, a barrel and a crate, and the barrels by the far wall.
+
+**Secret Room** (`blender/paintings/secret_room.png`) and **Storage Cellar** (`blender/paintings/hidden_room.png`), indoors with no window like the Vault
+- The Secret Room's map piece and Heart key float (a `bob` piece each) in the pedestal's teal glow; the well's bucket swings on its long chain; the braziers' fire, the banners and the vines move.
+- The Storage Cellar's ladder is a `ladder` (`PaintedRoom.ladders`, exported to `layers.json` and built as an area): Rey climbs it with up and down (the Climb state). It goes on up the shaft to the square's trapdoor. Its lanterns swing; the hams, onions and fish sway.
 
 **Elderwood Edge** (`blender/paintings/elderwood_edge.png`, 1672 x 941)
 - The first room taller than one screen (60 x 34 tiles). Its Blender video pans from the top left to the bottom right.

@@ -64,8 +64,8 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | Rooms | 13 hand-built rooms joined into one seamless world: places the player moves through, indoors or outdoors (see section 11) |
 | Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack by the uncle's army |
 | Weapon | The Blue Dagger, with a 3-hit combo |
-| Healing | Blue Dagger healing, with limited charges |
-| Save point | Refills the healing charges |
+| Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) |
+| Save point | Heals Rey, and is where he comes back after he dies |
 | Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room |
 | Enemies | 3 types: walker, flyer, ranged. Bugs in the forest, the uncle's soldiers in the village (which type is which is still open) |
 | Boss | Kobo, the commander of the army attacking the village, with 3 phases |
@@ -110,7 +110,30 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 - **Who:** the hero, 18. He remembers nothing from before he was 12.
 - **Wants:** to find out who he is, and to protect the villages.
 - **Weapon:** the Blue Dagger, with a 3-hit combo. He wears a key around his neck.
-- **Look:** to be designed later (tasks 35 and 36).
+- **Look:** to be designed later (tasks 35 and 36). Until his sprites exist he is a dark box with eyes.
+
+#### Rey's moves (from 2026-11-28)
+
+Rey moves and fights like a Hollow Knight-style character, with four choices of our own: a dash, a 3-hit combo, the Blue Dagger's charge for healing, and coming back at the save point. The numbers are `@export` values on `scenes/player/player.gd` and `player_strike.gd`, to tune by playing (task 71).
+
+| Move | Key (keyboard / gamepad) | How it works |
+| --- | --- | --- |
+| Run | A, D / left stick | 520 px/s (about 11 tiles a second), quick to start and stop; a little less control in the air |
+| Jump | Space / A | About 4.5 tiles high (1.5 times his height). Letting go early cuts it short. Coyote time 0.1 s, jump buffer 0.12 s. He falls faster than he rises, up to 1500 px/s |
+| Drop | S / down | Through a thin platform he stands on |
+| Dash | L or Shift / B or the right trigger | A quick dash of about 6 tiles in 0.2 s, along the ground or through the air (once per jump), with no gravity while it lasts and no invincibility. 0.6 s before the next |
+| Attack | J / X | Two quick slashes, then a stronger thrust (2 damage) that lunges forward, if pressed again within 0.35 s. Pressing during the end of a strike queues the next. He can move while striking, and a strike that lands pushes him back a little |
+| Up and down strikes | W or S with J | Up, or down in the air. A downward strike that hits an enemy or thorns bounces him up (a pogo), and gives back his air dash |
+| Heal | Q / the left shoulder button, held | Standing still, each 0.9 s held spends 33 of the Blue Dagger's charge (out of 99) and heals 1 mask. Each hit on an enemy adds 11, so three hits pay for one heal |
+| Look | Hold W or S, standing still | The camera looks up or down after 0.4 s. Running, it leans the way he runs |
+
+- **Health:** 5 masks. Most hits take 1.
+- **Hurt:** knocked back, a short freeze (0.12 s) and a camera shake, then 1.3 s of blinking in which he can't be hurt. A strike that lands freezes the game for 0.035 s, so the hit is felt.
+- **Thorns:** take a mask and put him back on the last ground he stood on.
+- **Death:** he fades, and comes back at the last save point he touched (healed, with an empty charge), or at his start if he hasn't touched one. Touching a save point heals him.
+- **Wall slide and wall jump:** locked until the first Heart key (`GameState.has_wall_jump`). Pressing into a wall in the air, he slides down it at 200 px/s; jump kicks off it, up and away. Run the game with `godot --path . -- --wall-jump` to try them early.
+- **The HUD** shows the masks and, beside them, the Blue Dagger's charge as a round vessel with a line for each heal it can pay for.
+- **Practice dummies** (the grid's `T`, two in Village Lane) take hits and fill the charge, for tuning; they go once the real enemies come.
 
 ### Kobo (boss)
 
@@ -176,13 +199,14 @@ The village is under attack from the start.
 | 6 | Main House | The village's main room: Rey fights **Kobo** in front of the main house and takes his key. The path goes on east past the house to the Elderwood |
 | 7 | Main House Hall | Inside the house, through its door: loot and food, a gallery, and at its end the stairs down |
 | 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which Kobo's key opens, to the secret room with the **map piece**, the **first Heart key**, and the way out: up the old well, into the Main House's courtyard (to be painted) |
-| 9 | Elderwood Edge | The forest begins: bugs, a tree to climb with a lore tablet |
+| 9 | Secret Room | Behind the secret door: the **map piece** and the **first Heart key** float over a glowing pedestal; the old well is the way out, up into the Main House's courtyard |
+| 10 | Elderwood Edge | The forest begins: bugs, a tree to climb with a lore tablet |
 
 **Taken off the map for now** (2026-11-28), to come back after the player, Kobo and the gameplay are made: Deep Elderwood (bugs), Elderwood Hollow (bugs), the Bug Nest (Rey destroys the nest) and the Heart Gate (Rey puts in the first key, gains the high jump and sees the way north; **the demo ends** there). For now the map ends at the Elderwood Edge.
 
-**Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → the secret room → up the well into 6 → 9. The hall is entered through the house's door; the vault is a one-way drop from it. The storage cellar (4) is a side trip back to the square once Kobo is dead.
+**Main route:** 1 → 2 → 3 → 5 → 6 → 7 → 8 → 9 → up the well into 6 → 10. The hall is entered through the house's door; the vault is a one-way drop from it. The storage cellar (4) is a side trip back to the square once Kobo is dead.
 
-Rooms 1 to 3 and 5 to 9 are painted. The Storage Cellar (4) is a gray box until its painting exists, and the secret room is next. The grid files keep their old numbers.
+All 10 rooms are painted. The grid files keep their old numbers.
 
 ## 12. Level layout
 
@@ -203,7 +227,8 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Main House | Teal dusk after a raid: the village's grandest house with a round glowing window and a closed door, a courtyard with a scaffold, a well, banners and a broken cart, great trees at both ends. Its fires are to be added as moving effects |
 | Main House Hall | Warm amber night inside: a fireplace with a cauldron, a candle chandelier with sausages and herbs, shelves of bread and cheese, a gallery, banners, and stone stairs down into the dark |
 | Vault | A dim, damp cellar: stone pillars, old crates, barrels and jars, two lanterns, the broken ladder hanging under the trapdoor's warm light, and the secret door glowing teal at its edges |
-| Storage Cellar | Warm stone cellar lit by a lantern |
+| Storage Cellar | A warm, full storeroom: shelves of jars, cheese and bread, hams and onions, barrels, crates and a loft, lanterns, and the ladder up to the trapdoor's light |
+| Secret Room | A still, sacred chamber: the pedestal's teal glow, braziers, old banners, and moonlight down the old well |
 
 ### Design rules
 
@@ -211,7 +236,7 @@ The movement spec (phase 06) isn't written yet, so the layout assumes the follow
 
 - A design tile is 16 units in the grids and 48 px in the game, and one screen is 40 x 22.5 tiles (1920 x 1080 px).
 - Rey is 2 x 3 tiles, and every passage is at least 4 tiles tall.
-- Rey jumps up to 4 tiles high and across gaps of up to 6 tiles (the temporary box player jumps 4.5 tiles).
+- Rey jumps about 4.5 tiles high and across gaps of up to 6 tiles (more with the dash).
 - The wall jump lets Rey climb a single wall. He gets it at the very end of the demo, so no room needs it yet.
 - Thin platforms can be jumped up through from below, and dropped through by pressing down.
 - Hills and curves become slope tiles, so Rey can walk up them.
@@ -234,14 +259,15 @@ These were suggested earlier and are open to change:
 | 1 | Rey's Home | 60 x 23 | 1.5 x 1 | Village Lane (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a swing, fungi and two branches to climb on the big tree, and the way east under a rock overhang. Its jetty, boat and tree platforms are ledges from its painting ([visual_plan.md](visual_plan.md), section 15) |
 | 2 | Village Lane | 60 x 23 | 1.5 x 1 | Rey's Home, Village Square | The 4 villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. Its platforms are ledges from its painting |
 | 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The save crystal, the hall with a locked trapdoor, the watchtower, 3 soldiers and 2 archers. Its platforms are ledges from its painting |
-| 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square | Loot, food and a few enemies |
+| 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square (its trapdoor, locked until Kobo is dead) | The ladder up to the trapdoor (Rey climbs it), shelves of food, sacks, barrels and crates up to a loft. Loot, food and a few enemies |
 | 5 | Farmlands | 60 x 23 | 1.5 x 1 | Village Square, Main House | The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree to climb, soldiers. Its platforms are ledges from its painting |
 | 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands, Elderwood Edge, Main House Hall (door) | The courtyard where Rey fights Kobo, the whole main house with its closed door (up or interact goes in), and the path on east between great trees. Its platforms (gate, fence, cart, low wall, scaffold, well, barrels, balcony, the door's step) are ledges from its painting |
 | 7 | Main House Hall | 46 x 23 | 1.15 x 1 | Main House (door), Vault (stairs) | Its only door with two steps down, shelves, a cupboard and a crate up to the gallery, the table and the mantel, and at its end stairs down to a passage with a trapdoor into the vault. Loot and food. Its platforms are ledges from its painting |
-| 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall (one way, from above), the secret room (secret door) | The trapdoor's broken ladder, the tall shelf, sacks and crates, the table and wall shelf, barrels, and the secret door on the left. None of its platforms reaches back up. Its platforms are ledges from its painting |
-| 9 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House (the map ends here for now) | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
+| 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall (one way, from above), the Secret Room (secret door) | The trapdoor's broken ladder, the tall shelf, sacks and crates, the table and wall shelf, barrels, and the secret door on the left. None of its platforms reaches back up. Its platforms are ledges from its painting |
+| 9 | Secret Room | 40 x 23 | 1 x 1 | Vault (secret door), Main House (one way, up the well) | The pedestal with the map piece and the first Heart key, braziers, crates and chests, and the well |
+| 10 | Elderwood Edge | 60 x 34 | 1.5 x 1.5 | Main House (the map ends here for now) | The path steps down to the east: a hollow log, a thorn pit with a log bridge, a huge tree to climb with a lore tablet near its top, a clearing, 3 walker bugs and 1 flyer. Its platforms are ledges from its painting |
 
-In total that's about 13 screens of space.
+In total that's about 14 screens of space.
 
 ### Tile legend for the grids
 
@@ -256,6 +282,7 @@ In total that's about 13 screens of space.
 | `X` | Breakable wall (secret) | `s` | Walker soldier (attack only) |
 | `f` | Fire wall (attack only) | `g` | Ranged soldier (attack only) |
 | `K` | Kobo | `B` | Bug nest |
+| `T` | Practice dummy (for now) | | |
 | `W` | Wall jump | `U` | Upgrade |
 | `M` | Map piece | `L` | Lore tablet spot |
 | `O` | Lookout | `P` | Needs the high jump |
@@ -284,7 +311,7 @@ The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts
   - **Only the map:** K hides or shows the text and the ghost.
   - **Zoom:** the mouse wheel.
   - **Quit:** Esc.
-- `scenes/main.tscn`: the entry scene (F5). For now it starts in Rey's Home with a temporary box player: A and D or the arrow keys run, Space jumps (hold it to jump higher). The room Rey is in and its neighbours are loaded and placed where they are in the world, so he walks from one into the next. Rooms further away are loaded ahead of time in the background and freed once he has left them behind. The camera glides into each new room, and its backgrounds fade in as the last ones fade out.
+- `scenes/main.tscn`: the entry scene (F5). It starts in Rey's Home with Rey (`scenes/player/`; his keys are in section 8, Rey's moves). The room Rey is in and its neighbours are loaded and placed where they are in the world, so he walks from one into the next. Rooms further away are loaded ahead of time in the background and freed once he has left them behind. The camera glides into each new room, and its backgrounds fade in as the last ones fade out.
 - The moving parts of a room's art (swaying plants, lights, smoke, water, animals) come from the extras in its `layers.json`, added by `scripts/tools/room_life_builder.gd` ([visual_plan.md](visual_plan.md), section 14).
 - `assets/tiles/graybox_tileset.tres`: the gray-box tiles. Ground and slopes collide on physics layer 1, thorns on layer 2, and thin platforms (`=` and the painted rooms' ledges) on layer 4, which Rey can drop through by pressing down. The exits watch layer 3, which is for the player.
 

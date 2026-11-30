@@ -96,6 +96,31 @@ static func ledges(manifest: Dictionary, folder: String) -> StaticBody2D:
 	return body
 
 
+## The ladders along the manifest's "ladders" ([x, y, width, height] in tiles): areas Rey climbs in.
+static func ladders(manifest: Dictionary) -> Node2D:
+	var group: Node2D = Node2D.new()
+	group.name = "Ladders"
+	var count: int = 0
+	for rect: Array in manifest.get("ladders", []):
+		var area: Area2D = Area2D.new()
+		area.name = "Ladder%d" % count
+		area.collision_layer = Layers.LADDER
+		area.collision_mask = 0
+		area.monitoring = false
+		var corner: Vector2 = Vector2(float(rect[0]), float(rect[1])) * TILE_SIZE
+		var size: Vector2 = Vector2(float(rect[2]), float(rect[3])) * TILE_SIZE
+		var shape: CollisionShape2D = CollisionShape2D.new()
+		shape.name = "Shape"
+		var box: RectangleShape2D = RectangleShape2D.new()
+		box.size = size
+		shape.shape = box
+		shape.position = corner + size / 2.0
+		area.add_child(shape)
+		group.add_child(area)
+		count += 1
+	return group
+
+
 static func _ledge_shape(from: Vector2, to: Vector2) -> CollisionPolygon2D:
 	var shape: CollisionPolygon2D = CollisionPolygon2D.new()
 	var down: Vector2 = Vector2(0.0, LEDGE_THICKNESS)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b8lfqpu4lm4oq"
-path="res://.godot/imported/hidden_room.png-246f997b08bebe27dc865e6587cb0395.ctex"
+uid="uid://6gvboqlh5ic8"
+path="res://.godot/imported/shore_0.webp-778a401fb68b868c289a09b0c82f48b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/concepts/hidden_room.png"
-dest_files=["res://.godot/imported/hidden_room.png-246f997b08bebe27dc865e6587cb0395.ctex"]
+source_file="res://assets/art/hidden_room/shore_0.webp"
+dest_files=["res://.godot/imported/shore_0.webp-778a401fb68b868c289a09b0c82f48b5.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

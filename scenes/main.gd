@@ -1,17 +1,25 @@
 extends Node2D
-## The entry scene: the demo's rooms joined into one seamless world, with the box player standing
-## in for Rey. The room he is in and its neighbours are loaded and placed where they are in the
-## world, so he walks from one room into the next with no loading and no fade. Rooms further away
-## are freed. Doors lead to rooms elsewhere in the world (a house's inside): pressing up or interact
-## at one takes Rey through it, with a short fade. Every scene that shows rooms needs their glow
+## The entry scene: the demo's rooms joined into one seamless world, with Rey (scenes/player/). The
+## room he is in and its neighbours are loaded and placed where they are in the world, so he walks
+## from one room into the next with no loading and no fade. Rooms further away are freed. Doors lead
+## to rooms elsewhere in the world (a house's inside): pressing up or interact at one takes Rey
+## through it, with a short fade. Every scene that shows rooms needs their glow
 ## (RoomArt.make_glow()); a vignette darkens the screen's edges in the rooms that aren't cut from a
-## painting.
+## painting. Rey comes back at the last save point he touched (or his start) when he dies; touching
+## a save point heals him.
 ##
 ## scripts/tools/room_builder.gd writes the world's layout (LAYOUT) from docs/maps/rooms/world.json.
 
 const LAYOUT: String = "res://scenes/rooms/world_layout.json"
 const START_ROOM: String = "reys_home"
-const PLAYER_SCENE: PackedScene = preload("res://scenes/player/box_player.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
+const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
+const DUMMY_MARKER: String = "TrainingDummy"   ## Markers named this get a practice dummy.
+const SAVE_MARKER: String = "Markers/SavePoint"
+const SAVE_REACH: float = 110.0       ## Rey this close to a save point rests at it (px).
+const DEATH_FADE: float = 0.5         ## Seconds to fade out, and again in, when Rey comes back.
+const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so headless tools load this.
 const VIGNETTE_SHADER: Shader = preload("res://assets/shaders/vignette.gdshader")
 const START_MARKER: String = "Markers/PlayerStart"
 const OVERLAY_LAYER: int = 10
@@ -25,7 +33,7 @@ var _layout: Dictionary = {}   ## Room key -> {"scene": path, "rect": Rect2, "ne
 var _rooms: Dictionary = {}    ## Room key -> the room's node, for the rooms that are loaded.
 var _loading: Dictionary = {}  ## Room key -> scene path, for the rooms loading in the background.
 var _current: String = ""
-var _player: CharacterBody2D
+var _player: Player
 var _vignette: ColorRect
 var _door_fade: ColorRect
 var _is_at_door: bool = false  ## True while Rey goes through a door.
@@ -38,8 +46,12 @@ func _ready() -> void:
 	if not _layout.has(START_ROOM):
 		push_error("%s has no room %s: run scripts/tools/room_builder.gd" % [LAYOUT, START_ROOM])
 		return
-	_player = PLAYER_SCENE.instantiate() as CharacterBody2D
+	_player = PLAYER_SCENE.instantiate() as Player
 	add_child(_player)
+	_player.died.connect(_on_player_died)
+	var hud: CanvasLayer = HUD_SCENE.instantiate() as CanvasLayer
+	add_child(hud)
+	(hud.get_node("Bar") as Hud).watch(_player)
 	_enter(START_ROOM, false)
 	_player.global_position = _start_position(_rooms[START_ROOM])
 
@@ -49,12 +61,13 @@ func _process(_delta: float) -> void:
 		return
 	_finish_loading()
 	var here: Vector2 = _player.global_position + BODY_MIDDLE
-	if not _is_at_door and _is_door_pressed():
+	if not _is_at_door and _player.can_use_doors() and _is_door_pressed():
 		var door: Marker2D = _door_at(here)
 		if door != null:
 			_go_through(door)
 			return
 	_load_close_neighbours(here)
+	_check_save_point()
 	var key: String = _room_at(here)
 	if not key.is_empty() and key != _current:
 		_enter(key, true)
@@ -75,7 +88,7 @@ func _enter(key: String, is_glide: bool) -> void:
 		if other != key and not neighbours.has(other):
 			(_rooms[other] as Node2D).queue_free()
 			_rooms.erase(other)
-	_player.call("set_camera_limits", Rect2i(_layout[key]["rect"]), is_glide)
+	_player.set_camera_limits(Rect2i(_layout[key]["rect"]), is_glide)
 	_fade_art(before, false, is_glide)
 	_fade_art(key, true, is_glide)
 	_vignette.visible = not bool(room.get_meta("is_painted", false))  # A painting frames itself.
@@ -113,6 +126,7 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	room.position = (_layout[key]["rect"] as Rect2).position  # Before it enters the tree: its art places itself then.
 	add_child(room)
 	move_child(room, 0)  # Under the player.
+	_add_dummies(room)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
 	if art != null and key != _current:
 		art.set_backgrounds_visible(false)
@@ -187,6 +201,48 @@ func _go_through(door: Marker2D) -> void:
 	fade.tween_callback(func() -> void:
 		_player.set_physics_process(true)
 		_is_at_door = false)
+
+
+## Puts a practice dummy at each of the room's TrainingDummy markers.
+func _add_dummies(room: Node2D) -> void:
+	var markers: Node = room.get_node_or_null("Markers")
+	if markers == null:
+		return
+	for marker: Node in markers.get_children():
+		if str(marker.name).begins_with(DUMMY_MARKER):
+			var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
+			dummy.position = (marker as Node2D).position
+			markers.add_child(dummy)
+
+
+## Rey near the current room's save point rests at it: it heals him and he comes back there.
+func _check_save_point() -> void:
+	var room: Node2D = _rooms.get(_current) as Node2D
+	var save: Node2D = room.get_node_or_null(SAVE_MARKER) as Node2D if room != null else null
+	if save == null or not _player.can_use_doors():
+		return
+	if _player.global_position.distance_to(save.global_position) > SAVE_REACH:
+		return
+	var game: Node = get_node_or_null(GAME_STATE)
+	if game == null:
+		return
+	if str(game.get("respawn_room")) != _current or not _player.health.is_full():
+		game.call("set_respawn", _current, save.global_position)
+		_player.health.refill()
+
+
+## Fades out, brings Rey back at the last save point (or his start) and fades in.
+func _on_player_died() -> void:
+	var game: Node = get_node_or_null(GAME_STATE)
+	var saved_room: String = str(game.get("respawn_room")) if game != null else ""
+	var room: String = saved_room if _layout.has(saved_room) else START_ROOM
+	var fade: Tween = create_tween()
+	fade.tween_property(_door_fade, "color:a", 1.0, DEATH_FADE)
+	fade.tween_callback(func() -> void:
+		_enter(room, false)
+		var at: Vector2 = game.get("respawn_position") if room == saved_room else _start_position(_rooms[room])
+		_player.respawn(at))
+	fade.tween_property(_door_fade, "color:a", 0.0, DEATH_FADE)
 
 
 func _room_at(point: Vector2) -> String:
