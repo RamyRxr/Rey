@@ -1,0 +1,298 @@
+{
+ "canvas": [
+  252,
+  198
+ ],
+ "feet": [
+  126,
+  180
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "fps": 1.6,
+   "loops": true,
+   "frames": [
+    [
+     "idle.png",
+     1.0
+    ],
+    [
+     "idle_breath.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "run",
+   "fps": 12.0,
+   "loops": true,
+   "frames": [
+    [
+     "run_1.png",
+     1.0
+    ],
+    [
+     "run_2.png",
+     1.0
+    ],
+    [
+     "run_3.png",
+     1.0
+    ],
+    [
+     "run_4.png",
+     1.0
+    ],
+    [
+     "run_5.png",
+     1.0
+    ],
+    [
+     "run_6.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "takeoff",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "jump_takeoff.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "rise",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "jump_rise.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "apex",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "jump_top.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "fall",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "fall.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "land",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "land.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "dash",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "dash.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "wall_slide",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "wall_slide.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "wall_kick",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "wall_kick.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "climb",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "climb.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "look_up",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "look_up.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "ready",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "ready.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_1",
+   "fps": 25.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_1_windup.png",
+     1.0
+    ],
+    [
+     "strike_1.png",
+     8.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_2",
+   "fps": 25.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_2_windup.png",
+     1.0
+    ],
+    [
+     "strike_2.png",
+     8.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_3",
+   "fps": 25.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_3_windup.png",
+     2.0
+    ],
+    [
+     "strike_3.png",
+     10.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_up",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_up.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_down",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_down.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "bounce",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "bounce.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "heal",
+   "fps": 5.0,
+   "loops": false,
+   "frames": [
+    [
+     "heal_start.png",
+     1.0
+    ],
+    [
+     "heal_glow.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hurt",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hurt.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 3.0,
+   "loops": false,
+   "frames": [
+    [
+     "death_fall.png",
+     1.0
+    ],
+    [
+     "death.png",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

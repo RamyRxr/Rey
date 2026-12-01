@@ -1,0 +1,248 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/jump_top.png" id="1_ag0m5"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/bounce.png" id="2_kpo51"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/climb.png" id="3_w2eo2"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/dash.png" id="4_ipklb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/death_fall.png" id="5_44ktr"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/death.png" id="6_tqn7q"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/fall.png" id="7_d8y4k"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/heal_start.png" id="8_gtle3"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/heal_glow.png" id="9_cxgi1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/hurt.png" id="10_51k4q"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/idle.png" id="11_vumc0"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/idle_breath.png" id="12_6q1tg"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/land.png" id="13_0trr3"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/look_up.png" id="14_mcx4o"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/ready.png" id="15_6k61u"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/jump_rise.png" id="16_fvnlc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_1.png" id="17_o6f46"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_2.png" id="18_je58o"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_3.png" id="19_1tdh0"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_4.png" id="20_y7wgc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_5.png" id="21_sjxrr"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/run_6.png" id="22_g18dw"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_1_windup.png" id="23_c67wc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_1.png" id="24_1aqet"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_2_windup.png" id="25_xpeo8"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_2.png" id="26_j4bsc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_3_windup.png" id="27_3dmew"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_3.png" id="28_omvv5"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_down.png" id="29_t8ra7"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/strike_up.png" id="30_4ckba"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/jump_takeoff.png" id="31_52dsi"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/wall_kick.png" id="32_iniky"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/rey/wall_slide.png" id="33_8824x"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ag0m5")
+}],
+"loop": 0,
+"name": &"apex",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_kpo51")
+}],
+"loop": 0,
+"name": &"bounce",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_w2eo2")
+}],
+"loop": 0,
+"name": &"climb",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_ipklb")
+}],
+"loop": 0,
+"name": &"dash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_44ktr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_tqn7q")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_d8y4k")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_gtle3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_cxgi1")
+}],
+"loop": 0,
+"name": &"heal",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_51k4q")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_vumc0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_6q1tg")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.6
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_0trr3")
+}],
+"loop": 0,
+"name": &"land",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_mcx4o")
+}],
+"loop": 0,
+"name": &"look_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_6k61u")
+}],
+"loop": 0,
+"name": &"ready",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_fvnlc")
+}],
+"loop": 0,
+"name": &"rise",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_o6f46")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_je58o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_1tdh0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_y7wgc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_sjxrr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_g18dw")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23_c67wc")
+}, {
+"duration": 8.0,
+"texture": ExtResource("24_1aqet")
+}],
+"loop": 0,
+"name": &"strike_1",
+"speed": 25.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("25_xpeo8")
+}, {
+"duration": 8.0,
+"texture": ExtResource("26_j4bsc")
+}],
+"loop": 0,
+"name": &"strike_2",
+"speed": 25.0
+}, {
+"frames": [{
+"duration": 2.0,
+"texture": ExtResource("27_3dmew")
+}, {
+"duration": 10.0,
+"texture": ExtResource("28_omvv5")
+}],
+"loop": 0,
+"name": &"strike_3",
+"speed": 25.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("29_t8ra7")
+}],
+"loop": 0,
+"name": &"strike_down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("30_4ckba")
+}],
+"loop": 0,
+"name": &"strike_up",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("31_52dsi")
+}],
+"loop": 0,
+"name": &"takeoff",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("32_iniky")
+}],
+"loop": 0,
+"name": &"wall_kick",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("33_8824x")
+}],
+"loop": 0,
+"name": &"wall_slide",
+"speed": 1.0
+}]
+metadata/offset = Vector2(0, -81)

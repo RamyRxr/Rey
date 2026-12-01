@@ -67,7 +67,7 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) |
 | Save point | Heals Rey, and is where he comes back after he dies |
 | Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room |
-| Enemies | 3 types: walker, flyer, ranged. Bugs in the forest, the uncle's soldiers in the village (which type is which is still open) |
+| Enemies | 3 types: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth (and a walker bug later) |
 | Boss | Kobo, the commander of the army attacking the village, with 3 phases |
 | Story | Rey fights the soldiers through the village and defeats Kobo in front of the main house. Below the house he finds the map piece and the first key, then crosses the Elderwood, destroys the bug nest and reaches the Heart door. Lore tablets hint at the Blade and the two daggers |
 | UI | HUD, main menu and map screen (see section 10) |
@@ -110,7 +110,7 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 - **Who:** the hero, 18. He remembers nothing from before he was 12.
 - **Wants:** to find out who he is, and to protect the villages.
 - **Weapon:** the Blue Dagger, with a 3-hit combo. He wears a key around his neck.
-- **Look:** to be designed later (tasks 35 and 36). Until his sprites exist he is a dark box with eyes.
+- **Look (2026-12-01):** slim and stylised, about 4 heads tall, with messy dark navy-black hair and a simple face (two small dark eyes, no drawn nose). A short deep-blue hooded cloak with a ragged hem over a cream tunic, a brown belt with a pouch, slate-grey trousers, forearm wraps and soft brown boots. The brass key glows faint gold at his neck, and the Blue Dagger's blade glows cyan. He is animated frame by frame from his AI pose sheets (`docs/character_prompts.md`; how in `docs/visual_plan.md`, section 11.4).
 
 #### Rey's moves (from 2026-11-28)
 
@@ -141,14 +141,12 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - **Fight:** 3 phases. In phase 2, Kobo takes out a second weapon and gets angrier. Phase 3 and the numbers are still to be designed (tasks 56 and 57).
 - **Where:** the village's main room, in front of the main house.
 - **End:** Kobo dies. Rey takes his key, which opens the vault under the main house (the map piece and the first Heart key) and the storage cellar under the square.
-- **Look:** to be designed later (task 55).
+- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze.
 
 ## 9. Open questions
 
-- **Bugs and soldiers:** which of the 3 enemy types (walker, flyer, ranged) are forest bugs, and which are the uncle's soldiers?
 - **Kobo's key:** how did Kobo get the key to the vault? It should also look clearly different from the key around Rey's neck and from the Heart keys.
 - **Kobo's phase 3:** what changes in the last phase?
-- **Character designs:** Rey and Kobo (tasks 35, 36 and 55).
 - **Lore tablets:** how many there are, and their texts (task 38).
 - **Intro and ending text (task 39):** the demo starts in the middle of the attack, so the intro needs a new idea.
 - **The Heart keys:** what they look like, and how the door shows how many it holds.

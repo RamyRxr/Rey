@@ -1,59 +1,79 @@
 class_name PlayerLook
 extends Node2D
-## What Rey looks like until his sprites are drawn: a dark box with eyes that turn the way he faces,
-## a pale slash for each strike, a blink while he can't be hurt, a blue glow while he heals, a stretch
-## when he dashes and a squash when he lands.
+## What Rey looks like: his frame-by-frame animations (assets/art/characters/rey/, cut from his pose
+## sheets by blender/build_character.py and built by scripts/tools/sprite_builder.gd), picked every
+## frame from what he is doing. Also a blink while he can't be hurt, a blue tint while he heals, a
+## flash when he heals or is hit, and a fade when he dies. His feet are at this node's origin.
 
-const SIZE: Vector2 = Vector2(96.0, 144.0)
-const FILL: Color = Color("#2b3442")
-const EDGE: Color = Color("#d8c8a4")
-const EYE_COLOR: Color = Color("#f2e6c8")
-const DAGGER_BLUE: Color = Color("#6fd3ff")
-const EDGE_WIDTH: float = 3.0
-const EYE_SIZE: Vector2 = Vector2(8.0, 16.0)
-const EYE_HEIGHT: float = 104.0
-const EYE_GAP: float = 12.0
-const LOOK_SHIFT: float = 0.18
-const SLASH_WIDTH: float = 7.0
-const SLASH_SECONDS: float = 0.12
-const SLASH_POINTS: int = 9
-const SLASH_ARC: float = 1.1
-const SLASH_RADIUS: float = 95.0
+const FRAMES: SpriteFrames = preload("res://assets/art/characters/rey/rey_frames.tres")
 const BLINK_SPEED: float = 18.0
-const LAND_SQUASH_SPEED: float = 1100.0   ## Landing faster than this squashes him.
-const SQUASH: Vector2 = Vector2(1.12, 0.88)
-const DASH_STRETCH: Vector2 = Vector2(1.25, 0.85)
-const SPRING_SECONDS: float = 0.12
-const FINAL_SCALE: float = 1.25          ## The combo's last slash is this much bigger.
-const SLASH_REACH: float = 0.55          ## The slash's middle, as a share of his width out from his body.
-const HEALING_TINT: Color = Color(0.7, 0.9, 1.3)
+const BLINK_ALPHA: float = 0.35
+const HEALING_TINT: Color = Color(0.85, 0.95, 1.2)
 const HEAL_FLASH: Color = Color(1.6, 2.0, 2.4)
 const HURT_FLASH: Color = Color(2.5, 2.5, 2.5)
-const BLINK_ALPHA: float = 0.35
 const HEAL_FLASH_SECONDS: float = 0.3
 const HURT_FLASH_SECONDS: float = 0.15
 const DEATH_FADE_SECONDS: float = 0.6
 const RETURN_FADE_SECONDS: float = 0.25
+const LAND_SPEED: float = 900.0       ## Landing faster than this, he is seen landing...
+const LAND_SECONDS: float = 0.1       ## ...for this long.
+const TAKEOFF_SECONDS: float = 0.06   ## A jump starts with him pushing off, this long.
+const KICK_SECONDS: float = 0.2       ## A jump off a wall starts with his kick, this long.
+const APEX_SPEED: float = 260.0       ## Slower than this up or down, he is at the top of his jump.
+const RUN_SPEED_SHARE: Vector2 = Vector2(0.5, 1.2)   ## His run plays this fast, slowest to fastest.
+const CLIMB_BOB_PX: float = 3.0       ## He bobs this much while he climbs...
+const CLIMB_BOB_SPEED: float = 14.0   ## ...this fast (radians a second).
 
-var _face: Node2D
+var _player: Player
 var _body: Node2D
+var _sprite: AnimatedSprite2D
 var _time: float = 0.0
 var _is_blinking: bool = false
+var _strike: StringName = &"strike_1"   ## The strike he is making.
+var _since_jump: float = 0.0
+var _since_kick: float = KICK_SECONDS
+var _since_landing: float = LAND_SECONDS
+var _is_bouncing: bool = false          ## Going up off a downward strike.
 
 
 func _ready() -> void:
+	_player = get_parent() as Player
 	_body = Node2D.new()
 	add_child(_body)
-	_build_box()
+	_sprite = AnimatedSprite2D.new()
+	_sprite.sprite_frames = FRAMES
+	_sprite.offset = FRAMES.get_meta(&"offset", Vector2.ZERO) as Vector2
+	_body.add_child(_sprite)
+	_sprite.play(&"idle")
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_body.modulate.a = BLINK_ALPHA if _is_blinking and fmod(_time * BLINK_SPEED, 2.0) < 1.0 else 1.0
+	_since_jump += delta
+	_since_kick += delta
+	_since_landing += delta
+	_sprite.self_modulate.a = BLINK_ALPHA if _is_blinking and fmod(_time * BLINK_SPEED, 2.0) < 1.0 else 1.0
+	if _player == null or _player.states.current == null:
+		return
+	var state: StringName = _player.states.current.name
+	_show(_pick(state))
+	var is_running: bool = state == &"Run"
+	var run_share: float = absf(_player.velocity.x) / _player.run_speed
+	_sprite.speed_scale = clampf(run_share, RUN_SPEED_SHARE.x, RUN_SPEED_SHARE.y) if is_running else 1.0
+	var is_climbing: bool = state == &"Climb" and absf(_player.velocity.y) > 1.0
+	_sprite.position.y = sin(_time * CLIMB_BOB_SPEED) * CLIMB_BOB_PX if is_climbing else 0.0
+
+
+## Told by Rey's state machine (Player connects it) each time he changes what he is doing.
+func on_state_changed(_previous: StringName, current: StringName) -> void:
+	if current == &"Jump" and _player.is_on_floor():   # A jump off the ground, not one going on
+		_since_jump = 0.0                                   # after a strike in the air.
+	if current != &"Jump" and current != &"Attack":
+		_is_bouncing = false
 
 
 func set_facing(facing: float) -> void:
-	_face.position.x = SIZE.x * LOOK_SHIFT * facing
+	_sprite.flip_h = facing < 0.0
 
 
 func set_blinking(is_blinking: bool) -> void:
@@ -61,17 +81,34 @@ func set_blinking(is_blinking: bool) -> void:
 
 
 func set_healing(is_healing: bool) -> void:
-	_body.self_modulate = HEALING_TINT if is_healing else Color.WHITE
-
-
-func set_dashing(is_dashing: bool) -> void:
-	_spring_to(DASH_STRETCH if is_dashing else Vector2.ONE)
+	var tint: Color = HEALING_TINT if is_healing else Color.WHITE
+	_sprite.self_modulate = Color(tint, _sprite.self_modulate.a)
 
 
 func land(fall_speed: float) -> void:
-	if fall_speed > LAND_SQUASH_SPEED:
-		_body.scale = SQUASH
-		_spring_to(Vector2.ONE)
+	_is_bouncing = false
+	if fall_speed > LAND_SPEED:
+		_since_landing = 0.0
+
+
+## A strike of the Blue Dagger that way: step 1 to 3 of the side combo, or 0 up or down.
+func show_strike(direction: Vector2, step: int) -> void:
+	if direction == Vector2.UP:
+		_strike = &"strike_up"
+	elif direction == Vector2.DOWN:
+		_strike = &"strike_down"
+	else:
+		_strike = StringName("strike_%d" % clampi(step, 1, 3))
+	_sprite.play(_strike)
+	_sprite.frame = 0   # From its start, even when it is the same strike again.
+
+
+func kick_off_wall() -> void:
+	_since_kick = 0.0
+
+
+func bounce() -> void:
+	_is_bouncing = true
 
 
 func flash_heal() -> void:
@@ -96,51 +133,53 @@ func fade_in() -> void:
 func reset() -> void:
 	modulate = Color.WHITE
 	_body.modulate = Color.WHITE
-	_body.scale = Vector2.ONE
+	_sprite.self_modulate = Color.WHITE
 	_is_blinking = false
+	_is_bouncing = false
+	_since_landing = LAND_SECONDS
+	_sprite.play(&"idle")
 
 
-## The dagger's slash: an arc in front of him, above him or below him.
-func show_slash(direction: Vector2, is_final: bool) -> void:
-	var slash: Line2D = Line2D.new()
-	slash.width = SLASH_WIDTH * (FINAL_SCALE if is_final else 1.0)
-	slash.default_color = DAGGER_BLUE if is_final else EDGE
-	var middle: Vector2 = Vector2(0.0, -SIZE.y / 2.0) + direction * SIZE.x * SLASH_REACH
-	for index: int in SLASH_POINTS:
-		var angle: float = direction.angle() + lerpf(-SLASH_ARC, SLASH_ARC, float(index) / float(SLASH_POINTS - 1))
-		slash.add_point(middle + Vector2.from_angle(angle) * SLASH_RADIUS * (FINAL_SCALE if is_final else 1.0))
-	add_child(slash)
-	var fade: Tween = slash.create_tween()
-	fade.tween_property(slash, "modulate:a", 0.0, SLASH_SECONDS)
-	fade.tween_callback(slash.queue_free)
+## The animation for the state he is in.
+func _pick(state: StringName) -> StringName:
+	match state:
+		&"Idle":
+			if _since_landing < LAND_SECONDS:
+				return &"land"
+			return &"look_up" if Input.is_action_pressed("up") else &"idle"
+		&"Run":
+			return &"run"
+		&"Jump":
+			return _rising()
+		&"Fall":
+			return &"apex" if _player.velocity.y < APEX_SPEED else &"fall"
+		&"Attack":
+			return _strike
+		&"Dash":
+			return &"dash"
+		&"WallSlide":
+			return &"wall_slide"
+		&"Climb":
+			return &"climb"
+		&"Heal":
+			return &"heal"
+		&"Hurt":
+			return &"hurt"
+		&"Death":
+			return &"death"
+	return &"idle"
 
 
-func _spring_to(target: Vector2) -> void:
-	create_tween().tween_property(_body, "scale", target, SPRING_SECONDS)
+func _rising() -> StringName:
+	if _since_kick < KICK_SECONDS:
+		return &"wall_kick"
+	if _is_bouncing:
+		return &"bounce"
+	if _since_jump < TAKEOFF_SECONDS:
+		return &"takeoff"
+	return &"apex" if _player.velocity.y > -APEX_SPEED else &"rise"
 
 
-func _build_box() -> void:
-	var half_width: float = SIZE.x / 2.0
-	var corners: PackedVector2Array = PackedVector2Array([Vector2(-half_width, -SIZE.y), Vector2(half_width, -SIZE.y),
-			Vector2(half_width, 0.0), Vector2(-half_width, 0.0)])
-	var body: Polygon2D = Polygon2D.new()
-	body.polygon = corners
-	body.color = FILL
-	_body.add_child(body)
-	var outline: Line2D = Line2D.new()
-	outline.points = corners
-	outline.closed = true
-	outline.width = EDGE_WIDTH
-	outline.default_color = EDGE
-	_body.add_child(outline)
-	_face = Node2D.new()
-	_face.position.x = SIZE.x * LOOK_SHIFT
-	_body.add_child(_face)
-	for side: float in [-1.0, 1.0]:
-		var eye: Polygon2D = Polygon2D.new()
-		var centre: Vector2 = Vector2(EYE_GAP * side, -EYE_HEIGHT)
-		var half: Vector2 = EYE_SIZE / 2.0
-		eye.polygon = PackedVector2Array([centre - half, centre + Vector2(half.x, -half.y), centre + half,
-				centre + Vector2(-half.x, half.y)])
-		eye.color = EYE_COLOR
-		_face.add_child(eye)
+func _show(animation: StringName) -> void:
+	if _sprite.animation != animation:
+		_sprite.play(animation)

@@ -103,7 +103,7 @@ The demo is Act 1: about 10 to 15 minutes, from an ordinary day in the West Vill
 | Weapon | The Blue Dagger: 3-hit combo |
 | Healing | Blue Dagger healing, with limited charges refilled at the save point |
 | Ability unlock | The high jump and wall jump, from the first key at the Heart door, showing the way north |
-| Enemies | 3 types: walker, flyer, ranged. Bugs in the forest, soldiers in the village (which is which is still open) |
+| Enemies | 3 types: walker, flyer, ranged. Soldiers in the village (a sword walker and a crossbow ranged enemy), bugs in the forest (the lantern moth flyer) |
 | Boss | Kobo, commander of the army attacking the village, 3 phases |
 | Story | Rey fights through the village and defeats Kobo, finds the map piece and the first key under the main house, and crosses the Elderwood. Lore tablets hint at the Blade and the two daggers |
 | Reward | Kobo's key opens the vault under the main house: map piece 1 of 4 and the first Heart key |

@@ -99,6 +99,7 @@ func _ready() -> void:
 	hurtbox.set_deferred("monitoring", true)   # It watches for thorns.
 	strike.landed.connect(_on_strike_landed)
 	_safe_ground = global_position
+	states.state_changed.connect(look.on_state_changed)
 	states.setup(self)
 
 
@@ -244,6 +245,7 @@ func wall_jump(away: float = 0.0) -> void:
 	velocity = Vector2(away * wall_jump_velocity.x, -wall_jump_velocity.y)
 	face(away)
 	_wall_lock_timer = wall_jump_lock
+	look.kick_off_wall()
 
 
 # --- Ladders ------------------------------------------------------------------------------------
@@ -301,11 +303,6 @@ func start_dash(may_turn: bool = true) -> void:
 	if not is_on_floor():
 		_has_air_dash = false
 	_dash_cooldown_timer = dash_cooldown
-	look.set_dashing(true)
-
-
-func end_dash() -> void:
-	look.set_dashing(false)
 
 
 # --- The Blue Dagger ----------------------------------------------------------------------------
@@ -330,7 +327,7 @@ func start_strike(direction: Vector2) -> float:
 		step = _combo_step
 		if step == 3:
 			velocity.x += facing * strike.final_lunge
-	look.show_slash(direction, step == 3)
+	look.show_strike(direction, step)
 	return strike.start(direction, step)
 
 
@@ -351,6 +348,7 @@ func pogo() -> void:
 	velocity.y = -pogo_velocity
 	reset_air_dash()
 	_dash_cooldown_timer = 0.0
+	look.bounce()
 
 
 func _on_strike_landed(_hurtbox_hit: HurtboxComponent, direction: Vector2) -> void:

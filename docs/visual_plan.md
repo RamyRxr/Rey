@@ -219,16 +219,22 @@ Each place needs the same set as 11.1. Its sizes and purposes match 11.1, with t
 
 ### 11.4 Characters (after the character design, task 35)
 
-Cut-out sheets, animated in Godot with `Skeleton2D` bones. Painted frame-by-frame animation in HD is too much work for a solo demo, and AI tools can't keep frames consistent.
+Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01). The cut-out rig planned before was dropped: Rey's AI parts sheet came out at the wrong scale with pieces missing, and bones can't fake his flowing cloak, while his pose sheets kept him the same in every pose. Each character's pose sheets (prompts in `docs/character_prompts.md`; bold ink outlines and flat shapes in the rooms' colours) are its frames.
 
-| File (`assets/art/characters/`) | Size | Content |
-| --- | --- | --- |
-| `rey_reference.png` | 1024x1024 | Turnaround reference of Rey |
-| `rey_parts.png` | 2048x2048 | Rey's head, hood, torso, cloak pieces, arms, hands, legs, feet, scarf and the Blue Dagger |
-| `walker_bug.png`, `flyer_bug.png` | 1024x1024 each | Body parts of each bug |
-| `walker_soldier.png`, `ranged_soldier.png` | 1024x1024 each | Body parts of each soldier |
-| `kobo_parts.png` | 2048x2048 | Kobo's body parts, with the second weapon |
-| `villagers.png` | 2048x1024 | Four villagers and the farmer, in idle poses |
+**How a character is built:**
+1. Put the pose sheets in `blender/characters/` (Rey's: `rey_move.png`, 18 poses, and `rey_combat.png`, 15 poses) and list their poses and animations in `blender/rey_art/characters.py`.
+2. `blender/build_character.py --character <key>`, run with Blender's Python, cuts each pose out of its sheet (`blender/rey_art/sprite_sheet.py`). It removes the plain background and any wall or ladder drawn with a pose, softens the edges, and shrinks the poses to game size (Rey stands 160 px tall). It puts every frame on one canvas with the point the character stands on at the same spot: the middle of its torso (found by its colour, Rey's cream tunic), at its feet, or in the air its torso. It writes the PNGs and `frames.json` to `assets/art/characters/<key>/`.
+3. After `godot --headless --path . --import`, `scripts/tools/sprite_builder.gd` turns `frames.json` into `<key>_frames.tres`, a SpriteFrames resource with every animation, which can be previewed in the editor.
+4. In the game, Rey's `PlayerLook` (`scenes/player/player_look.gd`) plays those animations on an AnimatedSprite2D, picking one each frame from his state: idle, run (faster the faster he runs), takeoff, rise, apex, fall, land, dash, wall slide, wall kick, climb (with a bob), look up, the three strikes (each wind-up flashes for a frame or two, since a strike hits 0.03 s in), up and down strikes, the bounce after a pogo, heal, hurt and death. Facing left flips the frames.
+
+For smoother motion later, a sheet for a single animation (an 8-frame run, a 4-frame idle) can be added to the character's sheets.
+
+| File | Content |
+| --- | --- |
+| `blender/characters/rey_move.png`, `rey_combat.png` | Rey's pose sheets |
+| `assets/art/characters/rey/` | Rey's 33 frames, `frames.json` and `rey_frames.tres` (22 animations) |
+| Still to make | Kobo, the sword soldier, the crossbow soldier and the lantern moth, from their pose sheets |
+| `villagers.png` | Four villagers and the farmer, in idle poses |
 
 ## 12. Step 3 order (improvement loop)
 

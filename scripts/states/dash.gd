@@ -10,10 +10,6 @@ func enter(previous: StringName) -> void:
 	player.start_dash(previous != &"WallSlide")   # Off a wall he dashes the way he faces: away from it.
 
 
-func exit() -> void:
-	player.end_dash()
-
-
 func physics_update(delta: float) -> void:
 	_time_left -= delta
 	player.velocity = Vector2(player.facing * player.dash_speed, 0.0)
