@@ -49,3 +49,18 @@ func _on_body_entered(_body: Node2D) -> void:   # Only hazards are in its mask.
 	if is_on and not _has_hit_hazard:
 		_has_hit_hazard = true
 		hit_hazard.emit()
+
+
+## A new hitbox that hurts Rey (an enemy's body or attack): a box of size, centred on it.
+static func hurting_rey(size: Vector2, amount: int = 1) -> HitboxComponent:
+	var hitbox: HitboxComponent = HitboxComponent.new()
+	hitbox.damage = amount
+	hitbox.collision_layer = Layers.ENEMY_HITBOX
+	hitbox.collision_mask = Layers.PLAYER_HURTBOX
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	shape.name = "Shape"
+	var box: RectangleShape2D = RectangleShape2D.new()
+	box.size = size
+	shape.shape = box
+	hitbox.add_child(shape)
+	return hitbox

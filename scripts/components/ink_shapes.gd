@@ -6,6 +6,7 @@ extends RefCounted
 const FILL: Color = Color("#15110e")
 const RIM: Color = Color(0.85, 0.72, 0.49, 0.85)
 const RIM_WIDTH: float = 1.3
+const GLOW_TEXTURE_SIZE: int = 128
 
 
 ## Points round an ellipse (centre, radii), turned by angle radians.
@@ -69,3 +70,24 @@ static func nearest_player(tree: SceneTree, from: Vector2) -> Dictionary:
 			best = player
 			distance = gap
 	return {"player": best, "distance": distance}
+
+
+## A soft additive glow of color, an ellipse size across, brightest in its middle.
+static func glow(color: Color, size: Vector2) -> Sprite2D:
+	var gradient: Gradient = Gradient.new()
+	gradient.colors = PackedColorArray([color, Color(color, color.a * 0.35), Color(color, 0.0)])
+	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	var texture: GradientTexture2D = GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = GLOW_TEXTURE_SIZE
+	texture.height = GLOW_TEXTURE_SIZE
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = texture
+	sprite.scale = size / float(GLOW_TEXTURE_SIZE)
+	var additive: CanvasItemMaterial = CanvasItemMaterial.new()
+	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sprite.material = additive
+	return sprite

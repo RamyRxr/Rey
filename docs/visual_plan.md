@@ -234,7 +234,7 @@ For smoother motion later, a sheet for a single animation (an 8-frame run, a 4-f
 | `blender/characters/rey_move.png`, `rey_combat.png` | Rey's pose sheets |
 | `assets/art/characters/rey/` | Rey's 33 frames, `frames.json` and `rey_frames.tres` (22 animations) |
 | `blender/characters/kobo_move.png`, `kobo_axe.png`, `kobo_hook.png` | Kobo's three pose sheets, 8 poses each (he is big, so fewer poses per sheet keeps them sharp) |
-| `assets/art/characters/kobo/` | Kobo's 24 frames and `kobo_frames.tres` (18 animations: idle, walk, charge, each attack's wind-up and blow, roar, hook, hurt, stunned, death). He stands 350 px tall with his axe on his shoulder, his body about twice Rey's. His fight is still to be built |
+| `assets/art/characters/kobo/` | Kobo's 24 frames and `kobo_frames.tres` (18 animations: idle, walk, charge, each attack's wind-up and blow, roar, hook, hurt, stunned, death). He stands 350 px tall with his axe on his shoulder, his body about twice Rey's. His fight: `scenes/boss/` |
 | Still to make | The sword soldier, the crossbow soldier and the lantern moth, from their pose sheets |
 | `villagers.png` | Four villagers and the farmer, in idle poses |
 

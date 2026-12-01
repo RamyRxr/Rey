@@ -17,6 +17,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
 const DUMMY_MARKER: String = "TrainingDummy"   ## Markers named this get a practice dummy.
+const KOBO_SCENE: PackedScene = preload("res://scenes/boss/kobo.tscn")
+const KOBO_MARKER: String = "AttackOnly/Kobo"    ## Kobo waits here until he is beaten.
 const SAVE_MARKER: String = "Markers/SavePoint"
 const SAVE_REACH: float = 110.0       ## Rey this close to a save point rests at it (px).
 const DEATH_FADE: float = 0.5         ## Seconds to fade out, and again in, when Rey comes back.
@@ -37,6 +39,7 @@ var _player: Player
 var _vignette: ColorRect
 var _door_fade: ColorRect
 var _is_at_door: bool = false  ## True while Rey goes through a door.
+var _arena: Vector2 = Vector2.ZERO   ## While a boss fight shuts Rey in: its walls (world px, x); else zero.
 
 
 func _ready() -> void:
@@ -109,6 +112,9 @@ func _camera_limits(key: String) -> Rect2:
 ## they leave room for a whole view), so it never shows below or above the shorter one.
 func _fit_camera_to_sides() -> void:
 	var limits: Rect2 = _camera_limits(_current)
+	if _arena != Vector2.ZERO:   # Shut in for a fight: the camera stays inside the arena.
+		_player.set_camera_limits(Rect2i(Rect2(_arena.x, limits.position.y, _arena.y - _arena.x, limits.size.y)), true)
+		return
 	var view: Rect2 = _player.camera.view_rect()
 	for side: String in _layout[_current].get("sides", []):
 		var other: Rect2 = _layout[side]["rect"]
@@ -180,6 +186,7 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	room.position = (_layout[key]["rect"] as Rect2).position  # Before it enters the tree: its art places itself then.
 	add_child(room)
 	_add_dummies(room)
+	_add_kobo(room)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
 	if art != null and key != _current:
 		art.set_background_alpha(0.0)
@@ -276,6 +283,32 @@ func _add_dummies(room: Node2D) -> void:
 			var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
 			dummy.position = (marker as Node2D).position
 			markers.add_child(dummy)
+
+
+## Puts Kobo where he waits in the room (its Kobo marker). Once he is beaten, his key lies there
+## instead, until Rey picks it up.
+func _add_kobo(room: Node2D) -> void:
+	var marker: Node2D = room.get_node_or_null(KOBO_MARKER) as Node2D
+	if marker == null:
+		return
+	var game: Node = get_node_or_null(GAME_STATE)
+	var at: Vector2 = room.to_local(marker.global_position)
+	if game != null and bool(game.get("is_kobo_defeated")):
+		if not bool(game.get("has_kobo_key")):
+			var key: KoboKey = KoboKey.new()
+			key.position = at
+			room.add_child(key)
+		return
+	var kobo: Kobo = KOBO_SCENE.instantiate() as Kobo
+	kobo.position = at
+	room.add_child(kobo)
+	kobo.fight_started.connect(func(left: float, right: float) -> void: _arena = Vector2(left, right))
+	kobo.fight_ended.connect(_end_arena)
+	kobo.tree_exiting.connect(_end_arena)   # His room freed mid-fight: the camera is let go too.
+
+
+func _end_arena() -> void:
+	_arena = Vector2.ZERO
 
 
 ## Rey near the current room's save point rests at it: it heals him and he comes back there.

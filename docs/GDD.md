@@ -138,10 +138,19 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 ### Kobo (boss)
 
 - **Who:** the commander of one of the uncle's five armies, the one sent to the West Village to find the Blue Dagger.
-- **Fight:** 3 phases. In phase 2, Kobo takes out a second weapon and gets angrier. Phase 3 and the numbers are still to be designed (tasks 56 and 57).
+- **Fight (2026-12-01):** 45 health (Rey's slashes do 1, the combo's thrust 2), in 3 phases. Every hit on Rey takes 1 mask, and so does touching Kobo's body; Rey passes through him and can bounce off his head with a down strike. Built in `scenes/boss/kobo.gd`.
+
+| Phase | Health | Moves |
+| --- | --- | --- |
+| 1 | 45 to 31 | Walks at Rey (150 px/s). Close (under 340 px): an **overhead smash** (0.7 s wind-up, axe raised high) or a **sweep** at waist height (0.6 s wind-up; jump it) |
+| 2 | 30 to 16 | He reels and **roars**, then walks 25% faster and adds the **charge** (leans in 0.5 s, then runs 950 px/s; hitting a wall leaves him reeling 1.2 s) and the **chained hook** (0.7 s wind-up; it flies 720 px at Rey's height and, if it catches him, yanks him towards Kobo; jump or dash past it). Far away (over 600 px) he charges or throws the hook |
+| 3 | 15 to 0 | Another roar; his cracks blaze. Wind-ups and rests take 70% as long. Adds the **leap**: he crouches, jumps at Rey and lands with a blow and two **shockwaves** running along the ground (jump them); then his axe sticks for 1.2 s, the best moment to hit him |
+
+He never picks the same move three times running, and rests a moment between moves (0.7 s, shorter in later phases).
 - **Where:** the village's main room, in front of the main house.
-- **End:** Kobo dies. Rey takes his key, which opens the vault under the main house (the map piece and the first Heart key) and the storage cellar under the square.
-- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`); his fight is still to be built.
+- **Arena:** he waits in the courtyard. When Rey comes within 560 px, he roars and walls of fire shut the courtyard (from the gate to just before the house's door) and hold the camera inside it. If Rey dies, the fight ends: Kobo is whole again and waits where he started.
+- **End:** Kobo dies and, a moment later, drops his key; the walls of fire go out. Rey takes the key by touching it (`GameState.has_kobo_key`); if he leaves it, it waits where Kobo stood. It is meant to open the vault's secret door under the main house (the map piece and the first Heart key) and the storage cellar under the square, but those doors don't check it yet. Once beaten, Kobo stays beaten (`GameState.is_kobo_defeated`).
+- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`).
 
 ## 9. Open questions
 
