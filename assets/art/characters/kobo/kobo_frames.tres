@@ -1,0 +1,192 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/charge_1.png" id="1_6k4ri"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/charge_2.png" id="2_h2d34"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/death_fall.png" id="3_omjdd"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/death.png" id="4_ocpqk"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/hook_pull.png" id="5_7b4g2"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/hook_throw.png" id="6_vh6gy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/hook_windup.png" id="7_pkdp3"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/hurt.png" id="8_jh4js"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/idle.png" id="9_8780a"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/idle_breath.png" id="10_hadlb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/leap_crouch.png" id="11_flbno"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/leap_fall.png" id="12_mbk6n"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/leap_land.png" id="13_5my7q"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/leap_rise.png" id="14_q36wj"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/roar.png" id="15_agw3k"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/smash.png" id="16_1o5oc"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/smash_windup.png" id="17_wmpwf"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/stunned.png" id="18_wcxv8"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/sweep.png" id="19_a6seu"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/sweep_windup.png" id="20_x5ca1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/walk_1.png" id="21_h05hi"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/walk_2.png" id="22_wsku7"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/walk_3.png" id="23_s30gx"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/kobo/walk_4.png" id="24_2852p"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_6k4ri")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_h2d34")
+}],
+"loop": 1,
+"name": &"charge",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_omjdd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ocpqk")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 2.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_7b4g2")
+}],
+"loop": 0,
+"name": &"hook_pull",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_vh6gy")
+}],
+"loop": 0,
+"name": &"hook_throw",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_pkdp3")
+}],
+"loop": 0,
+"name": &"hook_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_jh4js")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_8780a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_hadlb")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_flbno")
+}],
+"loop": 0,
+"name": &"leap_crouch",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_mbk6n")
+}],
+"loop": 0,
+"name": &"leap_fall",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_5my7q")
+}],
+"loop": 0,
+"name": &"leap_land",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_q36wj")
+}],
+"loop": 0,
+"name": &"leap_rise",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_agw3k")
+}],
+"loop": 0,
+"name": &"roar",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_1o5oc")
+}],
+"loop": 0,
+"name": &"smash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_wmpwf")
+}],
+"loop": 0,
+"name": &"smash_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_wcxv8")
+}],
+"loop": 0,
+"name": &"stunned",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_a6seu")
+}],
+"loop": 0,
+"name": &"sweep",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_x5ca1")
+}],
+"loop": 0,
+"name": &"sweep_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_h05hi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_wsku7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_s30gx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_2852p")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 6.0
+}]
+metadata/offset = Vector2(0, -183)

@@ -245,4 +245,4 @@ animations = [{
 "name": &"wall_slide",
 "speed": 1.0
 }]
-metadata/offset = Vector2(0, -81)
+metadata/offset = Vector2(0, -81.5)

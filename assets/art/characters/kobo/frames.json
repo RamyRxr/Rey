@@ -1,0 +1,234 @@
+{
+ "canvas": [
+  458,
+  376
+ ],
+ "feet": [
+  229,
+  371
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "fps": 1.5,
+   "loops": true,
+   "frames": [
+    [
+     "idle.png",
+     1.0
+    ],
+    [
+     "idle_breath.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "walk",
+   "fps": 6.0,
+   "loops": true,
+   "frames": [
+    [
+     "walk_1.png",
+     1.0
+    ],
+    [
+     "walk_2.png",
+     1.0
+    ],
+    [
+     "walk_3.png",
+     1.0
+    ],
+    [
+     "walk_4.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "charge",
+   "fps": 8.0,
+   "loops": true,
+   "frames": [
+    [
+     "charge_1.png",
+     1.0
+    ],
+    [
+     "charge_2.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "smash_windup",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "smash_windup.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "smash",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "smash.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "sweep_windup",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "sweep_windup.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "sweep",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "sweep.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "leap_crouch",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "leap_crouch.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "leap_rise",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "leap_rise.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "leap_fall",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "leap_fall.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "leap_land",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "leap_land.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "roar",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "roar.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hook_windup",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hook_windup.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hook_throw",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hook_throw.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hook_pull",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hook_pull.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hurt",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hurt.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "stunned",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "stunned.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 2.5,
+   "loops": false,
+   "frames": [
+    [
+     "death_fall.png",
+     1.0
+    ],
+    [
+     "death.png",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

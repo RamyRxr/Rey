@@ -38,14 +38,22 @@ class SheetTest(unittest.TestCase):
 
 
 class BackgroundTest(unittest.TestCase):
-    def test_light_inside_an_outline_is_not_background(self) -> None:
+    def test_a_light_shirt_inside_an_outline_is_not_background(self) -> None:
         sheet = blank(40, 40)
         figure(sheet, 10, 10, 20, 20)
-        sheet[15:25, 15:25] = GREY   # Background-coloured, but inside the figure.
         background = background_mask(sheet)
         self.assertTrue(background[0, 0])
         self.assertFalse(background[20, 20])
         self.assertFalse(background[10, 10])
+
+    def test_background_seen_through_a_gap_in_the_figure_is_background(self) -> None:
+        sheet = blank(60, 60)
+        figure(sheet, 5, 5, 50, 50)
+        sheet[15:35, 15:35] = GREY   # A hole through the figure (between an arm and the body)...
+        sheet[45:47, 45:47] = GREY   # ...but a tiny highlight of the same colour stays.
+        background = background_mask(sheet)
+        self.assertTrue(background[25, 25])
+        self.assertFalse(background[45, 45])
 
 
 class CellTest(unittest.TestCase):
@@ -126,6 +134,19 @@ class CutSheetTest(unittest.TestCase):
         self.assertEqual(stand[1].shape[:2], (40, 20))
         self.assertAlmostEqual(float(stand[2][0]), 9.5, places=3)   # The torso's middle across...
         self.assertAlmostEqual(float(stand[2][2]), 40.0)            # ...and its lowest point.
+
+
+class MirrorTest(unittest.TestCase):
+    def test_a_pose_drawn_facing_left_is_turned_to_face_right(self) -> None:
+        sheet = blank(60, 40)
+        figure(sheet, 10, 5, 40, 20)
+        sheet[20:40, 8:12] = 0.2          # Something dark on its left side.
+        (_pose, image, point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("hurt", is_mirrored=True),)), TUNIC)
+        (_pose, _image, unmirrored), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("hurt"),)), TUNIC)
+        self.assertLess(float(image[25, 16, 0]), 0.3)   # Now on its right side...
+        self.assertGreater(float(image[25, 4, 0]), 0.5)
+        self.assertAlmostEqual(float(point[0]), image.shape[1] - 1 - float(unmirrored[0]), places=3)   # ...its torso too.
+        self.assertEqual(float(point[2]), float(unmirrored[2]))
 
 
 class AnchorTest(unittest.TestCase):

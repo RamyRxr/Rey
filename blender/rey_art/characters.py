@@ -73,4 +73,36 @@ REY = Character(
     ),
 )
 
-CHARACTERS: dict[str, Character] = {REY.key: REY}
+KOBO = Character(
+    key="kobo",
+    sheets=(
+        Sheet("kobo_move.png", 2, 4, (
+            Pose("idle"), Pose("idle_breath"), Pose("walk_1"), Pose("walk_2"),
+            Pose("walk_3"), Pose("walk_4"), Pose("charge_1"), Pose("charge_2"),
+        )),
+        Sheet("kobo_axe.png", 2, 4, (
+            Pose("smash_windup"), Pose("smash"), Pose("sweep_windup"), Pose("sweep"),
+            Pose("leap_crouch"), Pose("leap_rise", **AIR), Pose("leap_fall", **AIR), Pose("leap_land"),
+        )),
+        Sheet("kobo_hook.png", 2, 4, (
+            Pose("roar"), Pose("hook_windup"), Pose("hook_throw"), Pose("hook_pull"),
+            Pose("hurt", is_mirrored=True), Pose("stunned"), Pose("death_fall"), Pose("death"),
+        )),
+    ),
+    torso=(0.35, 0.15, 0.18),   # His crimson tabard.
+    standing="idle",
+    height=350.0,               # With his axe on his shoulder: his body is about twice Rey's.
+    animations=(
+        Animation("idle", (("idle", 1.0), ("idle_breath", 1.0)), 1.5, loops=True),
+        Animation("walk", tuple((f"walk_{step}", 1.0) for step in range(1, 5)), 6.0, loops=True),
+        Animation("charge", (("charge_1", 1.0), ("charge_2", 1.0)), 8.0, loops=True),
+        # Each attack is its wind-up (the warning) then the blow: the fight holds each as long as it needs.
+        _single("smash_windup"), _single("smash"), _single("sweep_windup"), _single("sweep"),
+        _single("leap_crouch"), _single("leap_rise"), _single("leap_fall"), _single("leap_land"),
+        _single("roar"), _single("hook_windup"), _single("hook_throw"), _single("hook_pull"),
+        _single("hurt"), _single("stunned"),
+        Animation("death", (("death_fall", 1.0), ("death", 1.0)), 2.5),
+    ),
+)
+
+CHARACTERS: dict[str, Character] = {REY.key: REY, KOBO.key: KOBO}

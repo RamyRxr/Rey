@@ -223,7 +223,7 @@ Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01).
 
 **How a character is built:**
 1. Put the pose sheets in `blender/characters/` (Rey's: `rey_move.png`, 18 poses, and `rey_combat.png`, 15 poses) and list their poses and animations in `blender/rey_art/characters.py`.
-2. `blender/build_character.py --character <key>`, run with Blender's Python, cuts each pose out of its sheet (`blender/rey_art/sprite_sheet.py`). It removes the plain background and any wall or ladder drawn with a pose, softens the edges, and shrinks the poses to game size (Rey stands 160 px tall). It puts every frame on one canvas with the point the character stands on at the same spot: the middle of its torso (found by its colour, Rey's cream tunic), at its feet, or in the air its torso. It writes the PNGs and `frames.json` to `assets/art/characters/<key>/`.
+2. `blender/build_character.py --character <key>`, run with Blender's Python, cuts each pose out of its sheet (`blender/rey_art/sprite_sheet.py`). It removes the plain background (also where it shows through a gap in the figure, between an arm and the body) and any wall or ladder drawn with a pose, turns round a pose drawn facing the wrong way, softens the edges, and shrinks the poses to game size (Rey stands 160 px tall). It puts every frame on one canvas with the point the character stands on at the same spot: the middle of its torso (found by its colour, Rey's cream tunic), at its feet, or in the air its torso. It writes the PNGs and `frames.json` to `assets/art/characters/<key>/`.
 3. After `godot --headless --path . --import`, `scripts/tools/sprite_builder.gd` turns `frames.json` into `<key>_frames.tres`, a SpriteFrames resource with every animation, which can be previewed in the editor.
 4. In the game, Rey's `PlayerLook` (`scenes/player/player_look.gd`) plays those animations on an AnimatedSprite2D, picking one each frame from his state: idle, run (faster the faster he runs), takeoff, rise, apex, fall, land, dash, wall slide, wall kick, climb (with a bob), look up, the three strikes (each wind-up flashes for a frame or two, since a strike hits 0.03 s in), up and down strikes, the bounce after a pogo, heal, hurt and death. Facing left flips the frames.
 
@@ -233,7 +233,9 @@ For smoother motion later, a sheet for a single animation (an 8-frame run, a 4-f
 | --- | --- |
 | `blender/characters/rey_move.png`, `rey_combat.png` | Rey's pose sheets |
 | `assets/art/characters/rey/` | Rey's 33 frames, `frames.json` and `rey_frames.tres` (22 animations) |
-| Still to make | Kobo, the sword soldier, the crossbow soldier and the lantern moth, from their pose sheets |
+| `blender/characters/kobo_move.png`, `kobo_axe.png`, `kobo_hook.png` | Kobo's three pose sheets, 8 poses each (he is big, so fewer poses per sheet keeps them sharp) |
+| `assets/art/characters/kobo/` | Kobo's 24 frames and `kobo_frames.tres` (18 animations: idle, walk, charge, each attack's wind-up and blow, roar, hook, hurt, stunned, death). He stands 350 px tall with his axe on his shoulder, his body about twice Rey's. His fight is still to be built |
+| Still to make | The sword soldier, the crossbow soldier and the lantern moth, from their pose sheets |
 | `villagers.png` | Four villagers and the farmer, in idle poses |
 
 ## 12. Step 3 order (improvement loop)

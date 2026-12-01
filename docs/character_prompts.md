@@ -12,7 +12,7 @@ Prompts for the demo's characters, written 2026-12-01. Each character gets **pos
 | Order | Character | Images |
 | --- | --- | --- |
 | 1 | Rey | `rey_poses_move.png`, `rey_poses_combat.png`, `rey_parts.png` |
-| 2 | Kobo (boss) | `kobo_poses.png`, `kobo_parts.png` |
+| 2 | Kobo (boss) | `kobo_move.png`, `kobo_axe.png`, `kobo_hook.png` |
 | 3 | Sword soldier (walker) | `soldier_sword_poses.png`, `soldier_sword_parts.png` |
 | 4 | Crossbow soldier (ranged) | `soldier_crossbow_poses.png`, `soldier_crossbow_parts.png` |
 | 5 | Lantern moth (flyer) | `flyer_moth_poses.png`, `flyer_moth_parts.png` |
@@ -77,39 +77,55 @@ In the top left corner, a small fully assembled Rey standing in a neutral pose, 
 
 Kobo fights with a great axe. In phase 2 he takes out his second weapon, a chained iron hook. In phase 3 he uses both, and the red cracks in his armour blaze.
 
-### `kobo_poses.png`
+He is twice Rey's height, so his poses come in **three sheets of 8**: with more poses per image each would be too small to stay sharp at his size in the game. Make `kobo_move.png` first, pick the best, and attach it when you make the other two, so Kobo stays the same. Save them in `characters/Kobo/`.
+
+### `kobo_move.png`: idle, walk and charge
 
 ```
-Character pose sheet for a 2D side-scrolling action game boss. One single original character drawn 20 times in a neat grid of 4 rows and 5 columns, evenly spaced with clear space around each pose, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line.
+Character pose sheet for a 2D side-scrolling action game boss. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the axe) reaches into another cell.
 
 Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly. Heavy, menacing, top-heavy proportions: huge shoulders and arms, a broad chest, a small head sunk into the armour, short thick legs. Not pixel art, not 3D, not anime, not realistic.
 
-The character: Kobo, the brutal commander of an invading army, a huge armoured man about twice as tall as a young man and three times as wide. Heavy dark iron plate armour (#2E3138), dented and scratched, with thin glowing red cracks running through it (#FF3B30) like embers under the metal. A closed iron helmet with a cracked visor showing one narrow glowing red slit for his eyes, and a short broken crest on top. A tattered dark crimson tabard (#8E1F2A) hanging over the armour, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A thick chain around his waist holding a large black iron key with a red-tinted bit. His main weapon: a huge two-handed iron great axe with a chipped crescent blade. His second weapon, worn on his back until phase 2: a heavy iron hook on a long chain.
+The character: Kobo, the brutal commander of an invading army, a huge armoured man about twice as tall as a young man and three times as wide. Heavy dark iron plate armour (#2E3138), dented and scratched, with thin glowing red cracks running through it (#FF3B30) like embers under the metal. A closed iron helmet with a cracked visor showing one narrow glowing red slit for his eyes, and a short broken crest on top. A tattered dark crimson tabard (#8E1F2A) hanging over the armour from chest to knees, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A thick chain around his waist holding a large black iron key with a red-tinted bit. His main weapon: a huge two-handed iron great axe with a chipped crescent blade. His second weapon: a heavy iron hook on a chain, hanging at his left hip until he uses it.
 
-The 20 poses, left to right, top to bottom:
-Row 1: idle (axe resting on his shoulder, heavy breathing); idle breathing in; heavy walk step 1; heavy walk step 2; charge run (leaning forward, axe held low behind him).
-Row 2: overhead wind-up (axe raised high above his head with both hands, red cracks glowing brighter: a clear warning pose); overhead smash (axe slammed into the ground in front of him, body bent forward); sweep wind-up (axe pulled far back to the side, body twisted); sweep (wide horizontal swing in front of him, axe extended); leap crouch (knees deeply bent, about to jump).
-Row 3: leaping up (rising high, axe raised); falling slam (coming straight down, axe pointed down); landing impact (crouched, axe buried in the ground); hurt stagger (rocked back, one hand to his helmet); roar (phase change: arms spread wide, head thrown back, red cracks blazing).
-Row 4: hook wind-up (axe in one hand, swinging the chained hook in a circle overhead); hook throw (arm thrown forward, chain stretched out straight in front of him); hook pull (leaning back, yanking the chain with both hands); stunned (down on one knee, leaning on the axe, panting); death (collapsed face down, axe beside him, red cracks dark).
+The 8 poses, left to right, top to bottom:
+Row 1: idle (axe resting on his right shoulder, standing heavy and still); idle breathing in (shoulders and chest raised, red cracks a little brighter); heavy walk step 1 (left foot forward, body leaning into the step); heavy walk step 2 (feet passing, body at its highest).
+Row 2: heavy walk step 3 (right foot forward); heavy walk step 4 (feet passing on the other side); charge run 1 (leaning far forward, axe held low behind him, left foot pushing off); charge run 2 (the same charge, right foot pushing off, tabard flying back).
 
-Kobo looks exactly the same in every pose: same armour, same helmet, same colours, same emblem, same weapons. Every attack has a big, readable wind-up. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
+Kobo looks exactly the same in every pose: same armour, same helmet, same colours, same emblem, same key, same weapons. The great axe is in his hands in every pose. Slow, heavy, powerful movement. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
 ```
 
-### `kobo_parts.png` (attach the pose sheet)
+### `kobo_axe.png`: axe attacks (attach `kobo_move.png`)
 
 ```
-Character parts sheet for 2D cut-out (puppet) animation with bones. Use the attached image as the exact design of the character: the same character, colours, outline and style, nothing changed.
+Use the attached image as the exact design of the character: the same Kobo, the same size, colours, outline and style, nothing changed. Character pose sheet for a 2D side-scrolling action game boss. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the axe) reaches into another cell.
 
-The character: Kobo, a huge armoured army commander. Heavy dark iron plate armour (#2E3138) with glowing red cracks (#FF3B30), a closed iron helmet with a cracked visor showing one glowing red slit and a short broken crest, a tattered dark crimson tabard (#8E1F2A) with a pale emblem of a downward dagger inside a broken ring, a thick chain belt with a large black iron key. Art style: hand-drawn dark fairytale game art, bold clean dark ink outline of even weight, simple flat colours with one soft shadow tone and a thin cold rim light.
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly. Heavy, menacing, top-heavy proportions: huge shoulders and arms, a broad chest, a small head sunk into the armour, short thick legs. Not pixel art, not 3D, not anime, not realistic.
 
-Draw his body taken apart into separate pieces, laid out flat on the sheet, all in strict side view facing right, at the same scale as the assembled character, with generous empty space between pieces so no piece touches or overlaps another. Each limb piece is complete and has rounded, slightly extended ends at the joints, so the pieces overlap cleanly when rotated.
+The character: Kobo, the brutal commander of an invading army, a huge armoured man about twice as tall as a young man and three times as wide. Heavy dark iron plate armour (#2E3138), dented and scratched, with thin glowing red cracks running through it (#FF3B30) like embers under the metal. A closed iron helmet with a cracked visor showing one narrow glowing red slit for his eyes, and a short broken crest on top. A tattered dark crimson tabard (#8E1F2A) hanging over the armour from chest to knees, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A thick chain around his waist holding a large black iron key with a red-tinted bit. His main weapon: a huge two-handed iron great axe with a chipped crescent blade. His second weapon: a heavy iron hook on a chain, hanging at his left hip until he uses it.
 
-The pieces: the helmet with its visor; the glowing red eye slit as a separate piece; the chest plate; the belly and hips with the chain belt; the key hanging on its chain; the tabard's upper part; the tabard's lower hanging part; the near shoulder plate; the near upper arm; the near forearm with its gauntlet; the near hand, open; the near hand, gripping; the far shoulder plate; the far upper arm; the far forearm; the far hand, gripping; the near thigh; the near shin with its greave; the near boot; the far thigh; the far shin; the far boot; the great axe alone; the iron hook alone; a short straight piece of the chain that can be repeated.
+The 8 poses, left to right, top to bottom:
+Row 1: overhead wind-up (axe raised high above his head with both hands, body arched back, red cracks blazing: a clear warning pose); overhead smash (axe slammed down into the ground in front of him, body bent forward, a burst of dust and small rocks at the blade); sweep wind-up (axe pulled far back behind him at waist height, body twisted away); sweep (a wide horizontal swing, axe fully extended in front of him at waist height, a dark motion arc behind the blade).
+Row 2: leap crouch (knees deeply bent, axe raised, about to jump: a warning pose); leaping up (rising high, legs tucked, axe raised over his head); falling slam (coming straight down, axe pointed down below him); landing impact (crouched low, axe buried in the ground, a ring of dust and cracks around it).
 
-In the top left corner, a small fully assembled Kobo standing in a neutral pose, as a guide. Plain flat pale grey background (#D9D9D9), or transparent if possible. No text, no labels, no numbers, no border, no shadows.
+Kobo looks exactly the same in every pose: same armour, same helmet, same colours, same emblem, same key, same weapons. The great axe is in his hands in every pose. Every attack has a big, readable wind-up. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
 ```
 
----
+### `kobo_hook.png`: hook, hurt and death (attach `kobo_move.png`)
+
+```
+Use the attached image as the exact design of the character: the same Kobo, the same size, colours, outline and style, nothing changed. Character pose sheet for a 2D side-scrolling action game boss. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the axe) reaches into another cell.
+
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly. Heavy, menacing, top-heavy proportions: huge shoulders and arms, a broad chest, a small head sunk into the armour, short thick legs. Not pixel art, not 3D, not anime, not realistic.
+
+The character: Kobo, the brutal commander of an invading army, a huge armoured man about twice as tall as a young man and three times as wide. Heavy dark iron plate armour (#2E3138), dented and scratched, with thin glowing red cracks running through it (#FF3B30) like embers under the metal. A closed iron helmet with a cracked visor showing one narrow glowing red slit for his eyes, and a short broken crest on top. A tattered dark crimson tabard (#8E1F2A) hanging over the armour from chest to knees, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A thick chain around his waist holding a large black iron key with a red-tinted bit. His main weapon: a huge two-handed iron great axe with a chipped crescent blade. His second weapon: a heavy iron hook on a chain, hanging at his left hip until he uses it.
+
+The 8 poses, left to right, top to bottom:
+Row 1: roar (the phase change: arms spread wide, axe in his right hand, head thrown back, red cracks blazing all over his armour); hook wind-up (axe in his right hand, swinging the chained hook in a circle above his head with his left hand: a warning pose); hook throw (left arm thrown forward, the hook flying ahead on a short length of chain, about one arm long); hook pull (leaning back, yanking the short chain towards himself with his left hand).
+Row 2: hurt stagger (rocked back, one hand to his helmet, axe low); stunned (down on one knee, leaning on the axe, panting, cracks dim); death fall (toppling forward, axe slipping from his hands); dead (lying face down, axe on the ground beside him, red cracks dark).
+
+The chain is always short (about one arm long): the long chain is added in the game. Kobo looks exactly the same in every pose: same armour, same helmet, same colours, same emblem, same key, same weapons. The great axe is in his hands in every pose until he falls. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
+```
 
 ## 3. Sword soldier (the walker)
 

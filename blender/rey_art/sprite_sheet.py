@@ -16,12 +16,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .raster import Array, dilate, erode, region_labels, resized, touching
+from .raster import Array, dilate, erode, region_labels, resized, touching, without_small_regions
 
 BACKGROUND_TOLERANCE = 0.06   # A pixel this close to the sheet's edge colour is background...
 EDGE_REACH = 2                # ...and the character's edge, this many px from it, is blended into it.
 EDGE_CONTRAST = 0.35          # How far from the background a pixel must be to be wholly the character.
 SMALLEST_PART = 40            # Smaller loose bits are specks, px.
+SMALLEST_HOLE = 30            # Background seen through a gap in the figure, at least this big (px):
+                              # smaller patches of its colour are highlights.
 PROP_SATURATION = 0.10        # Props (walls, ladders) are a flat mid grey: less saturated than this...
 PROP_LIGHT = (0.28, 0.66)     # ...and this light (the character's darks and lights are outside it).
 PROP_LINE = 3                 # A prop's outlines are this thin, px: thinner than the character's parts.
@@ -40,6 +42,7 @@ class Pose:
     name: str
     is_grounded: bool = True
     has_props: bool = False     # A wall or ladder is drawn with it, to take out.
+    is_mirrored: bool = False   # Drawn facing left: turned round to face right like the others.
 
 
 @dataclass(frozen=True)
@@ -86,12 +89,13 @@ def background_colour(sheet: Array) -> Array:
 
 
 def background_mask(sheet: Array) -> Array:
-    """The sheet's plain background: pixels of its edge colour joined to its edge (not a light shirt)."""
+    """The sheet's plain background: pixels of its edge colour (not a light shirt), joined to its edge or
+    seen through a gap in a figure (between an arm and the body, inside a ring)."""
     near = np.abs(sheet[..., :3] - background_colour(sheet)).max(axis=2) < BACKGROUND_TOLERANCE
     border = np.zeros_like(near)
     border[0] = border[-1] = True
     border[:, 0] = border[:, -1] = True
-    return touching(near, border)
+    return touching(near, border) | without_small_regions(near, SMALLEST_HOLE)
 
 
 def cell_masks(figures: Array, rows: int, columns: int) -> list[Array]:
@@ -164,6 +168,9 @@ def cut_sheet(sheet: Array, layout: Sheet, torso: Sequence[float]) -> list[tuple
         rgba = soft_cut(sheet, mask, background & ~mask, colour)[top:bottom, left:right]
         rgba[..., 3] *= mask[top:bottom, left:right]
         middle_x, middle_y = torso_middle(sheet[top:bottom, left:right], mask[top:bottom, left:right], torso)
+        if pose.is_mirrored:
+            rgba = rgba[:, ::-1].copy()
+            middle_x = rgba.shape[1] - 1 - middle_x
         cut.append((pose, rgba, np.array([middle_x, middle_y, float(bottom - top)], np.float32)))
     return cut
 

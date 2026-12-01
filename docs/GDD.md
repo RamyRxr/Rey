@@ -141,7 +141,7 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - **Fight:** 3 phases. In phase 2, Kobo takes out a second weapon and gets angrier. Phase 3 and the numbers are still to be designed (tasks 56 and 57).
 - **Where:** the village's main room, in front of the main house.
 - **End:** Kobo dies. Rey takes his key, which opens the vault under the main house (the map piece and the first Heart key) and the storage cellar under the square.
-- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze.
+- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`); his fight is still to be built.
 
 ## 9. Open questions
 
