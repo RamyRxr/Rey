@@ -1,7 +1,8 @@
 extends Node2D
 ## The entry scene: the demo's rooms joined into one seamless world, with Rey (scenes/player/). The
 ## room he is in and its neighbours are loaded and placed where they are in the world, so he walks
-## from one room into the next with no loading and no fade. Rooms further away are freed. Doors lead
+## from one room into the next with no loading and no fade: the camera pans across, and the rooms'
+## backgrounds crossfade as it does. Rooms further away are freed. Doors lead
 ## to rooms elsewhere in the world (a house's inside): pressing up or interact at one takes Rey
 ## through it, with a short fade. Every scene that shows rooms needs their glow
 ## (RoomArt.make_glow()); a vignette darkens the screen's edges in the rooms that aren't cut from a
@@ -23,7 +24,6 @@ const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so he
 const VIGNETTE_SHADER: Shader = preload("res://assets/shaders/vignette.gdshader")
 const START_MARKER: String = "Markers/PlayerStart"
 const OVERLAY_LAYER: int = 10
-const BACKGROUND_FADE: float = 0.6   ## Seconds for a room's backgrounds to fade in or out.
 const BODY_MIDDLE: Vector2 = Vector2(0.0, -72.0)  ## From Rey's feet: the point that says which room he is in.
 const MUST_LOAD_REACH: float = 480.0  ## A neighbour this close (px) that isn't loaded yet is loaded at once.
 const DOOR_ACTIONS: PackedStringArray = ["up", "interact"]
@@ -71,6 +71,8 @@ func _process(_delta: float) -> void:
 	var key: String = _room_at(here)
 	if not key.is_empty() and key != _current:
 		_enter(key, true)
+	_fit_camera_to_sides()
+	_blend_backgrounds()
 
 
 ## Makes key the current room: its neighbours start loading, rooms further away are freed, and the
@@ -79,7 +81,6 @@ func _enter(key: String, is_glide: bool) -> void:
 	var room: Node2D = _room(key)
 	if room == null:  # Rey stays in the room he was in.
 		return
-	var before: String = _current
 	_current = key
 	var neighbours: Array = _layout[key]["neighbours"]
 	for other: String in neighbours:
@@ -88,20 +89,73 @@ func _enter(key: String, is_glide: bool) -> void:
 		if other != key and not neighbours.has(other):
 			(_rooms[other] as Node2D).queue_free()
 			_rooms.erase(other)
-	_player.set_camera_limits(Rect2i(_layout[key]["rect"]), is_glide)
-	_fade_art(before, false, is_glide)
-	_fade_art(key, true, is_glide)
+	_player.set_camera_limits(Rect2i(_camera_limits(key)), is_glide)
 	_vignette.visible = not bool(room.get_meta("is_painted", false))  # A painting frames itself.
 
 
-func _fade_art(key: String, is_shown: bool, is_glide: bool) -> void:
-	var art: RoomArt = (_rooms[key] as Node2D).get_node_or_null("Art") as RoomArt if _rooms.has(key) else null
-	if art == null:
-		return
-	if is_glide:
-		art.fade_backgrounds(is_shown, BACKGROUND_FADE)
-	else:
-		art.set_backgrounds_visible(is_shown)
+## The camera may pan from the current room into the rooms beside it (its "sides"): its limits are
+## all of them, as wide as they reach and as high as the current room.
+func _camera_limits(key: String) -> Rect2:
+	var limits: Rect2 = _layout[key]["rect"]
+	for side: String in _layout[key].get("sides", []):
+		if _layout.has(side):
+			var other: Rect2 = _layout[side]["rect"]
+			limits = Rect2(Vector2(minf(limits.position.x, other.position.x), limits.position.y),
+					Vector2(maxf(limits.end.x, other.end.x) - minf(limits.position.x, other.position.x), limits.size.y))
+	return limits
+
+
+## While a room beside the current one is in view, the camera stays within both rooms' heights (when
+## they leave room for a whole view), so it never shows below or above the shorter one.
+func _fit_camera_to_sides() -> void:
+	var limits: Rect2 = _camera_limits(_current)
+	var view: Rect2 = _player.camera.view_rect()
+	for side: String in _layout[_current].get("sides", []):
+		var other: Rect2 = _layout[side]["rect"]
+		if other.position.x >= view.end.x or other.end.x <= view.position.x:
+			continue
+		var top: float = maxf(limits.position.y, other.position.y)
+		var bottom: float = minf(limits.end.y, other.end.y)
+		if bottom - top >= view.size.y:
+			limits = Rect2(limits.position.x, top, limits.size.x, bottom - top)
+	_player.set_camera_limits(Rect2i(limits), true)
+
+
+## Each loaded room's backgrounds show by how much of the view it fills: rooms are drawn left to
+## right, the leftmost in view fully and each further one over it as much as it fills the view, so
+## they crossfade as the camera pans from one into the next.
+func _blend_backgrounds() -> void:
+	var view: Rect2 = _player.camera.view_rect()
+	var view_area: float = maxf(view.get_area(), 1.0)
+	var is_first: bool = true
+	for key: String in _rooms_left_to_right():
+		var art: RoomArt = (_rooms[key] as Node2D).get_node_or_null("Art") as RoomArt
+		if art == null:
+			continue
+		var share: float = (_layout[key]["rect"] as Rect2).intersection(view).get_area() / view_area
+		if share <= 0.0:
+			art.set_background_alpha(0.0)
+			continue
+		art.set_background_alpha(1.0 if is_first else smoothstep(0.0, 1.0, share))
+		is_first = false
+
+
+func _rooms_left_to_right() -> Array[String]:
+	var keys: Array[String] = []
+	for key: String in _rooms.keys():
+		keys.append(key)
+	keys.sort_custom(func(a: String, b: String) -> bool:
+		return (_layout[a]["rect"] as Rect2).position.x < (_layout[b]["rect"] as Rect2).position.x)
+	return keys
+
+
+## Draws rooms in the order they lie from left to right (under Rey), so a room's backgrounds cover
+## those of the room left of it.
+func _sort_rooms() -> void:
+	var index: int = 0
+	for key: String in _rooms_left_to_right():
+		move_child(_rooms[key] as Node2D, index)
+		index += 1
 
 
 ## The room's node, loaded now if it isn't yet.
@@ -125,12 +179,16 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	var room: Node2D = scene.instantiate() as Node2D
 	room.position = (_layout[key]["rect"] as Rect2).position  # Before it enters the tree: its art places itself then.
 	add_child(room)
-	move_child(room, 0)  # Under the player.
 	_add_dummies(room)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
 	if art != null and key != _current:
-		art.set_backgrounds_visible(false)
+		art.set_background_alpha(0.0)
 	_rooms[key] = room
+	_sort_rooms()   # Under the player, left to right.
+	var rect: Rect2 = _layout[key]["rect"]
+	for side: String in _layout[key].get("sides", []):
+		if art != null and _layout.has(side) and (_layout[side]["rect"] as Rect2).position.x >= rect.end.x - 1.0:
+			art.add_right_seam(rect.size.x)   # Its painting blends into the next room's.
 	return room
 
 
@@ -158,10 +216,15 @@ func _finish_loading() -> void:
 			_loading.erase(key)
 
 
-## Rey must never reach a room that isn't there: a close neighbour still loading is finished now.
+## Rey must never reach (or see) a room that isn't there: a neighbour still loading is finished now
+## when he is close to it, or when the camera, which pans into the rooms beside, nearly shows it.
 func _load_close_neighbours(here: Vector2) -> void:
+	var near_view: Rect2 = _player.camera.view_rect().grow(MUST_LOAD_REACH)
+	var sides: Array = _layout[_current].get("sides", [])
 	for key: String in _layout[_current]["neighbours"]:
-		if not _rooms.has(key) and (_layout[key]["rect"] as Rect2).grow(MUST_LOAD_REACH).has_point(here):
+		var rect: Rect2 = _layout[key]["rect"]
+		var is_near: bool = rect.grow(MUST_LOAD_REACH).has_point(here) or (sides.has(key) and rect.intersects(near_view))
+		if is_near and not _rooms.has(key):
 			_room(key)
 
 
@@ -263,7 +326,7 @@ func _read_layout() -> Dictionary:
 	for key: String in parsed:
 		var room: Dictionary = parsed[key]
 		var rect: Array = room["rect"]
-		layout[key] = {"scene": str(room["scene"]), "neighbours": room["neighbours"],
+		layout[key] = {"scene": str(room["scene"]), "neighbours": room["neighbours"], "sides": room.get("sides", []),
 				"rect": Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))}
 	return layout
 

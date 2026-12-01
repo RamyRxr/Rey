@@ -476,21 +476,29 @@ func _build_world(rooms: Array) -> bool:
 	return saved
 
 
-## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels) and its neighbours (the
-## rooms its exits and doors lead to, kept loaded while Rey is in it).
+## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels), its neighbours (the rooms
+## its exits and doors lead to, kept loaded while Rey is in it) and its sides (the rooms beside it,
+## through its west and east exits, which the camera pans into).
 func _save_layout(rooms: Array) -> bool:
 	var layout: Dictionary = {}
 	for room: Dictionary in rooms:
 		var key: String = str(room["key"])
 		var corner: Vector2 = Vector2(float(room["world_x"]), float(room["world_y"])) * TILE_SIZE
 		var size: Vector2 = Vector2(float(room["width"]), float(room["height"])) * TILE_SIZE
-		layout[key] = {"scene": _scene_path(key), "rect": [corner.x, corner.y, size.x, size.y], "neighbours": []}
+		layout[key] = {"scene": _scene_path(key), "rect": [corner.x, corner.y, size.x, size.y], "neighbours": [],
+				"sides": []}
 	for room: Dictionary in rooms:
 		for exit: Dictionary in room["exits"] + room.get("doors", []):
 			for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
 				var neighbours: Array = layout[pair[0]]["neighbours"]
 				if not neighbours.has(pair[1]):
 					neighbours.append(pair[1])
+		for exit: Dictionary in room["exits"]:   # Rooms side by side: the camera pans from one to the next.
+			if str(exit["side"]) in ["west", "east"]:
+				for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
+					var sides: Array = layout[pair[0]]["sides"]
+					if not sides.has(pair[1]):
+						sides.append(pair[1])
 	var file: FileAccess = FileAccess.open(LAYOUT_PATH, FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write %s (error %d)" % [LAYOUT_PATH, FileAccess.get_open_error()])

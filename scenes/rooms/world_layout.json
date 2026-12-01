@@ -9,7 +9,10 @@
 			2880.0,
 			1632.0
 		],
-		"scene": "res://scenes/rooms/elderwood_edge.tscn"
+		"scene": "res://scenes/rooms/elderwood_edge.tscn",
+		"sides": [
+			"main_house"
+		]
 	},
 	"farmlands": {
 		"neighbours": [
@@ -22,7 +25,11 @@
 			2880.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/farmlands.tscn"
+		"scene": "res://scenes/rooms/farmlands.tscn",
+		"sides": [
+			"village_square",
+			"main_house"
+		]
 	},
 	"hidden_room": {
 		"neighbours": [
@@ -34,7 +41,8 @@
 			1920.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/hidden_room.tscn"
+		"scene": "res://scenes/rooms/hidden_room.tscn",
+		"sides": []
 	},
 	"main_house": {
 		"neighbours": [
@@ -49,7 +57,11 @@
 			3312.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/main_house.tscn"
+		"scene": "res://scenes/rooms/main_house.tscn",
+		"sides": [
+			"farmlands",
+			"elderwood_edge"
+		]
 	},
 	"main_house_hall": {
 		"neighbours": [
@@ -62,7 +74,8 @@
 			2208.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/main_house_hall.tscn"
+		"scene": "res://scenes/rooms/main_house_hall.tscn",
+		"sides": []
 	},
 	"reys_home": {
 		"neighbours": [
@@ -74,7 +87,10 @@
 			2880.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/reys_home.tscn"
+		"scene": "res://scenes/rooms/reys_home.tscn",
+		"sides": [
+			"village_lane"
+		]
 	},
 	"secret_room": {
 		"neighbours": [
@@ -87,7 +103,8 @@
 			1920.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/secret_room.tscn"
+		"scene": "res://scenes/rooms/secret_room.tscn",
+		"sides": []
 	},
 	"vault": {
 		"neighbours": [
@@ -100,7 +117,8 @@
 			1920.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/vault.tscn"
+		"scene": "res://scenes/rooms/vault.tscn",
+		"sides": []
 	},
 	"village_lane": {
 		"neighbours": [
@@ -113,7 +131,11 @@
 			2880.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/village_lane.tscn"
+		"scene": "res://scenes/rooms/village_lane.tscn",
+		"sides": [
+			"reys_home",
+			"village_square"
+		]
 	},
 	"village_square": {
 		"neighbours": [
@@ -127,6 +149,10 @@
 			2880.0,
 			1104.0
 		],
-		"scene": "res://scenes/rooms/village_square.tscn"
+		"scene": "res://scenes/rooms/village_square.tscn",
+		"sides": [
+			"village_lane",
+			"farmlands"
+		]
 	}
 }

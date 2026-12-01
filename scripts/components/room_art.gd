@@ -10,30 +10,35 @@ extends Node2D
 ## The glow images are drawn brighter than white so they bloom: every scene that shows rooms needs
 ## the WorldEnvironment from make_glow(), or they show as flat white.
 
+const TILE_SIZE: float = 48.0
+const EDGE_TOLERANCE: float = 2.0   ## px: a picture this close to the room's edge reaches it.
+const WHOLE_SHARE: float = 0.5      ## A background at least this share of the room's width is of all of it.
+const EDGE_PAD: float = 120.0   ## Pictures that reach the room's top or bottom carry on this far (px) past it...
+## ...and each background that spans the room (its picture starts at or left of the room's left
+## edge), a whole mirrored copy to each side: rooms side by side never show past their art.
+const SEAM_WIDTH: float = 240.0   ## How far (px) a painting carries on past its edge into the next room...
+const SEAM_INSET: float = 18.0    ## ...mirrored, leaving out its last this many px: a painting's edge is
+								  ## often dark, and mirrored it would make a dark stripe.
+const SEAM_BACK_Z: int = -2       ## The carried-on strips are drawn over the next room's layers: behind Rey...
+const SEAM_FRONT_Z: int = 60      ## ...or, for layers in front of him, in front of the next room's.
+const SEAM_GROUND_Z: int = 59     ## Below the ground line (where the room's front layers start), the
+								  ## strips of its other layers are drawn over the next room's front layers too.
+const SEAM_SHADER: Shader = preload("res://assets/shaders/seam_fade.gdshader")
 const GLOW_INTENSITY: float = 1.1
 const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: the boosted glow images.
 
-var _fade: Tween
-
-
 func _ready() -> void:
 	_place_layers()
+	_add_edges()
 
 
-## Fades the layers that don't move with the gameplay (sky, forest...) in or out over some seconds.
-## The game shows only the backgrounds of the room Rey is in: its neighbours' would overlap them.
-func fade_backgrounds(is_shown: bool, seconds: float) -> void:
-	if _fade != null:
-		_fade.kill()
-	_fade = create_tween().set_parallel()
+## How much of the backgrounds shows, from 0 (hidden) to 1. The world crossfades the backgrounds of
+## rooms side by side this way as the camera pans from one into the next.
+func set_background_alpha(alpha: float) -> void:
 	for layer: Parallax2D in _layers():
-		if layer.scroll_scale == Vector2.ONE:
-			continue
-		if is_shown:
-			layer.visible = true
-		_fade.tween_property(layer, "modulate:a", 1.0 if is_shown else 0.0, seconds)
-	if not is_shown:
-		_fade.chain().tween_callback(set_backgrounds_visible.bind(false))
+		if layer.scroll_scale != Vector2.ONE:
+			layer.visible = alpha > 0.0
+			layer.modulate.a = alpha
 
 
 ## Shows or hides the layers that don't move with the gameplay (sky, far, mid...). The map explorer
@@ -65,6 +70,129 @@ static func make_glow() -> WorldEnvironment:
 func _place_layers() -> void:
 	for layer: Parallax2D in _layers():
 		layer.scroll_offset = -global_position * (Vector2.ONE - layer.scroll_scale)
+
+
+## Carries the room's paintings (its layers that move with the gameplay and reach its right edge) on
+## past that edge, mirrored and fading out, over the room to its right: the two paintings blend there
+## instead of meeting in a straight line. The world calls it for rooms with a room to their right.
+func add_right_seam(room_width: float) -> void:
+	var ground_top: float = _ground_top(room_width)
+	for layer: Parallax2D in _layers():
+		if layer.scroll_scale != Vector2.ONE:
+			continue
+		for child: Node in layer.get_children():
+			var picture: Sprite2D = child as Sprite2D
+			if picture == null or picture.texture == null or picture.region_enabled or picture.material is CanvasItemMaterial:
+				continue
+			var size: Vector2 = picture.texture.get_size()
+			var right: float = picture.position.x + size.x * picture.scale.x
+			if picture.position.x > EDGE_TOLERANCE or right < room_width - EDGE_TOLERANCE:
+				continue   # Only a picture of the whole room (not a lamp's glow near its edge).
+			if layer.z_index >= 0:
+				layer.add_child(_seam_strip(picture, 0.0, size.y, SEAM_FRONT_Z))
+				continue
+			# Behind Rey above the ground line; below it, over the next room's ground in front, which
+			# would otherwise start in a straight line where this room's ground is see-through.
+			var ground_row: float = clampf((ground_top - picture.position.y) / picture.scale.y, 0.0, size.y)
+			for part: Array in [[0.0, ground_row, SEAM_BACK_Z], [ground_row, size.y, SEAM_GROUND_Z]]:
+				if float(part[1]) > float(part[0]):
+					layer.add_child(_seam_strip(picture, float(part[0]), float(part[1]), int(part[2])))
+
+
+## Where the room's front layers that rise from below start (its ground line, px from its top).
+func _ground_top(room_width: float) -> float:
+	var top: float = INF
+	for layer: Parallax2D in _layers():
+		if layer.z_index < 0 or layer.scroll_scale != Vector2.ONE:
+			continue
+		for child: Node in layer.get_children():
+			var picture: Sprite2D = child as Sprite2D
+			if picture == null or picture.texture == null or picture.region_enabled:
+				continue
+			var right: float = picture.position.x + picture.texture.get_size().x * picture.scale.x
+			if picture.position.y > EDGE_TOLERANCE and picture.position.x <= EDGE_TOLERANCE \
+					and right >= room_width - EDGE_TOLERANCE:
+				top = minf(top, picture.position.y)
+	return top
+
+
+## A strip of a picture's rows from first_row to end_row (texture px), mirrored past its right edge.
+func _seam_strip(picture: Sprite2D, first_row: float, end_row: float, z: int) -> Sprite2D:
+	var size: Vector2 = picture.texture.get_size()
+	var skipped: float = SEAM_INSET / picture.scale.x
+	var columns: float = minf(SEAM_WIDTH / picture.scale.x, size.x - skipped)
+	var from_x: float = size.x - skipped   # The strip mirrors the painting from here leftwards...
+	var strip: Sprite2D = _copy(picture, Rect2(from_x - columns, first_row, columns, end_row - first_row))
+	strip.name = "Seam"
+	strip.scale = Vector2(-picture.scale.x, picture.scale.y)   # ...from the room's right edge on.
+	strip.position = Vector2(picture.position.x + (size.x + columns) * picture.scale.x,
+			picture.position.y + first_row * picture.scale.y)
+	strip.z_as_relative = false
+	strip.z_index = z
+	var fade: ShaderMaterial = ShaderMaterial.new()
+	fade.shader = SEAM_SHADER
+	fade.set_shader_parameter("width", columns)
+	strip.material = fade
+	return strip
+
+
+## Mirrored edges, so a layer never ends in mid-view: every picture is carried on a little above
+## and below, and each background's picture a whole width to each side.
+func _add_edges() -> void:
+	var room_size: Vector2 = Vector2(get_parent().get_meta("size_tiles", Vector2i.ZERO) as Vector2i) * TILE_SIZE
+	for layer: Parallax2D in _layers():
+		var pictures: Array[Sprite2D] = []
+		for child: Node in layer.get_children():
+			var picture: Sprite2D = child as Sprite2D
+			if picture != null and picture.texture != null and not picture.region_enabled:
+				pictures.append(picture)
+		for picture: Sprite2D in pictures:
+			var copies: Array[Sprite2D] = [picture]
+			var width: float = picture.texture.get_size().x * picture.scale.x
+			var is_whole: bool = picture.position.x <= EDGE_TOLERANCE and width >= room_size.x * WHOLE_SHARE
+			var reaches: Array[bool] = [picture.position.x <= EDGE_TOLERANCE,   # (A background drawn for a
+					is_whole or picture.position.x + width >= room_size.x - EDGE_TOLERANCE]   # slower scroll is narrower.)
+			for index: int in 2:   # A background is mirrored on past each room edge it reaches.
+				if layer.scroll_scale == Vector2.ONE or not reaches[index]:
+					continue
+				var copy: Sprite2D = _copy(picture, Rect2(Vector2.ZERO, picture.texture.get_size()))
+				copy.flip_h = not picture.flip_h
+				copy.position.x += (-1.0 if index == 0 else 1.0) * width
+				layer.add_child(copy)
+				copies.append(copy)
+			for each: Sprite2D in copies:
+				_add_vertical_edges(layer, each, room_size.y)
+
+
+## Mirrored strips above and below a picture that reaches the room's top or bottom edge.
+func _add_vertical_edges(layer: Parallax2D, picture: Sprite2D, room_height: float) -> void:
+	var size: Vector2 = picture.texture.get_size() if not picture.region_enabled else picture.region_rect.size
+	var rows: float = minf(EDGE_PAD / picture.scale.y, size.y)
+	var bottom: float = picture.position.y + size.y * picture.scale.y
+	for is_top: bool in [true, false]:
+		if (is_top and picture.position.y > EDGE_TOLERANCE) or \
+				(not is_top and (room_height <= 0.0 or bottom < room_height - EDGE_TOLERANCE)):
+			continue
+		var copy: Sprite2D = _copy(picture, Rect2(0.0, 0.0 if is_top else size.y - rows, size.x, rows))
+		copy.flip_v = true
+		copy.flip_h = picture.flip_h
+		copy.position = Vector2(picture.position.x, picture.position.y - rows * picture.scale.y if is_top else bottom)
+		layer.add_child(copy)
+
+
+## A still copy of a picture (its motion shader left off), showing only part of it.
+func _copy(picture: Sprite2D, part: Rect2) -> Sprite2D:
+	var copy: Sprite2D = Sprite2D.new()
+	copy.texture = picture.texture
+	copy.centered = false
+	copy.region_enabled = true
+	copy.region_rect = part
+	copy.scale = picture.scale
+	copy.position = picture.position
+	copy.self_modulate = picture.self_modulate
+	if picture.material is CanvasItemMaterial:   # Additive glow keeps its blending.
+		copy.material = picture.material
+	return copy
 
 
 func _layers() -> Array[Parallax2D]:
