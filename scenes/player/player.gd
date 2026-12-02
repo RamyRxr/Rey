@@ -77,7 +77,7 @@ var _is_in_water: bool = false
 var _safe_ground: Vector2 = Vector2.ZERO
 var _safe_timer: float = 0.0
 var _fall_speed: float = 0.0   ## How fast he was falling just before this frame's move.
-var _freeze_until: int = 0     ## When the current freeze ends (ms of real time).
+var _freeze_until: int = 0     ## When the current freeze ends (ms of real time), or 0.
 var _is_climbing: bool = false
 var _ladder_lock_timer: float = 0.0
 
@@ -428,12 +428,22 @@ func finish_dying() -> void:
 
 
 ## Stops the game for a moment, so a hit is felt. Freezes that overlap end at the latest one's end.
+## Time comes back in _process, which runs every frame even while time is stopped, by the real clock
+## (a timer would not run out when the frames come at a fixed rate, as in tests or recording).
 func freeze(seconds: float) -> void:
-	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
-	_freeze_until = maxi(_freeze_until, until)
+	_freeze_until = maxi(_freeze_until, Time.get_ticks_msec() + int(seconds * 1000.0))
 	Engine.time_scale = 0.0
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	if until >= _freeze_until:   # Only the freeze that ends last lets time run again.
+
+
+func _process(_delta: float) -> void:
+	if _freeze_until > 0 and Time.get_ticks_msec() >= _freeze_until:
+		_freeze_until = 0
+		Engine.time_scale = 1.0
+
+
+func _exit_tree() -> void:
+	if _freeze_until > 0:   # Never leave the game stopped.
+		_freeze_until = 0
 		Engine.time_scale = 1.0
 
 

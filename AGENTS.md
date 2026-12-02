@@ -27,6 +27,7 @@ scripts/   components/ states/ autoload/ tools/   (.gd files; tools/ = editor-ti
 assets/    sprites/ tiles/ audio/ fonts/ art/   (art/ = painted layers, e.g. the Blender renders)
 blender/   Python scripts that build and render the painted layers in Blender (ignored by Godot via blender/.gdignore)
 docs/      GDD.md, story_bible.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
+tests/     the game's tests: test_*.gd play the real game headless and check what happens; run_tests.sh runs them all
 ```
 A script that belongs to one scene lives next to it with the same name (`scenes/player/player.tscn` + `scenes/player/player.gd`). Reusable scripts (components, states, autoloads) go in `scripts/`.
 
@@ -66,4 +67,5 @@ No magic numbers: tunable values are `@export` vars or named constants.
 ## Working style
 - The developer is new to Godot: explain briefly what each change does and why.
 - After a change, run the project (Godot MCP `run_project` + `get_debug_output`) and fix any errors before calling it done.
+- Run the tests with `tests/run_tests.sh` (add `--blender` for the Blender scripts' tests too) and keep them all passing. A new feature or fixed bug gets a test in `tests/`: a `test_*.gd` that extends `tests/game_test.gd` (see its header).
 - Git: commit before every AI session; one branch per feature, merged when it works. Conventional commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`).
