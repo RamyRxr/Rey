@@ -284,7 +284,8 @@
           "target_position": [
             593.0,
             268
-          ]
+          ],
+          "lock": "has_kobo_key"
         }
       ]
     },

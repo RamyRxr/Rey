@@ -425,6 +425,8 @@ func _build_doors(room: Dictionary) -> Node2D:
 		marker.set_meta("rect", bounds)
 		marker.set_meta("target", str(door["target"]))
 		marker.set_meta("target_position", Vector2(float(target[0]), float(target[1])) * _design_scale)
+		if door.has("lock"):   # A GameState flag that must be on (scenes/main.gd).
+			marker.set_meta("lock", str(door["lock"]))
 		doors.add_child(marker)
 	return doors
 

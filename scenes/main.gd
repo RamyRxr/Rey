@@ -19,6 +19,8 @@ const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.ts
 const DUMMY_MARKER: String = "TrainingDummy"   ## Markers named this get a practice dummy.
 const KOBO_SCENE: PackedScene = preload("res://scenes/boss/kobo.tscn")
 const KOBO_MARKER: String = "AttackOnly/Kobo"    ## Kobo waits here until he is beaten.
+const LOCKED_ABOVE: float = 190.0     ## A locked door's line (Trapdoor.LOCKED_TEXT) shows this far above Rey...
+const LOCKED_PAUSE: int = 1200        ## ...and not again for this long (ms).
 const SAVE_MARKER: String = "Markers/SavePoint"
 const SAVE_REACH: float = 110.0       ## Rey this close to a save point rests at it (px).
 const DEATH_FADE: float = 0.5         ## Seconds to fade out, and again in, when Rey comes back.
@@ -39,7 +41,8 @@ var _player: Player
 var _vignette: ColorRect
 var _door_fade: ColorRect
 var _is_at_door: bool = false  ## True while Rey goes through a door.
-var _arena: Vector2 = Vector2.ZERO   ## While a boss fight shuts Rey in: its walls (world px, x); else zero.
+var _arena: Vector2 = Vector2.ZERO
+var _locked_shown_at: int = -LOCKED_PAUSE   ## When a locked door last said so (ms).   ## While a boss fight shuts Rey in: its walls (world px, x); else zero.
 
 
 func _ready() -> void:
@@ -66,7 +69,11 @@ func _process(_delta: float) -> void:
 	var here: Vector2 = _player.global_position + BODY_MIDDLE
 	if not _is_at_door and _player.can_use_doors() and _is_door_pressed():
 		var door: Marker2D = _door_at(here)
-		if door != null:
+		if door != null and _is_locked(door):
+			if Time.get_ticks_msec() - _locked_shown_at >= LOCKED_PAUSE:
+				_locked_shown_at = Time.get_ticks_msec()
+				FloatingText.pop(self, _player.global_position - Vector2(0.0, LOCKED_ABOVE), Trapdoor.LOCKED_TEXT)
+		elif door != null:
 			_go_through(door)
 			return
 	_load_close_neighbours(here)
@@ -187,6 +194,7 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	add_child(room)
 	_add_dummies(room)
 	_add_kobo(room)
+	_add_trapdoor(room, key)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
 	if art != null and key != _current:
 		art.set_background_alpha(0.0)
@@ -309,6 +317,26 @@ func _add_kobo(room: Node2D) -> void:
 
 func _end_arena() -> void:
 	_arena = Vector2.ZERO
+
+
+## Makes the room's trapdoor cells (its grid's D) a Trapdoor, open if Rey opened it before.
+func _add_trapdoor(room: Node2D, key: String) -> void:
+	var terrain: TileMapLayer = room.get_node_or_null("Terrain") as TileMapLayer
+	var cells: Array[Vector2i] = Trapdoor.find_cells(terrain) if terrain != null else ([] as Array[Vector2i])
+	if cells.is_empty():
+		return
+	var game: Node = get_node_or_null(GAME_STATE)
+	var opened_rooms: PackedStringArray = game.get("opened_trapdoors") if game != null else PackedStringArray()
+	var trapdoor: Trapdoor = Trapdoor.new()
+	room.add_child(trapdoor)
+	trapdoor.setup(terrain, cells, key, _player, opened_rooms.has(key))
+
+
+## A door with a "lock" (a GameState flag, from world.json) that isn't on yet.
+func _is_locked(door: Marker2D) -> bool:
+	var lock: String = str(door.get_meta("lock", ""))
+	var game: Node = get_node_or_null(GAME_STATE)
+	return not lock.is_empty() and game != null and not bool(game.get(lock))
 
 
 ## Rey near the current room's save point rests at it: it heals him and he comes back there.

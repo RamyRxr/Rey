@@ -1,7 +1,7 @@
 class_name KoboKey
 extends Area2D
 ## The key Kobo drops when he dies: big, black iron, with a red-tinted bit. It pops up where he
-## fell and hovers; Rey takes it by touching it (GameState.has_kobo_key), and its name rises and fades.
+## fell and hovers; Rey takes it by touching it (GameState.has_kobo_key), and its name rises and fades (FloatingText).
 
 signal taken
 
@@ -22,9 +22,6 @@ const LINE_WIDTH: float = 8.0
 const EDGE_WIDTH: float = 3.0
 const SHAFT_LENGTH: float = 58.0
 const NAME_TEXT: String = "Kobo's key"
-const NAME_SIZE: int = 30
-const NAME_RISE: float = 70.0
-const NAME_SECONDS: float = 1.8
 
 var _look: Node2D
 var _time: float = 0.0
@@ -56,24 +53,9 @@ func _on_body_entered(body: Node2D) -> void:
 	var game: Node = get_node_or_null(GAME_STATE)
 	if game != null:
 		game.set("has_kobo_key", true)
-	_show_name()
+	FloatingText.pop(get_parent(), position - Vector2(0.0, POP_HEIGHT * 0.5), NAME_TEXT)
 	taken.emit()
 	queue_free()
-
-
-func _show_name() -> void:
-	var label: Label = Label.new()
-	label.text = NAME_TEXT
-	label.add_theme_font_size_override("font_size", NAME_SIZE)
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_color_override("font_outline_color", EDGE)
-	label.z_index = 70
-	get_parent().add_child(label)
-	label.position = position - Vector2(label.get_minimum_size().x / 2.0, POP_HEIGHT * 0.5)
-	var rise: Tween = label.create_tween().set_parallel()
-	rise.tween_property(label, "position:y", label.position.y - NAME_RISE, NAME_SECONDS)
-	rise.tween_property(label, "modulate:a", 0.0, NAME_SECONDS).set_ease(Tween.EASE_IN)
-	rise.chain().tween_callback(label.queue_free)
 
 
 ## A ring, a shaft and a red bit, lying on its side, with a soft red glow behind it.
