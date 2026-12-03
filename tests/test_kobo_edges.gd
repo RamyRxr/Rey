@@ -1,7 +1,7 @@
 extends "res://tests/game_test.gd"
-## Edge cases of Kobo's fight: Rey in the hall below doesn't wake him, the camera is let go if his room
-## is unloaded mid-fight, his key pops up where he fell and waits there if Rey leaves it, and a
-## beaten Kobo, and a taken key, stay gone.
+## Edge cases of Kobo's fight: only one room has him, Rey in the hall below doesn't wake him, the
+## camera is let go if his room is unloaded mid-fight, his key pops up where he fell and waits there
+## if Rey leaves it, and a beaten Kobo, and a taken key, stay gone.
 
 const HOUSE: String = "main_house"
 const HALL: String = "main_house_hall"
@@ -11,9 +11,18 @@ const CLOSE: Vector2 = Vector2(1050.0, 900.0)
 const AT_THE_GATE: Vector2 = Vector2(300.0, 900.0)
 const IN_THE_VAULT: Vector2 = Vector2(300.0, 900.0)
 const KEY_HEIGHT: float = 200.0   ## The key pops up no higher than this above where he fell (px).
+const KOBO_MARKER: NodePath = ^"AttackOnly/Kobo"
 
 
 func run() -> void:
+	var with_kobo: Array[String] = []
+	var layout: Dictionary = main.get("_layout")
+	for key: String in layout:
+		var scene: Node = (load(str(layout[key]["scene"])) as PackedScene).instantiate()
+		if scene.has_node(KOBO_MARKER):
+			with_kobo.append(key)
+		scene.free()
+	check(with_kobo.size() == 1 and with_kobo[0] == HOUSE, "only the Main House has a Kobo (%s)" % [with_kobo])
 	go(HALL, UNDER_THE_COURTYARD)
 	await frames(40)
 	var kobo: Kobo = _kobo()

@@ -7,6 +7,7 @@ const FAR_AWAY: Vector2 = Vector2(500.0, 900.0)
 const CLOSE: Vector2 = Vector2(1050.0, 900.0)
 const BY_THE_LEFT_WALL: Vector2 = Vector2(260.0, 900.0)
 const WALL_SLACK: float = 40.0   ## Rey stays at least this far inside the arena's wall (px).
+const KOBO_SEED: int = 1
 
 var kobo: Kobo
 var rey_hits: int = 0
@@ -19,6 +20,7 @@ func run() -> void:
 	check(kobo != null, "Kobo waits in the courtyard")
 	if kobo == null:
 		return
+	(kobo.get("_rng") as RandomNumberGenerator).seed = KOBO_SEED   # The same fight every run.
 	rey.health.damaged.connect(func(_amount: int) -> void: rey_hits += 1)
 	check(kobo.phase == Kobo.Phase.WAITING, "he waits while Rey is far away")
 	put(HOUSE, CLOSE)
@@ -48,7 +50,10 @@ func _blows() -> void:
 	await frames(240)
 	check(rey_hits > 0, "standing by him, Rey gets hit (%d hits)" % rey_hits)
 	_hold_kobo(10.0)
-	await frames(60)
+	for _frame: int in 120:   # Until Rey is back on his feet, able to strike.
+		await frames(1)
+		if state() == &"Idle":
+			break
 	var before: int = kobo.health.health
 	place(kobo.global_position + Vector2(-150.0, 0.0))
 	rey.face(1.0)
@@ -111,6 +116,9 @@ func _hold_kobo(seconds: float) -> void:
 	kobo.set("_steps", [] as Array)
 	kobo.set("_step", null)
 	kobo.set("_rest", seconds)
+	(kobo.get("_attack") as HitboxComponent).set_on(false)   # As the end of a move would.
+	kobo.hurtbox.is_invincible = false
+	kobo.call("_set_body_height", 0.0)
 
 
 func _attacks(test: Callable) -> int:

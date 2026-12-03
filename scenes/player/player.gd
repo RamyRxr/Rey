@@ -410,6 +410,14 @@ func _get_hurt(push: float) -> void:
 	states.change(&"Hurt")
 
 
+## Knocked away like a hit (a boss's roar), but not hurt.
+func knock_back(push: Vector2) -> void:
+	if states.is_in(&"Death") or health.is_dead():
+		return
+	velocity = push
+	states.change(&"Hurt")
+
+
 func return_to_safe_ground() -> void:
 	is_returning_from_hazard = false
 	global_position = _safe_ground

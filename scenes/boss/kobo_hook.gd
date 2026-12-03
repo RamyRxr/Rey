@@ -1,7 +1,7 @@
 class_name KoboHook
 extends Node2D
 ## Kobo's chained hook, thrown ahead of him: it flies out, then is pulled back to his hand on its
-## chain. If it catches Rey it hurts him and yanks him towards Kobo.
+## chain, harmless then. If it catches Rey on the way out it hurts him and yanks him towards Kobo.
 
 const OUT_SPEED: float = 1150.0      ## px/s
 const BACK_SPEED: float = 1500.0
@@ -56,7 +56,8 @@ func _physics_process(delta: float) -> void:
 		global_position.x += _facing * OUT_SPEED * delta
 		global_position.y = move_toward(global_position.y, _kobo.global_position.y + FLIGHT_HEIGHT, DROP_SPEED * delta)
 		_travelled += OUT_SPEED * delta
-		_is_coming_back = _travelled >= REACH
+		if _travelled >= REACH:
+			_come_back()
 	else:
 		global_position = global_position.move_toward(hand, BACK_SPEED * delta)
 		if global_position.distance_to(hand) <= CAUGHT_DISTANCE:
@@ -72,6 +73,11 @@ func _on_hit(hurtbox: HurtboxComponent) -> void:
 	var rey: Player = hurtbox.get_parent() as Player
 	if rey != null:
 		rey.velocity = Vector2(-_facing * YANK.x, -YANK.y)
+	_come_back()
+
+
+## Pulled back on its chain: harmless on the way, so jumping it out is enough.
+func _come_back() -> void:
 	_is_coming_back = true
 	_hitbox.set_on(false)
 
