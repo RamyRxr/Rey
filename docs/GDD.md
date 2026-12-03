@@ -67,7 +67,7 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) |
 | Save point | Heals Rey, and is where he comes back after he dies |
 | Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room |
-| Enemies | 3 types: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth (and a walker bug later) |
+| Enemies | 3 types: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth, and a walker bug (a moss beetle) joins them. Details in section 8, Enemies |
 | Boss | Kobo, the commander of the army attacking the village, with 3 phases |
 | Story | Rey fights the soldiers through the village and defeats Kobo in front of the main house. Below the house he finds the map piece and the first key, then crosses the Elderwood, destroys the bug nest and reaches the Heart door. Lore tablets hint at the Blade and the two daggers |
 | UI | HUD, main menu and map screen (see section 10) |
@@ -133,7 +133,7 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - **Death:** he fades, and comes back at the last save point he touched (healed, with an empty charge), or at his start if he hasn't touched one. Touching a save point heals him.
 - **Wall slide and wall jump:** locked until the first Heart key (`GameState.has_wall_jump`). Pressing into a wall in the air, he slides down it at 200 px/s; jump kicks off it, up and away. Run the game with `godot --path . -- --wall-jump` to try them early.
 - **The HUD** shows the masks and, beside them, the Blue Dagger's charge as a round vessel with a line for each heal it can pay for.
-- **Practice dummies** (the grid's `T`, two in Village Lane) take hits and fill the charge, for tuning; they go once the real enemies come.
+- **Practice dummies** took hits and filled the charge, for tuning. Since the real enemies came (2026-12-03) the Village Lane has none; `scenes/enemies/training_dummy.tscn` stays for the tests.
 
 ### Kobo (boss)
 
@@ -153,6 +153,22 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - **Arena:** he waits in the courtyard. When Rey comes within 560 px, he roars and walls of fire shut the courtyard (from the gate to just before the house's door) and hold the camera inside it. If Rey dies, the fight ends: Kobo is whole again and waits where he started.
 - **End:** Kobo dies and, a moment later, drops his key; the walls of fire go out. Rey takes the key by touching it (`GameState.has_kobo_key`); if he leaves it, it waits where Kobo stood. It opens three locks (2026-12-02): the trapdoor in the Main House Hall's passage down into the vault, the vault's secret door to the secret room (the map piece and the first Heart key), and the trapdoor in the Village Square down to the storage cellar. Without it, each says "Locked. Kobo carries the key." A trapdoor opens when Rey stands on it and presses down or interact, and stays open (`GameState.opened_trapdoors`); `scripts/components/trapdoor.gd` makes one from a room's `D` cells, and a door in `world.json` takes a `"lock"` (the GameState flag that opens it). The hall's trapdoor also means Rey can't drop into the vault, which has no way back up, without the key that opens its secret door. Once beaten, Kobo stays beaten (`GameState.is_kobo_defeated`).
 - **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`).
+
+### Enemies (2026-12-03)
+
+Four enemies, animated frame by frame from their pose sheets (`docs/character_prompts.md`) like Rey and Kobo. The village has Kobo's soldiers, the forest its bugs. Each has a clear wind-up before it attacks and an opening after, and touching any of them takes a mask (Rey passes through them, and can pogo off them). Every hit on Rey takes 1 mask. A strike makes an enemy flash and reel back, except mid-attack. Built on `scenes/enemies/enemy.gd`; `tests/test_soldiers.gd` and `tests/test_bugs.gd` play them.
+
+| Enemy | Grid | Health | Where | How it fights |
+| --- | --- | --- | --- | --- |
+| Sword soldier | `s` | 6 | Village Square (3), Farmlands (1), Main House (2, past Kobo's arena) | Patrols; seeing Rey (650 px), his red eyes flare and he charges (330 px/s). Close, he raises his sword (0.45 s wind-up), slashes, and stays bent over for 0.6 s: the opening. Struck twice from the front within 1.2 s, he raises his **shield** for 1 s: strikes from the front bounce off (Rey is pushed back), from behind or above they land. Then he slashes back |
+| Crossbow soldier | `g` | 4 | Village Square (2, on its ledges), Farmlands (1) | Keeps his distance: steps back when Rey is closer than 330 px. Aims for 0.75 s with a pulsing red glint (the warning), then shoots a bolt at Rey (900 px/s, at most 50° from level, so from a ledge he shoots down). Then he reloads for 1.3 s: the moment to rush him. A strike while he aims spoils the shot. Rey's strike breaks a bolt in the air |
+| Walker bug | `E` | 5 | Farmlands (3), Elderwood Edge (3) | A moss beetle from the nest. Crawls; seeing Rey it rears up and scuttles at him (280 px/s). Within 300 px it crouches, pink spots blazing (0.5 s), then lunges in a long low bite; its mandibles stick in the ground for 0.8 s: the opening. Struck twice within 1.2 s, it pulls into its **shell** for 1.4 s: side strikes bounce off, but a strike from above (a pogo) **flips** it onto its back for 1.6 s, harmless to touch and open to strikes |
+| Lantern moth | `V` | 3 | Elderwood Edge (1) | Flies, through no walls. Hovers round its spot; seeing Rey it flies to a point above and beside him, pulls back with its wings raised (0.6 s), and dives at where he was (780 px/s). A dive into the ground or a wall stuns it for 0.7 s; after each dive it climbs back up for 0.9 s: the opening. At least 1.2 s between dives. Dead, it falls |
+
+- **Staying dead:** a killed enemy stays dead, even when Rey leaves the room and comes back, until Rey dies: then every enemy is back where it started (`GameState.killed_enemies`, by "room/marker"). Resting at a save point does not bring them back.
+- **Kobo fights alone:** no enemy stands in his arena, and none is allowed to walk into it (each stays within 420 px of where it started).
+- **Spawning:** `scenes/enemies/enemy_spawner.gd` puts each room's enemies at its grid's markers when the room loads.
+- **Look:** the soldiers wear Kobo's colours (dark iron, the crimson tabard with the broken-ring dagger, glowing red eyes): the sword soldier a wide-brimmed helmet and a round shield, the crossbowman a crimson hood and a cloth mask. The bug is a dark beetle with moss and small mushrooms on its shell and spore-pink spots; the moth is dark teal with a glowing pale-teal abdomen.
 
 ## 9. Open questions
 
@@ -291,7 +307,7 @@ In total that's about 14 screens of space.
 | `X` | Breakable wall (secret) | `s` | Walker soldier (attack only) |
 | `f` | Fire wall (attack only) | `g` | Ranged soldier (attack only) |
 | `K` | Kobo | `B` | Bug nest |
-| `T` | Practice dummy (for now) | | |
+| `T` | Practice dummy (no longer placed) | | |
 | `W` | Wall jump | `U` | Upgrade |
 | `M` | Map piece | `L` | Lore tablet spot |
 | `O` | Lookout | `P` | Needs the high jump |

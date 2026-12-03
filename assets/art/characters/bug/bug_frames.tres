@@ -1,0 +1,125 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/crawl_1.png" id="1_wr1wv"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/crawl_2.png" id="2_sy38l"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/crawl_3.png" id="3_ij5ga"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/crawl_4.png" id="4_5sy05"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/death_fall.png" id="5_1tpm1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/death.png" id="6_sclua"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/flipped.png" id="7_nmifi"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/guard.png" id="8_dsmqr"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/hurt.png" id="9_k0xo3"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/idle.png" id="10_4qy76"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/lunge.png" id="11_gfg02"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/notice.png" id="12_3gwng"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/scuttle_1.png" id="13_iy1lj"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/scuttle_2.png" id="14_xwxk8"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/stuck.png" id="15_aashj"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bug/windup.png" id="16_ddrwx"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_wr1wv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_sy38l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ij5ga")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_5sy05")
+}],
+"loop": 1,
+"name": &"crawl",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_1tpm1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_sclua")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_nmifi")
+}],
+"loop": 0,
+"name": &"flipped",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_dsmqr")
+}],
+"loop": 0,
+"name": &"guard",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_k0xo3")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_4qy76")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_gfg02")
+}],
+"loop": 0,
+"name": &"lunge",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_3gwng")
+}],
+"loop": 0,
+"name": &"notice",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_iy1lj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_xwxk8")
+}],
+"loop": 1,
+"name": &"scuttle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_aashj")
+}],
+"loop": 0,
+"name": &"stuck",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_ddrwx")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+metadata/offset = Vector2(0, -73)

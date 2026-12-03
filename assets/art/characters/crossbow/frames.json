@@ -1,0 +1,135 @@
+{
+ "canvas": [
+  256,
+  178
+ ],
+ "feet": [
+  128,
+  173
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "idle.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "walk",
+   "fps": 7.0,
+   "loops": true,
+   "frames": [
+    [
+     "walk_1.png",
+     1.0
+    ],
+    [
+     "walk_2.png",
+     1.0
+    ],
+    [
+     "walk_3.png",
+     1.0
+    ],
+    [
+     "walk_4.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "alert",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "alert.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "step_back",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "step_back.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "aim",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "aim.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "shoot",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "shoot.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "reload",
+   "fps": 1.5,
+   "loops": false,
+   "frames": [
+    [
+     "reload_1.png",
+     1.0
+    ],
+    [
+     "reload_2.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hurt",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hurt.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 5.0,
+   "loops": false,
+   "frames": [
+    [
+     "stagger.png",
+     1.0
+    ],
+    [
+     "death_fall.png",
+     1.0
+    ],
+    [
+     "death.png",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

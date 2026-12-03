@@ -105,4 +105,104 @@ KOBO = Character(
     ),
 )
 
-CHARACTERS: dict[str, Character] = {REY.key: REY, KOBO.key: KOBO}
+MARKS = {"has_marks": True}
+AIR_MARKS = {"is_grounded": False, "has_marks": True}
+
+
+def _cycle(name: str, steps: int, fps: float) -> Animation:
+    return Animation(name, tuple((f"{name}_{step}", 1.0) for step in range(1, steps + 1)), fps, loops=True)
+
+
+SOLDIER = Character(
+    key="soldier",
+    sheets=(
+        Sheet("soldier_move.png", 2, 4, (
+            Pose("idle"), Pose("walk_1"), Pose("walk_2"), Pose("walk_3"),
+            Pose("walk_4"), Pose("alert", **MARKS), Pose("charge_1"), Pose("charge_2"),
+        )),
+        Sheet("soldier_fight.png", 2, 4, (
+            Pose("slash_windup"), Pose("slash", **MARKS), Pose("recover"), Pose("block"),
+            Pose("hurt", **MARKS), Pose("stagger"), Pose("death_fall", **MARKS), Pose("death"),
+        )),
+    ),
+    torso=(0.41, 0.13, 0.18),   # His crimson tabard.
+    standing="idle",
+    height=175.0,               # A little taller than Rey, with his helmet.
+    animations=(
+        _single("idle"), _cycle("walk", 4, 7.0), _single("alert"), _cycle("charge", 2, 9.0),
+        _single("slash_windup"), _single("slash"), _single("recover"), _single("block"), _single("hurt"),
+        Animation("death", (("stagger", 1.0), ("death_fall", 1.0), ("death", 1.0)), 5.0),
+    ),
+)
+
+CROSSBOW = Character(
+    key="crossbow",
+    sheets=(
+        Sheet("crossbow_move.png", 2, 4, (
+            Pose("idle"), Pose("walk_1"), Pose("walk_2"), Pose("walk_3"),
+            Pose("walk_4"), Pose("alert", **MARKS), Pose("step_back"), Pose("aim"),
+        )),
+        Sheet("crossbow_fight.png", 2, 4, (
+            Pose("shoot", **MARKS), Pose("reload_1"), Pose("reload_2"), Pose("hurt"),
+            Pose("stagger"), Pose("death_fall"), Pose("death"), Pose("bolt", is_alone=True),
+        )),
+    ),
+    torso=(0.41, 0.14, 0.18),   # His crimson hood and tabard.
+    standing="idle",
+    height=165.0,               # About Rey's height, with his hood.
+    animations=(
+        _single("idle"), _cycle("walk", 4, 7.0), _single("alert"), _single("step_back"), _single("aim"),
+        _single("shoot"), Animation("reload", (("reload_1", 1.0), ("reload_2", 1.0)), 1.5),
+        _single("hurt"),
+        Animation("death", (("stagger", 1.0), ("death_fall", 1.0), ("death", 1.0)), 5.0),
+    ),
+)
+
+MOTH = Character(
+    key="moth",
+    sheets=(
+        Sheet("moth_fly.png", 2, 4, (
+            Pose("hover_1", **AIR), Pose("hover_2", **AIR), Pose("hover_3", **AIR), Pose("hover_4", **AIR),
+            Pose("fly_1", **AIR), Pose("fly_2", **AIR), Pose("notice", **AIR), Pose("rise", **AIR),
+        )),
+        Sheet("moth_fight.png", 2, 4, (
+            Pose("windup", **AIR), Pose("dive_1", **AIR), Pose("dive_2", **AIR_MARKS), Pose("sting", **AIR_MARKS),
+            Pose("hurt", **AIR_MARKS), Pose("stunned", **AIR_MARKS), Pose("death_fall", **AIR), Pose("death"),
+        )),
+    ),
+    torso=(0.41, 0.74, 0.73),   # Its glowing abdomen.
+    standing="hover_1",
+    height=130.0,               # Wings up: its body is about the size of Rey's chest.
+    animations=(
+        _cycle("hover", 4, 14.0), _cycle("fly", 2, 12.0), _single("notice"), _single("rise"),
+        _single("windup"), Animation("dive", (("dive_1", 1.0), ("dive_2", 1.0)), 10.0),
+        _single("sting"), _single("hurt"), _single("stunned"),
+        Animation("death", (("death_fall", 1.0), ("death", 1.0)), 3.0),
+    ),
+)
+
+BUG = Character(
+    key="bug",
+    sheets=(
+        Sheet("bug_move.png", 2, 4, (
+            Pose("idle"), Pose("crawl_1"), Pose("crawl_2"), Pose("crawl_3"),
+            Pose("crawl_4"), Pose("notice"), Pose("scuttle_1"), Pose("scuttle_2"),
+        )),
+        Sheet("bug_fight.png", 2, 4, (
+            Pose("windup"), Pose("lunge", **AIR), Pose("stuck", **MARKS), Pose("guard"),
+            Pose("hurt", **MARKS), Pose("flipped"), Pose("death_fall"), Pose("death"),
+        )),
+    ),
+    torso=(0.41, 0.49, 0.18),   # The moss on its shell.
+    standing="idle",
+    height=105.0,               # Up to Rey's hip, with the mushrooms on its shell.
+    animations=(
+        _single("idle"), _cycle("crawl", 4, 8.0), _single("notice"), _cycle("scuttle", 2, 12.0),
+        _single("windup"), _single("lunge"), _single("stuck"), _single("guard"), _single("hurt"),
+        _single("flipped"), Animation("death", (("death_fall", 1.0), ("death", 1.0)), 3.0),
+    ),
+)
+
+CHARACTERS: dict[str, Character] = {
+    character.key: character for character in (REY, KOBO, SOLDIER, CROSSBOW, MOTH, BUG)
+}

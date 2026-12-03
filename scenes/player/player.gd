@@ -14,6 +14,7 @@ const PLATFORM_LAYER_NUMBER: int = 4   ## Layers.PLATFORM, as a layer number for
 const LADDER_REACH: Vector2 = Vector2(0.0, -72.0)   ## The point of him that must be on a ladder: his middle.
 const LADDER_TOP_MARGIN: float = 12.0   ## He stops climbing with his middle this far below a ladder's top (px).
 const STRIKE_SHAKE: float = 0.25       ## Camera shake when a strike lands...
+const BLOCKED_RECOIL: float = 2.2       ## A blocked side strike pushes him back this many times as far.
 const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
 
 @export_group("Running and jumping")
@@ -98,6 +99,7 @@ func _ready() -> void:
 	hurtbox.body_entered.connect(_on_hazard)
 	hurtbox.set_deferred("monitoring", true)   # It watches for thorns.
 	strike.landed.connect(_on_strike_landed)
+	strike.blocked.connect(_on_strike_blocked)
 	_safe_ground = global_position
 	states.state_changed.connect(look.on_state_changed)
 	states.setup(self)
@@ -357,6 +359,13 @@ func _on_strike_landed(_hurtbox_hit: HurtboxComponent, direction: Vector2) -> vo
 	camera.shake(STRIKE_SHAKE)
 	if is_zero_approx(direction.y):
 		velocity.x -= direction.x * strike_recoil
+
+
+## A shield or a shell stopped the strike: no charge, a harder push back, and the hit-stop.
+func _on_strike_blocked(_hurtbox_hit: HurtboxComponent, direction: Vector2) -> void:
+	freeze(strike_freeze)
+	if is_zero_approx(direction.y):
+		velocity.x -= direction.x * strike_recoil * BLOCKED_RECOIL
 
 
 # --- Healing ------------------------------------------------------------------------------------

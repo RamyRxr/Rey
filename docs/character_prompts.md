@@ -7,15 +7,16 @@ Prompts for the demo's characters, written 2026-12-01. Each character gets **pos
 **How to use them**
 1. Make each character's pose sheet. Pick the result you like best. If you make a second sheet for the same character, attach the first as a reference image, so it stays the same.
 2. Save the images in a `characters/` folder in the project, named as below (`characters/rey_poses_move.png` and so on).
-4. If the tool can't make a transparent background, the plain pale grey one is fine: it gets removed.
+3. If the tool can't make a transparent background, the plain pale grey one is fine: it gets removed.
 
 | Order | Character | Images |
 | --- | --- | --- |
 | 1 | Rey | `rey_poses_move.png`, `rey_poses_combat.png`, `rey_parts.png` |
 | 2 | Kobo (boss) | `kobo_move.png`, `kobo_axe.png`, `kobo_hook.png` |
-| 3 | Sword soldier (walker) | `soldier_sword_poses.png`, `soldier_sword_parts.png` |
-| 4 | Crossbow soldier (ranged) | `soldier_crossbow_poses.png`, `soldier_crossbow_parts.png` |
-| 5 | Lantern moth (flyer) | `flyer_moth_poses.png`, `flyer_moth_parts.png` |
+| 3 | Sword soldier (walker) | `soldier_move.png`, `soldier_fight.png` |
+| 4 | Crossbow soldier (ranged) | `crossbow_move.png`, `crossbow_fight.png` |
+| 5 | Lantern moth (flyer) | `moth_fly.png`, `moth_fight.png` |
+| 6 | Walker bug (forest walker) | `bug_move.png`, `bug_fight.png` |
 
 The style is our own: bold ink outlines and flat shapes, in the colours of the painted rooms. No prompt names another game, and every character is original.
 
@@ -129,112 +130,160 @@ The chain is always short (about one arm long): the long chain is added in the g
 
 ## 3. Sword soldier (the walker)
 
-A foot soldier of the uncle's army. He patrols, spots Rey, and charges.
+A foot soldier of Kobo's army, about Rey's size. He patrols, spots Rey, charges at him and slashes. He can raise his small shield to block Rey's strikes from the front, so Rey waits for the opening after a slash.
 
-### `soldier_sword_poses.png`
+His poses come in **two sheets of 8**, like Kobo's: fewer poses per image keeps each one sharp and inside its own cell. Make `soldier_move.png` first, pick the best, and attach it when you make `soldier_fight.png`, so he stays the same. Save both in `Characters/Soldier/`. (Rewritten 2026-12-03; the old single 16-pose sheet and the parts sheet are dropped.)
 
-```
-Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 16 times in a neat grid of 4 rows and 4 columns, evenly spaced with clear space around each pose, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line.
-
-Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large helmeted head, about 4 heads tall in total, a stocky body, thin arms and legs. Not pixel art, not 3D, not anime, not realistic.
-
-The character: a foot soldier of an invading army, a little taller and broader than a young man. A rounded iron helmet with a wide brim that hides the face in deep shadow, where only two small glowing red eyes show (#FF3B30). A padded dark grey gambeson, a dented iron breastplate, and a short tattered dark crimson tabard (#8E1F2A) with a pale emblem of a downward-pointing dagger inside a broken ring. Brown leather gloves and boots. In his right hand a plain short iron sword, on his left arm a small round wooden shield with an iron rim.
-
-The 16 poses, left to right, top to bottom:
-Row 1: idle standing guard; walk step 1; walk step 2; walk step 3.
-Row 2: walk step 4; alert (spotting the player: head snapping forward, body jolting, a small burst of red light at his eyes); charge run 1 (leaning forward, sword held out ahead); charge run 2.
-Row 3: attack wind-up (sword raised high behind his head, a clear warning pose); slash (sword swung down in front of him); recovering (sword low, off balance); blocking (shield raised in front, crouched).
-Row 4: hurt (knocked back, helmet tipped); stagger (stumbling backwards, arms out); falling down; lying dead on the ground (sword beside him, the red eyes dark).
-
-The soldier looks exactly the same in every pose: same helmet, same armour, same colours, same sword and shield. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
-```
-
-### `soldier_sword_parts.png` (attach the pose sheet)
+### `soldier_move.png`: idle, walk, alert and charge
 
 ```
-Character parts sheet for 2D cut-out (puppet) animation with bones. Use the attached image as the exact design of the character: the same character, colours, outline and style, nothing changed.
+Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the sword) reaches into another cell.
 
-The character: a foot soldier of an invading army with a rounded wide-brimmed iron helmet hiding his face in shadow, two small glowing red eyes (#FF3B30), a padded dark grey gambeson, a dented iron breastplate, a short tattered dark crimson tabard (#8E1F2A) with a pale emblem of a downward dagger inside a broken ring, brown leather gloves and boots, a short iron sword and a small round wooden shield. Art style: hand-drawn dark fairytale game art, bold clean dark ink outline of even weight, simple flat colours with one soft shadow tone and a thin cold rim light.
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large helmeted head, about 4 heads tall in total, a stocky chest and shoulders, thin arms and legs, small feet. Not pixel art, not 3D, not anime, not realistic.
 
-Draw his body taken apart into separate pieces, laid out flat on the sheet, all in strict side view facing right, at the same scale as the assembled character, with generous empty space between pieces so no piece touches or overlaps another. Each limb piece is complete and has rounded, slightly extended ends at the joints, so the pieces overlap cleanly when rotated.
+The character: a foot soldier of an invading army, a little taller and broader than a slim young man. A rounded dark iron helmet (#2E3138) with a wide brim that hides the whole face in deep shadow, where only two small glowing red eyes show (#FF3B30). A padded dark grey gambeson with a dented dark iron breastplate over it. A short tattered dark crimson tabard (#8E1F2A) from chest to mid-thigh, bearing a pale emblem of a downward-pointing dagger inside a broken ring. Brown leather gloves, a plain leather belt, brown leather boots. In his right hand a plain short iron sword with a simple cross guard. On his left arm a small round wooden shield with an iron rim and a dark iron boss.
 
-The pieces: the helmet with the shadowed face; the pair of glowing red eyes; the torso with the breastplate; the tabard; the near upper arm; the near forearm; the near hand gripping; the far upper arm; the far forearm; the far hand; the near thigh; the near shin; the near boot; the far thigh; the far shin; the far boot; the sword alone; the shield alone.
+The 8 poses, left to right, top to bottom:
+Row 1: idle (standing guard, sword held low and forward, shield at his side); walk step 1 (right foot forward); walk step 2 (feet passing, body at its highest); walk step 3 (left foot forward).
+Row 2: walk step 4 (feet passing on the other side); alert (spotting the player: head snapping forward, body jolting back a little, sword raised, the red eyes flaring brighter); charge run 1 (leaning far forward, sword held out ahead, left foot pushing off, tabard flying back); charge run 2 (the same charge, right foot pushing off).
 
-In the top left corner, a small fully assembled soldier standing in a neutral pose, as a guide. Plain flat pale grey background (#D9D9D9), or transparent if possible. No text, no labels, no numbers, no border, no shadows.
+The soldier looks exactly the same in every pose: same helmet, same armour, same colours, same emblem, same sword and shield. The sword is in his right hand and the shield on his left arm in every pose. A steady, disciplined march; a fast, aggressive charge. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
+```
+
+### `soldier_fight.png`: slash, block, hurt and death (attach `soldier_move.png`)
+
+```
+Use the attached image as the exact design of the character: the same soldier, the same size, colours, outline and style, nothing changed. Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the sword) reaches into another cell.
+
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large helmeted head, about 4 heads tall in total, a stocky chest and shoulders, thin arms and legs, small feet. Not pixel art, not 3D, not anime, not realistic.
+
+The character: a foot soldier of an invading army, a little taller and broader than a slim young man. A rounded dark iron helmet (#2E3138) with a wide brim that hides the whole face in deep shadow, where only two small glowing red eyes show (#FF3B30). A padded dark grey gambeson with a dented dark iron breastplate over it. A short tattered dark crimson tabard (#8E1F2A) from chest to mid-thigh, bearing a pale emblem of a downward-pointing dagger inside a broken ring. Brown leather gloves, a plain leather belt, brown leather boots. In his right hand a plain short iron sword with a simple cross guard. On his left arm a small round wooden shield with an iron rim and a dark iron boss.
+
+The 8 poses, left to right, top to bottom:
+Row 1: slash wind-up (sword raised high behind his head, body leaning back, weight on the back foot, red eyes flaring: a clear warning pose); slash (a big downward diagonal swing, sword ending low in front of him, body lunging forward, a thin dark motion arc behind the blade); recovering (sword low near the ground, bent over, off balance: an opening); shield block (crouched behind the shield raised in front of his chest, sword drawn back).
+Row 2: hurt (knocked back, helmet tipped up, arms flung out); stagger (stumbling backwards, nearly falling); falling (collapsing backwards, the sword slipping from his hand); dead (lying flat on his back on the ground, sword and shield beside him, the red eyes dark).
+
+The soldier looks exactly the same in every pose: same helmet, same armour, same colours, same emblem, same sword and shield. The sword is in his right hand and the shield on his left arm in every pose until he falls. Every attack has a big, readable wind-up. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
 ```
 
 ---
 
 ## 4. Crossbow soldier (the ranged enemy)
 
-A lighter soldier who keeps his distance and shoots bolts.
+A lighter soldier of Kobo's army who keeps his distance and shoots bolts. When Rey comes close he steps back; he aims with a clear red glint before every shot, then has to reload, which is Rey's opening.
 
-### `soldier_crossbow_poses.png`
+His poses come in **two sheets of 8**, like the sword soldier's. Make `crossbow_move.png` first, pick the best, and attach it when you make `crossbow_fight.png`, so he stays the same. Save both in `Characters/Crossbow/`. (Rewritten 2026-12-03; the old single 16-pose sheet and the parts sheet are dropped.)
 
-```
-Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 16 times in a neat grid of 4 rows and 4 columns, evenly spaced with clear space around each pose, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. In the last cell, the crossbow bolt alone, large, as a separate object.
+To make him look like the same army as the sword soldier, you can also attach `soldier_move.png` to the first sheet and start the prompt with: "Use the attached image only as a reference for the art style, the army's colours and its emblem. Draw a different soldier, as described below."
 
-Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large head, about 4 heads tall in total, a lean body, thin arms and legs. Not pixel art, not 3D, not anime, not realistic.
-
-The character: a lightly armoured crossbowman of an invading army, about as tall as a young man and thinner than the other soldiers. A deep dark crimson hood (#8E1F2A) over a small iron skullcap, the face hidden in shadow except for two small glowing red eyes (#FF3B30). A grey cloth mask over the lower face, a dark leather jerkin, a short crimson tabard with a pale emblem of a downward-pointing dagger inside a broken ring, a quiver of bolts on his back, brown leather gloves and tall boots. He holds a heavy wooden crossbow with an iron bow and a red-tipped bolt.
-
-The 16 cells, left to right, top to bottom:
-Row 1: idle (crossbow held across his body); walk step 1; walk step 2; walk step 3.
-Row 2: walk step 4; alert (spotting the player, head snapping up, red glow at his eyes); stepping back to keep his distance; aiming (crossbow raised to his shoulder, leaning in, a thin red glint on the bolt tip: a clear warning pose).
-Row 3: shooting (recoil, the crossbow kicking up, a small puff in front of it); reloading 1 (crossbow tip on the ground, foot in its stirrup, pulling the string back); reloading 2 (setting a new bolt in place); hurt (knocked back).
-Row 4: stagger (stumbling backwards); falling down; lying dead on the ground (crossbow beside him, the red eyes dark); the crossbow bolt alone, pointing right, with a glowing red tip.
-
-The crossbowman looks exactly the same in every pose: same hood, same clothes, same colours, same crossbow. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
-```
-
-### `soldier_crossbow_parts.png` (attach the pose sheet)
+### `crossbow_move.png`: idle, walk, alert, step back and aim
 
 ```
-Character parts sheet for 2D cut-out (puppet) animation with bones. Use the attached image as the exact design of the character: the same character, colours, outline and style, nothing changed.
+Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the crossbow) reaches into another cell.
 
-The character: a lightly armoured crossbowman of an invading army with a deep dark crimson hood (#8E1F2A) over a small iron skullcap, his face in shadow with two small glowing red eyes (#FF3B30), a grey cloth mask on the lower face, a dark leather jerkin, a short crimson tabard with a pale emblem of a downward dagger inside a broken ring, a quiver of bolts on his back, brown leather gloves and tall boots, and a heavy wooden crossbow with an iron bow. Art style: hand-drawn dark fairytale game art, bold clean dark ink outline of even weight, simple flat colours with one soft shadow tone and a thin cold rim light.
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large hooded head, about 4 heads tall in total, a lean narrow body, thin arms and long thin legs, small feet. Not pixel art, not 3D, not anime, not realistic.
 
-Draw his body taken apart into separate pieces, laid out flat on the sheet, all in strict side view facing right, at the same scale as the assembled character, with generous empty space between pieces so no piece touches or overlaps another. Each limb piece is complete and has rounded, slightly extended ends at the joints, so the pieces overlap cleanly when rotated.
+The character: a lightly armoured crossbowman of an invading army, about as tall as a slim young man and thinner than the other soldiers. A deep dark crimson hood (#8E1F2A) over a small dark iron skullcap (#2E3138), the face hidden in shadow except for two small glowing red eyes (#FF3B30). A grey cloth mask over the lower face. A dark brown leather jerkin, and over it a short tattered dark crimson tabard from chest to mid-thigh, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A quiver of red-tipped bolts on his back, brown leather gloves, a plain leather belt, tall brown leather boots. He holds a heavy wooden crossbow with a dark iron bow, a taut string and a foot stirrup at its front tip, loaded with a bolt whose tip is red.
 
-The pieces: the hooded head with the shadowed face; the pair of glowing red eyes; the torso with the jerkin and tabard; the quiver with bolts; the near upper arm; the near forearm; the near hand gripping; the far upper arm; the far forearm; the far hand gripping; the near thigh; the near shin; the near boot; the far thigh; the far shin; the far boot; the crossbow alone, unloaded; the crossbow's string as a separate thin piece; one bolt alone with a glowing red tip.
+The 8 poses, left to right, top to bottom:
+Row 1: idle (standing alert, crossbow held across his body, tip pointing down and forward); walk step 1 (right foot forward); walk step 2 (feet passing, body at its highest); walk step 3 (left foot forward).
+Row 2: walk step 4 (feet passing on the other side); alert (spotting the player: head snapping up, body jolting, the red eyes flaring brighter); stepping back (a long step backwards away from the player, still facing right, crossbow raised defensively); aiming (crossbow raised level to his shoulder, pointing straight ahead, leaning into it, one eye along the bolt, a thin bright red glint on the bolt tip: a clear warning pose).
 
-In the top left corner, a small fully assembled crossbowman standing in a neutral pose, as a guide. Plain flat pale grey background (#D9D9D9), or transparent if possible. No text, no labels, no numbers, no border, no shadows.
+The crossbowman looks exactly the same in every pose: same hood, same mask, same clothes, same colours, same emblem, same crossbow. The crossbow is in both his hands in every pose. Light, wary, careful movement. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
+```
+
+### `crossbow_fight.png`: shoot, reload, hurt, death and the bolt (attach `crossbow_move.png`)
+
+```
+Use the attached image as the exact design of the character: the same crossbowman, the same size, colours, outline and style, nothing changed. Character pose sheet for a 2D side-scrolling action game enemy. One single original character drawn 7 times, plus his crossbow bolt alone in the last cell, in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even the crossbow) reaches into another cell.
+
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Stylised proportions: a large hooded head, about 4 heads tall in total, a lean narrow body, thin arms and long thin legs, small feet. Not pixel art, not 3D, not anime, not realistic.
+
+The character: a lightly armoured crossbowman of an invading army, about as tall as a slim young man and thinner than the other soldiers. A deep dark crimson hood (#8E1F2A) over a small dark iron skullcap (#2E3138), the face hidden in shadow except for two small glowing red eyes (#FF3B30). A grey cloth mask over the lower face. A dark brown leather jerkin, and over it a short tattered dark crimson tabard from chest to mid-thigh, bearing a pale emblem of a downward-pointing dagger inside a broken ring. A quiver of red-tipped bolts on his back, brown leather gloves, a plain leather belt, tall brown leather boots. He holds a heavy wooden crossbow with a dark iron bow, a taut string and a foot stirrup at its front tip.
+
+The 8 cells, left to right, top to bottom:
+Row 1: shooting (the recoil: crossbow kicking up, body rocked back, the string slack, no bolt on the crossbow, a small puff of dust in front of it); reloading 1 (crossbow tip on the ground in front of him, one foot in its stirrup, bent over, pulling the string back with both hands: an opening); reloading 2 (standing up, setting a new red-tipped bolt on the crossbow); hurt (knocked back, head thrown back, arms flung out).
+Row 2: stagger (stumbling backwards, nearly falling); falling (collapsing backwards, the crossbow slipping from his hands); dead (lying flat on his back on the ground, crossbow beside him, the red eyes dark); the crossbow bolt alone, large and horizontal, pointing right: a dark wooden shaft, dark grey fletching at the back, and a sharp iron head with a glowing red tip (#FF3B30).
+
+The crossbowman looks exactly the same in every pose: same hood, same mask, same clothes, same colours, same emblem, same crossbow. The crossbow is in his hands in every pose until he falls. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no walls, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
 ```
 
 ---
 
 ## 5. Lantern moth (the flyer)
 
-A forest bug from the Elderwood. It hovers, then swoops at Rey.
+A forest bug from the Elderwood. It hovers in the air with its abdomen glowing like a lantern, notices Rey, pulls back with a clear wind-up, then swoops down and stings. After the sting it has to beat its wings hard to climb back up, which is Rey's opening.
 
-### `flyer_moth_poses.png`
+Its poses come in **two sheets of 8**, like the soldiers'. Make `moth_fly.png` first, pick the best, and attach it when you make `moth_fight.png`, so it stays the same. Save both in `Characters/Moth/`. (Rewritten 2026-12-03; the old single 16-pose sheet and the parts sheet are dropped. Glowing dust and sparks are made in the game.)
+
+### `moth_fly.png`: hover, fly, notice and rise
 
 ```
-Creature pose sheet for a 2D side-scrolling action game enemy. One single original creature drawn 16 times in a neat grid of 4 rows and 4 columns, evenly spaced with clear space around each pose, every pose at exactly the same size and proportions, strict side view facing right, each drawn in the middle of its cell.
+Creature pose sheet for a 2D side-scrolling action game enemy. One single original flying creature drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, strict side view facing right, its body drawn at the same height in the middle of every cell. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even a wing tip or an antenna) reaches into another cell.
 
-Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light. Very little interior detail, so the silhouette reads instantly even when small. Not pixel art, not 3D, not anime, not realistic.
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Not pixel art, not 3D, not anime, not realistic.
 
-The creature: a lantern moth, a forest insect about as big as a young man's upper body. A round, fuzzy dark teal body (#1E4A4F) with a large glowing pale-teal abdomen (#8FF0E0) that lights up like a lantern. A small head with two big round black eyes with a single white highlight each, two long curled feathery antennae, and a short curved stinger under the abdomen. Two pairs of large, slightly ragged, translucent wings, dark slate blue with pale teal veins and a soft glow at the edges. Six thin dark legs tucked under the body. Eerie but a little cute.
+The creature: a lantern moth, a forest insect about as big as a young man's upper body. A round, fuzzy dark teal body (#1E4A4F) with a large, round glowing pale-teal abdomen (#8FF0E0) that lights up like a lantern. A small head with two big round black eyes, each with a single white highlight. Two long curled feathery antennae. A short curved dark stinger under the tip of the abdomen. Two pairs of large, slightly ragged, translucent wings, dark slate blue with pale teal veins and a soft glow along their edges. Six thin dark legs tucked under the body. Eerie but a little cute.
 
-The 16 poses, left to right, top to bottom:
+The 8 poses, left to right, top to bottom:
 Row 1: hovering, wings fully up; hovering, wings halfway down; hovering, wings fully down; hovering, wings halfway up.
-Row 2: flying forward (body tilted forward, wings swept back); noticing the player (antennae straight up, abdomen glowing brighter); swoop wind-up (pulled back and up, wings raised high, stinger curled forward: a clear warning pose); swooping dive (diving forward and down, wings folded back).
-Row 3: stinging (stinger thrust forward, legs spread); recovering upwards (wings beating hard, rising); hurt (knocked back, wings crumpled, glow flickering); stunned spinning (tilted on its side).
-Row 4: dying (falling, wings limp, glow fading); lying dead on the ground (on its back, legs curled, glow out); a single wing alone, open, as a separate object; a small burst of glowing pale-teal dust, as a separate effect.
+Row 2: flying forward, wings up (body tilted forward, wings swept back); flying forward, wings down (the same tilt); noticing the player (body upright and still, antennae straight up and forward, eyes wide, abdomen glowing much brighter); rising (body tilted up, wings beating hard and blurred, legs dangling, climbing back into the air).
 
-The moth looks exactly the same in every pose: same body, same colours, same wings and antennae. Plain flat pale grey background (#D9D9D9), or transparent if possible. No scenery, no shadows, no text, no labels, no numbers, no border.
+The moth looks exactly the same in every pose: same body, same colours, same glow, same wings and antennae. Light, floating, fluttering movement. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no plants, no scenery, no shadows, no text, no labels, no numbers, no border.
 ```
 
-### `flyer_moth_parts.png` (attach the pose sheet)
+### `moth_fight.png`: swoop, sting, hurt and death (attach `moth_fly.png`)
 
 ```
-Creature parts sheet for 2D cut-out (puppet) animation with bones. Use the attached image as the exact design of the creature: the same creature, colours, outline and style, nothing changed.
+Use the attached image as the exact design of the creature: the same lantern moth, the same size, colours, outline and style, nothing changed. Creature pose sheet for a 2D side-scrolling action game enemy. One single original flying creature drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, strict side view facing right, its body drawn in the middle of every cell (the last pose lies at the bottom of its cell). Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even a wing tip or an antenna) reaches into another cell.
 
-The creature: a lantern moth with a round fuzzy dark teal body (#1E4A4F), a large glowing pale-teal abdomen (#8FF0E0), a small head with two big round black eyes, two long curled feathery antennae, a short curved stinger, two pairs of large ragged translucent dark slate-blue wings with pale teal veins, and six thin dark legs. Art style: hand-drawn dark fairytale game art, bold clean dark ink outline of even weight, simple flat colours with one soft shadow tone and a thin cold rim light.
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Not pixel art, not 3D, not anime, not realistic.
 
-Draw it taken apart into separate pieces, laid out flat on the sheet, all in strict side view facing right, at the same scale as the assembled creature, with generous empty space between pieces so no piece touches or overlaps another. Each piece is complete and has rounded, slightly extended ends where it joins the body, so the pieces overlap cleanly when rotated.
+The creature: a lantern moth, a forest insect about as big as a young man's upper body. A round, fuzzy dark teal body (#1E4A4F) with a large, round glowing pale-teal abdomen (#8FF0E0) that lights up like a lantern. A small head with two big round black eyes, each with a single white highlight. Two long curled feathery antennae. A short curved dark stinger under the tip of the abdomen. Two pairs of large, slightly ragged, translucent wings, dark slate blue with pale teal veins and a soft glow along their edges. Six thin dark legs tucked under the body. Eerie but a little cute.
 
-The pieces: the head with its eyes; the near antenna; the far antenna; the thorax; the abdomen without its glow; the abdomen's glow alone, as a soft light shape; the stinger; the near front wing; the near back wing; the far front wing; the far back wing; three near legs, each separate; three far legs, each separate.
+The 8 poses, left to right, top to bottom:
+Row 1: swoop wind-up (pulled back and up, wings raised high and spread wide, abdomen curled forward under the body with the stinger pointing ahead, glowing at its brightest: a clear warning pose); swooping dive 1 (diving forward and down, wings half folded back); swooping dive 2 (a fast streak forward and down, wings folded tight along the body, antennae flat back); stinging (abdomen thrust forward, stinger out, legs spread wide).
+Row 2: hurt (knocked back, wings crumpled, glow flickering dimmer); stunned (tilted on its side, wings uneven, eyes squeezed shut, glow dim); dying (falling, wings limp and drooping upwards, glow fading); dead (lying on its back at the bottom of the cell, legs curled up, wings flat, glow out).
 
-In the top left corner, a small fully assembled moth hovering with its wings up, as a guide. Plain flat pale grey background (#D9D9D9), or transparent if possible. No text, no labels, no numbers, no border, no shadows.
+The moth looks exactly the same in every pose: same body, same colours, same wings and antennae. Every attack has a big, readable wind-up. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no plants, no scenery, no shadows, no text, no labels, no numbers, no border.
+```
+
+---
+
+## 6. Walker bug (the forest walker)
+
+A beetle from the Elderwood's bug nest, the forest's walker (`E` on the room grids). It crawls along the ground with moss and tiny mushrooms growing on its shell, and glows with the nest's spore pink (`#FF8FD1`, the colour of danger and the nest). When it notices Rey it rears up, then crouches and lunges to bite; after the bite its mandibles stick in the ground for a moment, which is Rey's opening. Its mossy shell can hunker down to guard against strikes.
+
+Its poses come in **two sheets of 8**, like the other enemies'. Make `bug_move.png` first, pick the best, and attach it when you make `bug_fight.png`, so it stays the same. Save both in `Characters/Bug/`. (Written 2026-12-03.)
+
+### `bug_move.png`: idle, crawl, notice and scuttle
+
+```
+Creature pose sheet for a 2D side-scrolling action game enemy. One single original crawling creature drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even a leg or an antenna) reaches into another cell.
+
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Not pixel art, not 3D, not anime, not realistic.
+
+The creature: a moss beetle, a forest bug low and long, about as tall as a young man's hip and twice as long as it is tall. A big rounded domed shell, very dark green-brown (#1F2A22), with a soft cap of bright moss on top (#5E8C3A) and two or three tiny pale mushrooms growing from it. Along the seam of the shell, a row of small round spots that glow spore pink (#FF8FD1). A small low head under the front of the shell with two small glowing spore-pink eyes, two short bent antennae, and a pair of big curved dark mandibles like pincers. Six thin, jointed, spiky dark legs (three on the near side, three on the far side). Creepy but readable, not gory.
+
+The 8 poses, left to right, top to bottom:
+Row 1: idle (standing low, mandibles closed, antennae twitching); crawl step 1; crawl step 2; crawl step 3 (the legs moving in alternating groups of three, the shell bobbing slightly).
+Row 2: crawl step 4; noticing the player (rearing up on its back legs, front legs raised, mandibles wide open, the pink spots and eyes flaring brighter); scuttle 1 (a fast low run, body pressed close to the ground, legs blurred, leaning forward); scuttle 2 (the same run, the other legs forward).
+
+The bug looks exactly the same in every pose: same shell, same moss and mushrooms, same colours, same glowing spots, mandibles and legs. A creeping crawl; a fast, nasty scuttle. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no plants, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
+```
+
+### `bug_fight.png`: lunge, bite, guard, hurt and death (attach `bug_move.png`)
+
+```
+Use the attached image as the exact design of the creature: the same moss beetle, the same size, colours, outline and style, nothing changed. Creature pose sheet for a 2D side-scrolling action game enemy. One single original crawling creature drawn 8 times in a neat grid of 2 rows and 4 columns, evenly spaced, every pose at exactly the same size and proportions, full body, strict side view facing right, the feet of each row standing on the same invisible ground line. Each pose sits wholly inside its own cell with clear empty space around it: no part of one pose (not even a leg or an antenna) reaches into another cell.
+
+Art style: hand-drawn dark fairytale game art. Bold, clean, dark ink outline of even weight around every shape. Simple flat colour shapes, each with one soft shadow tone and a thin cold rim light on the back edge. Very little interior detail, so the silhouette reads instantly even when small. Not pixel art, not 3D, not anime, not realistic.
+
+The creature: a moss beetle, a forest bug low and long, about as tall as a young man's hip and twice as long as it is tall. A big rounded domed shell, very dark green-brown (#1F2A22), with a soft cap of bright moss on top (#5E8C3A) and two or three tiny pale mushrooms growing from it. Along the seam of the shell, a row of small round spots that glow spore pink (#FF8FD1). A small low head under the front of the shell with two small glowing spore-pink eyes, two short bent antennae, and a pair of big curved dark mandibles like pincers. Six thin, jointed, spiky dark legs (three on the near side, three on the far side). Creepy but readable, not gory.
+
+The 8 poses, left to right, top to bottom:
+Row 1: lunge wind-up (crouched low and pulled back on its back legs, mandibles spread as wide as they go, the pink spots and eyes blazing at their brightest: a clear warning pose); lunge bite (thrown forward through the air in a long low leap, legs stretched out, mandibles snapping shut in front of it); stuck (landed, head down, mandibles dug into the ground, back end raised, legs scrabbling: an opening); shell guard (hunkered flat to the ground, head, mandibles and legs pulled in under the shell, only the mossy dome showing, the spots dimmed).
+Row 2: hurt (knocked back, shell tipped up, legs flailing, a spot flickering); flipped (lying on its back, stunned, legs kicking in the air, soft pale belly showing); dying (curling up, legs folding in, the glow fading); dead (lying on its back, legs curled tight, mandibles open, every spot and eye dark).
+
+The bug looks exactly the same in every pose: same shell, same moss and mushrooms, same colours, same glowing spots, mandibles and legs. Every attack has a big, readable wind-up. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no plants, no scenery, no shadows on the floor, no text, no labels, no numbers, no border.
 ```

@@ -33,6 +33,7 @@ TRAPPED_TOLERANCE = 0.08      # character, goes too: pixels this close to the ba
 SHADOW_LIGHT = 0.3            # and the prop's shadow: a cool grey-blue this light, at most this
 SHADOW_SATURATION = 0.4       # saturated (the character's own lights are warm, its blues strong).
 TORSO_TOLERANCE = 0.09        # A pixel this close to the torso's colour is the torso.
+MARK_SHARE = 0.06             # In a pose with marks, parts smaller than this share of its biggest go.
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,8 @@ class Pose:
     is_grounded: bool = True
     has_props: bool = False     # A wall or ladder is drawn with it, to take out.
     is_mirrored: bool = False   # Drawn facing left: turned round to face right like the others.
+    has_marks: bool = False     # Loose marks (a "!", a swirl, dust puffs) are drawn beside it, to take out.
+    is_alone: bool = False      # A thing drawn on its own (a bolt): kept off the shared canvas, cropped.
 
 
 @dataclass(frozen=True)
@@ -134,6 +137,14 @@ def without_props(image: Array, mask: Array, background: Array) -> Array:
     return dilate(kept[labels], PROP_LINE + 1) & rest
 
 
+def without_marks(mask: Array) -> Array:
+    """The mask with only its big parts: the figure, and anything about as big that broke off it."""
+    labels = region_labels(mask)
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    return (sizes >= MARK_SHARE * sizes.max())[labels] & mask
+
+
 def soft_cut(image: Array, mask: Array, background: Array, colour: Array) -> Array:
     """Straight-alpha RGBA of the masked pixels, with the edge blended into the background taken out."""
     rgb = image[..., :3]
@@ -163,6 +174,8 @@ def cut_sheet(sheet: Array, layout: Sheet, torso: Sequence[float]) -> list[tuple
             raise ValueError(f"{layout.file}: no pose found for {pose.name}")
         if pose.has_props:
             mask = without_props(sheet, mask, colour)
+        if pose.has_marks:
+            mask = without_marks(mask)
         ys, xs = np.nonzero(mask)
         top, bottom, left, right = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         rgba = soft_cut(sheet, mask, background & ~mask, colour)[top:bottom, left:right]

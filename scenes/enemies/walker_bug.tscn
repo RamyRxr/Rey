@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/walker_bug.gd" id="1_script"]
+
+[node name="WalkerBug" type="CharacterBody2D"]
+script = ExtResource("1_script")
+max_health = 5
+body_size = Vector2(140, 90)
+body_middle = Vector2(0, -45)
+walk_speed = 80.0
+patrol_reach = 200.0
+sight_reach = 550.0
+sight_height = 180.0

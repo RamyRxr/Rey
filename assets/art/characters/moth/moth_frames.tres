@@ -1,0 +1,120 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/death_fall.png" id="1_7vkds"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/death.png" id="2_u24s1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/dive_1.png" id="3_0c0lq"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/dive_2.png" id="4_ss6fq"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/fly_1.png" id="5_awwp7"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/fly_2.png" id="6_u0dg1"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/hover_1.png" id="7_eo73i"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/hover_2.png" id="8_wktxr"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/hover_3.png" id="9_caod8"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/hover_4.png" id="10_5cvld"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/hurt.png" id="11_esrfb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/notice.png" id="12_aucrg"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/rise.png" id="13_mxcmv"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/sting.png" id="14_ei57p"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/stunned.png" id="15_yssxm"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/moth/windup.png" id="16_egi7b"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_7vkds")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_u24s1")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_0c0lq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ss6fq")
+}],
+"loop": 0,
+"name": &"dive",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_awwp7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_u0dg1")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_eo73i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_wktxr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_caod8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_5cvld")
+}],
+"loop": 1,
+"name": &"hover",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_esrfb")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_aucrg")
+}],
+"loop": 0,
+"name": &"notice",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_mxcmv")
+}],
+"loop": 0,
+"name": &"rise",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_ei57p")
+}],
+"loop": 0,
+"name": &"sting",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_yssxm")
+}],
+"loop": 0,
+"name": &"stunned",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_egi7b")
+}],
+"loop": 0,
+"name": &"windup",
+"speed": 1.0
+}]
+metadata/offset = Vector2(0, -59)

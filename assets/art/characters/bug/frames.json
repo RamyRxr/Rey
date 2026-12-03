@@ -1,0 +1,153 @@
+{
+ "canvas": [
+  274,
+  162
+ ],
+ "feet": [
+  137,
+  154
+ ],
+ "animations": [
+  {
+   "name": "idle",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "idle.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "crawl",
+   "fps": 8.0,
+   "loops": true,
+   "frames": [
+    [
+     "crawl_1.png",
+     1.0
+    ],
+    [
+     "crawl_2.png",
+     1.0
+    ],
+    [
+     "crawl_3.png",
+     1.0
+    ],
+    [
+     "crawl_4.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "notice",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "notice.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "scuttle",
+   "fps": 12.0,
+   "loops": true,
+   "frames": [
+    [
+     "scuttle_1.png",
+     1.0
+    ],
+    [
+     "scuttle_2.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "windup",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "windup.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "lunge",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "lunge.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "stuck",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "stuck.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "guard",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "guard.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hurt",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hurt.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "flipped",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "flipped.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 3.0,
+   "loops": false,
+   "frames": [
+    [
+     "death_fall.png",
+     1.0
+    ],
+    [
+     "death.png",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

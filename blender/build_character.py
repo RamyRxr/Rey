@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from rey_art import raster  # noqa: E402
 from rey_art.characters import CHARACTERS, Character  # noqa: E402
+from rey_art.raster import Array  # noqa: E402
 from rey_art.sprite_sheet import Frames, anchors, cut_sheet, on_canvas, scaled  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -35,11 +36,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--character", choices=sorted(CHARACTERS), required=True)
     character = CHARACTERS[parser.parse_args().character]
-    frames = build(character)
+    frames, alone = build(character)
     write(character, frames, ART_DIR / character.key)
+    for name, image in alone:
+        raster.save_image(ART_DIR / character.key / f"{name}.png", image)
+        log.info("Wrote %s alone (%d x %d)", name, image.shape[1], image.shape[0])
 
 
-def build(character: Character) -> Frames:
+def build(character: Character) -> tuple[Frames, tuple[tuple[str, Array], ...]]:
+    """The character's frames on their shared canvas, and its things drawn alone (cropped)."""
     cut = []
     for sheet in character.sheets:
         image = raster.load_image(SHEETS_DIR / sheet.file, channels=3)
@@ -51,8 +56,9 @@ def build(character: Character) -> Frames:
     scale = character.height / float(standing[2])
     torso_height = float(standing[2] - standing[1])
     named = [(pose.name, scaled(image, scale), (anchor[0] * scale, anchor[1] * scale))
-             for (pose, image, _point), anchor in zip(cut, anchors(cut, torso_height))]
-    return on_canvas(named, MARGIN)
+             for (pose, image, _point), anchor in zip(cut, anchors(cut, torso_height)) if not pose.is_alone]
+    alone = tuple((pose.name, scaled(image, scale)) for pose, image, _point in cut if pose.is_alone)
+    return on_canvas(named, MARGIN), alone
 
 
 def write(character: Character, frames: Frames, folder: Path) -> None:

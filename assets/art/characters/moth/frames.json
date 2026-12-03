@@ -1,0 +1,146 @@
+{
+ "canvas": [
+  200,
+  154
+ ],
+ "feet": [
+  100,
+  136
+ ],
+ "animations": [
+  {
+   "name": "hover",
+   "fps": 14.0,
+   "loops": true,
+   "frames": [
+    [
+     "hover_1.png",
+     1.0
+    ],
+    [
+     "hover_2.png",
+     1.0
+    ],
+    [
+     "hover_3.png",
+     1.0
+    ],
+    [
+     "hover_4.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "fly",
+   "fps": 12.0,
+   "loops": true,
+   "frames": [
+    [
+     "fly_1.png",
+     1.0
+    ],
+    [
+     "fly_2.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "notice",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "notice.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "rise",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "rise.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "windup",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "windup.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "dive",
+   "fps": 10.0,
+   "loops": false,
+   "frames": [
+    [
+     "dive_1.png",
+     1.0
+    ],
+    [
+     "dive_2.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "sting",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "sting.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "hurt",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "hurt.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "stunned",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "stunned.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "death",
+   "fps": 3.0,
+   "loops": false,
+   "frames": [
+    [
+     "death_fall.png",
+     1.0
+    ],
+    [
+     "death.png",
+     1.0
+    ]
+   ]
+  }
+ ]
+}

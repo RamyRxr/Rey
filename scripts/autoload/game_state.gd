@@ -9,6 +9,7 @@ var has_wall_jump: bool = false   ## From the first Heart key, at the Heart door
 var is_kobo_defeated: bool = false   ## Kobo, the boss in the Main House courtyard, is dead...
 var has_kobo_key: bool = false       ## ...and Rey has picked up the key he dropped.
 var opened_trapdoors: PackedStringArray = []   ## The rooms whose trapdoor Rey has opened (with that key).
+var killed_enemies: PackedStringArray = []   ## The enemies Rey has killed ("room/marker"): back when he dies.
 var respawn_room: String = ""     ## The room of the last save point Rey touched ("" for the start)...
 var respawn_position: Vector2 = Vector2.ZERO   ## ...and where his feet go there (world px).
 

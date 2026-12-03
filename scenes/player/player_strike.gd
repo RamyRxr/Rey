@@ -2,9 +2,11 @@ class_name PlayerStrike
 extends HitboxComponent
 ## The Blue Dagger's strike: a hitbox that turns on for a moment of each swing, placed to the side,
 ## above or below Rey. The combo's third side strike is longer and does more damage. Tells Rey what
-## it hit (landed) and whether a downward strike hit something to bounce off (has_bounced).
+## it hit (landed), what blocked it (blocked: a shield, a shell), and whether a downward strike hit
+## something to bounce off (has_bounced).
 
 signal landed(hurtbox: HurtboxComponent, direction: Vector2)
+signal blocked(hurtbox: HurtboxComponent, direction: Vector2)
 
 @export var side_size: Vector2 = Vector2(170.0, 120.0)
 @export var up_size: Vector2 = Vector2(130.0, 170.0)
@@ -20,7 +22,6 @@ const BODY_HALF: Vector2 = Vector2(48.0, 72.0)
 const BODY_MIDDLE: Vector2 = Vector2(0.0, -72.0)
 
 var has_bounced: bool = false
-var _direction: Vector2 = Vector2.RIGHT
 var _active_until_now: float = 0.15
 
 @onready var _shape: CollisionShape2D = $Shape
@@ -31,15 +32,18 @@ func _ready() -> void:
 	super._ready()
 	set_on(false)
 	hit_landed.connect(func(hurtbox: HurtboxComponent) -> void:
-		has_bounced = has_bounced or _direction == Vector2.DOWN
-		landed.emit(hurtbox, _direction))
+		has_bounced = has_bounced or direction == Vector2.DOWN
+		landed.emit(hurtbox, direction))
+	hit_blocked.connect(func(hurtbox: HurtboxComponent) -> void:
+		has_bounced = has_bounced or direction == Vector2.DOWN
+		blocked.emit(hurtbox, direction))
 	hit_hazard.connect(func() -> void:
-		has_bounced = has_bounced or _direction == Vector2.DOWN)
+		has_bounced = has_bounced or direction == Vector2.DOWN)
 
 
 ## Starts a strike that way (step 1 to 3 of the side combo, 0 up or down); how long it lasts.
-func start(direction: Vector2, step: int) -> float:
-	_direction = direction
+func start(way: Vector2, step: int) -> float:
+	direction = way
 	has_bounced = false
 	damage = final_damage if step == 3 else 1
 	_place(direction)
@@ -59,13 +63,13 @@ func stop() -> void:
 		set_on(false)
 
 
-func _place(direction: Vector2) -> void:
-	if direction == Vector2.UP:
+func _place(way: Vector2) -> void:
+	if way == Vector2.UP:
 		_box.size = up_size
 		_shape.position = BODY_MIDDLE + Vector2(0.0, -BODY_HALF.y - up_size.y / 2.0)
-	elif direction == Vector2.DOWN:
+	elif way == Vector2.DOWN:
 		_box.size = down_size
 		_shape.position = Vector2(0.0, down_size.y / 2.0)
 	else:
 		_box.size = side_size
-		_shape.position = BODY_MIDDLE + Vector2(direction.x * (BODY_HALF.x + side_size.x / 2.0), 0.0)
+		_shape.position = BODY_MIDDLE + Vector2(way.x * (BODY_HALF.x + side_size.x / 2.0), 0.0)

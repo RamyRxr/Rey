@@ -149,6 +149,18 @@ class MirrorTest(unittest.TestCase):
         self.assertEqual(float(point[2]), float(unmirrored[2]))
 
 
+class MarksTest(unittest.TestCase):
+    def test_a_pose_with_marks_keeps_only_its_big_parts(self) -> None:
+        sheet = blank(80, 60)
+        figure(sheet, 25, 10, 50, 30)
+        sheet[5:15, 45:49] = INK   # A small "!" drawn above it, apart from it.
+        (_pose, image, point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("alert", has_marks=True),)), TUNIC)
+        (_pose, kept, _point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("alert"),)), TUNIC)
+        self.assertEqual(image.shape[:2], (50, 30))   # Cropped to the figure alone...
+        self.assertEqual(float(point[2]), 50.0)
+        self.assertGreater(kept.shape[0], 50)          # ...where without has_marks the mark stays.
+
+
 class AnchorTest(unittest.TestCase):
     def test_grounded_poses_stand_on_their_feet_and_others_on_their_torso(self) -> None:
         image = np.zeros((10, 10, 4), np.float32)

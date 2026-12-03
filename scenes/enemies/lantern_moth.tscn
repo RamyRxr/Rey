@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/lantern_moth.gd" id="1_script"]
+
+[node name="LanternMoth" type="CharacterBody2D"]
+script = ExtResource("1_script")
+max_health = 3
+body_size = Vector2(90, 70)
+body_middle = Vector2(15, -60)
+patrol_reach = 160.0
+leash = 700.0
+sight_height = 450.0
+hurt_push = 380.0

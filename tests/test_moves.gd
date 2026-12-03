@@ -1,12 +1,15 @@
 extends "res://tests/game_test.gd"
 ## Rey's moves in Village Lane: the dash on the ground and in the air (once a jump), the combo on a
-## practice dummy filling the Blue Dagger's charge, healing, and the pogo off the dummy.
+## practice dummy (put there by the test) filling the Blue Dagger's charge, healing, and the pogo
+## off the dummy.
 
 const LANE: String = "village_lane"
 const START: Vector2 = Vector2(300.0, 900.0)
 const GROUND_DASH: float = 200.0   ## A dash goes at least this far (px)...
 const ONE_AIR_DASH: float = 450.0  ## ...and in one jump never as far as two would.
 const POGO_HEIGHT: float = 200.0   ## He falls onto the dummy from this high (feet over its foot, px).
+const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
+const DUMMY_AT: Vector2 = Vector2(1272.0, 912.0)   ## On the lane's ground, clear of the villagers.
 
 
 func run() -> void:
@@ -14,11 +17,9 @@ func run() -> void:
 	await frames(20)
 	await _ground_dash()
 	await _air_dash()
-	var dummy: Node2D = find_in(LANE, func(node: Node) -> bool:
-			return str(node.name).begins_with("TrainingDummy") and node.has_node("Hurtbox"), true) as Node2D
-	check(dummy != null, "Village Lane has a practice dummy")
-	if dummy == null:
-		return
+	var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
+	dummy.position = DUMMY_AT
+	room(LANE).add_child(dummy)
 	await _combo(dummy)
 	await _heal()
 	await _pogo(dummy)

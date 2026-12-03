@@ -1,0 +1,120 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/alert.png" id="1_c4jle"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/block.png" id="2_i4t74"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/charge_1.png" id="3_xeymk"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/charge_2.png" id="4_pibdk"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/stagger.png" id="5_b6f58"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/death_fall.png" id="6_muqff"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/death.png" id="7_pho68"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/hurt.png" id="8_f5tue"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/idle.png" id="9_1de2x"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/recover.png" id="10_66vnb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/slash.png" id="11_o6j2r"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/slash_windup.png" id="12_anveo"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/walk_1.png" id="13_mrtb8"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/walk_2.png" id="14_uclhb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/walk_3.png" id="15_qspgy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/soldier/walk_4.png" id="16_r8wx3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_c4jle")
+}],
+"loop": 0,
+"name": &"alert",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_i4t74")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_xeymk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_pibdk")
+}],
+"loop": 1,
+"name": &"charge",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_b6f58")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_muqff")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_pho68")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_f5tue")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_1de2x")
+}],
+"loop": 0,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_66vnb")
+}],
+"loop": 0,
+"name": &"recover",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_o6j2r")
+}],
+"loop": 0,
+"name": &"slash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_anveo")
+}],
+"loop": 0,
+"name": &"slash_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_mrtb8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_uclhb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_qspgy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_r8wx3")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 7.0
+}]
+metadata/offset = Vector2(0, -93.5)

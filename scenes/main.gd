@@ -15,8 +15,6 @@ const LAYOUT: String = "res://scenes/rooms/world_layout.json"
 const START_ROOM: String = "reys_home"
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
-const DUMMY_SCENE: PackedScene = preload("res://scenes/enemies/training_dummy.tscn")
-const DUMMY_MARKER: String = "TrainingDummy"   ## Markers named this get a practice dummy.
 const KOBO_SCENE: PackedScene = preload("res://scenes/boss/kobo.tscn")
 const KOBO_MARKER: String = "AttackOnly/Kobo"    ## Kobo waits here until he is beaten.
 const LOCKED_ABOVE: float = 190.0     ## A locked door's line (Trapdoor.LOCKED_TEXT) shows this far above Rey...
@@ -192,7 +190,7 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	var room: Node2D = scene.instantiate() as Node2D
 	room.position = (_layout[key]["rect"] as Rect2).position  # Before it enters the tree: its art places itself then.
 	add_child(room)
-	_add_dummies(room)
+	EnemySpawner.add_enemies(room, key, _killed_enemies())
 	_add_kobo(room)
 	_add_trapdoor(room, key)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
@@ -281,16 +279,10 @@ func _go_through(door: Marker2D) -> void:
 		_is_at_door = false)
 
 
-## Puts a practice dummy at each of the room's TrainingDummy markers.
-func _add_dummies(room: Node2D) -> void:
-	var markers: Node = room.get_node_or_null("Markers")
-	if markers == null:
-		return
-	for marker: Node in markers.get_children():
-		if str(marker.name).begins_with(DUMMY_MARKER):
-			var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
-			dummy.position = (marker as Node2D).position
-			markers.add_child(dummy)
+## The enemies Rey has killed, which stay dead until he dies.
+func _killed_enemies() -> PackedStringArray:
+	var game: Node = get_node_or_null(GAME_STATE)
+	return game.get("killed_enemies") if game != null else PackedStringArray()
 
 
 ## Puts Kobo where he waits in the room (its Kobo marker). Once he is beaten, his key lies there
@@ -355,7 +347,8 @@ func _check_save_point() -> void:
 		_player.health.refill()
 
 
-## Fades out, brings Rey back at the last save point (or his start) and fades in.
+## Fades out, brings Rey back at the last save point (or his start), with every enemy back where
+## it started, and fades in.
 func _on_player_died() -> void:
 	var game: Node = get_node_or_null(GAME_STATE)
 	var saved_room: String = str(game.get("respawn_room")) if game != null else ""
@@ -363,7 +356,11 @@ func _on_player_died() -> void:
 	var fade: Tween = create_tween()
 	fade.tween_property(_door_fade, "color:a", 1.0, DEATH_FADE)
 	fade.tween_callback(func() -> void:
+		if game != null:
+			game.set("killed_enemies", PackedStringArray())   # Every enemy comes back.
 		_enter(room, false)
+		for key: String in _rooms:
+			EnemySpawner.respawn(_rooms[key], key, _killed_enemies())
 		var at: Vector2 = game.get("respawn_position") if room == saved_room else _start_position(_rooms[room])
 		_player.respawn(at))
 	fade.tween_property(_door_fade, "color:a", 0.0, DEATH_FADE)

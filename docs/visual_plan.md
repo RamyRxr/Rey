@@ -235,7 +235,8 @@ For smoother motion later, a sheet for a single animation (an 8-frame run, a 4-f
 | `assets/art/characters/rey/` | Rey's 33 frames, `frames.json` and `rey_frames.tres` (22 animations) |
 | `blender/characters/kobo_move.png`, `kobo_axe.png`, `kobo_hook.png` | Kobo's three pose sheets, 8 poses each (he is big, so fewer poses per sheet keeps them sharp) |
 | `assets/art/characters/kobo/` | Kobo's 24 frames and `kobo_frames.tres` (18 animations: idle, walk, charge, each attack's wind-up and blow, roar, hook, hurt, stunned, death). He stands 350 px tall with his axe on his shoulder, his body about twice Rey's. His fight: `scenes/boss/` |
-| Still to make | The sword soldier, the crossbow soldier and the lantern moth, from their pose sheets |
+| `blender/characters/soldier_*.png`, `crossbow_*.png`, `moth_*.png`, `bug_*.png` | The four enemies' pose sheets, two of 8 poses each (2026-12-03). Poses drawn with loose marks (a "!", a swirl, dust) are cut with `has_marks`, which keeps only their big parts; the crossbow's bolt, drawn alone in its last cell (`is_alone`), is written cropped as `bolt.png` |
+| `assets/art/characters/soldier/`, `crossbow/`, `moth/`, `bug/` | Their frames and animations. Heights in the game: the sword soldier 175 px with his helmet, the crossbowman 165, the moth 130 with its wings up, the bug 105 with its mushrooms. Their fights: `scenes/enemies/` |
 | `villagers.png` | Four villagers and the farmer, in idle poses |
 
 ## 12. Step 3 order (improvement loop)

@@ -1,0 +1,189 @@
+extends "res://tests/game_test.gd"
+## Kobo's soldiers: where they stand, the sword soldier's charge, slash and shield, the crossbow
+## soldier's bolt (which Rey's strike breaks), touching them, and the dead staying dead until Rey dies.
+
+const SQUARE: String = "village_square"
+const FARM: String = "farmlands"
+const HOUSE: String = "main_house"
+const HOME: String = "reys_home"
+const FAR: Vector2 = Vector2(300.0, 900.0)   ## Rey's Home: far from the square, which then unloads.
+
+var rey_hits: int = 0
+
+
+func has_enemies() -> bool:
+	return true
+
+
+func run() -> void:
+	rey.health.max_health = 999
+	rey.health.refill()
+	rey.health.damaged.connect(func(_amount: int) -> void: rey_hits += 1)
+	go(SQUARE, FAR)
+	await frames(10)
+	check(_count(SQUARE, SwordSoldier) == 3 and _count(SQUARE, CrossbowSoldier) == 2,
+			"the square has 3 sword soldiers and 2 crossbowmen")
+	go(FARM, FAR)
+	await frames(10)
+	check(_count(FARM, SwordSoldier) == 1 and _count(FARM, CrossbowSoldier) == 1 and _count(FARM, WalkerBug) == 3,
+			"the farm has a sword soldier, a crossbowman and 3 bugs")
+	go(HOUSE, Vector2(300.0, 900.0))
+	await frames(10)
+	_check_house()
+	await _sword()
+	await _crossbow()
+	await _dead_stay_dead()
+
+
+func _check_house() -> void:
+	var kobo: Kobo = find_in(HOUSE, func(node: Node) -> bool: return node is Kobo) as Kobo
+	var soldiers: Array[Enemy] = _all(HOUSE, SwordSoldier)
+	var wall: float = kobo.global_position.x + kobo.arena_to if kobo != null else INF
+	check(soldiers.size() == 2 and soldiers.all(func(soldier: Enemy) -> bool:
+			return soldier.global_position.x - soldier.leash > wall),
+			"the house's 2 soldiers stand (and stay) outside Kobo's arena")
+
+
+func _sword() -> void:
+	go(SQUARE, FAR)
+	await frames(10)
+	var soldier: SwordSoldier = _only(SQUARE, SwordSoldier) as SwordSoldier
+	place(soldier.global_position + Vector2(-500.0, 0.0))
+	rey_hits = 0
+	var states: Array[StringName] = []
+	for _frame: int in 240:
+		await frames(1)
+		if not states.has(soldier.state):
+			states.append(soldier.state)
+	check(states.has(&"alert") and states.has(&"chase") and states.has(&"windup") and states.has(&"slash"),
+			"he sees Rey, charges and slashes (%s)" % [states])
+	check(rey_hits > 0, "his slash (or touching him) hurts Rey")
+	await _shield(soldier)
+
+
+## Two quick strikes from the front raise his shield; the next from the front bounces off, one
+## from behind lands.
+func _shield(soldier: SwordSoldier) -> void:
+	await _calm(soldier)
+	soldier.face(-1.0)
+	place(soldier.global_position + Vector2(-120.0, 0.0))   # In front of him.
+	rey.strike.direction = Vector2.RIGHT
+	await frames(2)
+	soldier.hurtbox.receive_hit(rey.strike)
+	await frames(3)
+	soldier.hurtbox.receive_hit(rey.strike)
+	await frames(3)
+	check(soldier.state == &"block", "two quick strikes from the front: up goes his shield")
+	var health: int = soldier.health.health
+	var was_blocked: bool = soldier.hurtbox.blocks(rey.strike)
+	check(was_blocked and soldier.health.health == health, "while it is up, a strike from the front bounces off")
+	place(soldier.global_position + Vector2(120.0, 0.0))
+	await frames(2)
+	check(not soldier.hurtbox.blocks(rey.strike), "...but one from behind lands")
+	await _leash(soldier)
+
+
+## Pushed past his leash, he can still walk back, but no farther away.
+func _leash(soldier: SwordSoldier) -> void:
+	var start: Vector2 = soldier.get("_start")
+	soldier.global_position.x = start.x + soldier.leash + 40.0
+	await frames(2)
+	check(soldier.can_go(-1.0) and not soldier.can_go(1.0), "past his leash, he can go back but not farther")
+	soldier.global_position = start
+	await frames(2)
+
+
+func _crossbow() -> void:
+	await _fresh(SQUARE)
+	var bowman: CrossbowSoldier = _only(SQUARE, CrossbowSoldier) as CrossbowSoldier
+	place(bowman.global_position + Vector2(600.0, 0.0))   # He stands by the square's left wall.
+	rey_hits = 0
+	rey.set("_invincible_timer", 0.0)
+	rey.hurtbox.is_invincible = false
+	var bolt: CrossbowBolt = null
+	for _frame: int in 180:
+		await frames(1)
+		bolt = _bolt(SQUARE) if bolt == null else bolt
+		if rey_hits > 0:
+			break
+	check(bolt != null, "the crossbowman aims and shoots a bolt")
+	check(rey_hits > 0, "his bolt hits Rey standing in its way")
+	await _calm(bowman)
+	var flying: CrossbowBolt = CrossbowBolt.new()
+	flying.position = room(SQUARE).to_local(rey.global_position + Vector2(-400.0, -100.0))
+	room(SQUARE).add_child(flying)
+	await frames(2)
+	var hurtbox: HurtboxComponent = flying.find_children("*", "HurtboxComponent", false, false)[0] as HurtboxComponent
+	hurtbox.receive_hit(rey.strike)
+	await frames(2)
+	check(not is_instance_valid(flying), "Rey's strike breaks a bolt in the air")
+
+
+## A killed soldier stays dead when Rey leaves and comes back, until Rey dies.
+func _dead_stay_dead() -> void:
+	await _fresh(SQUARE)
+	var soldier: SwordSoldier = _all(SQUARE, SwordSoldier)[0] as SwordSoldier
+	var id: String = soldier.id
+	soldier.health.take_damage(soldier.health.health)
+	await frames(5)
+	check(soldier.state == &"dead" and (game.get("killed_enemies") as PackedStringArray).has(id),
+			"he dies, and GameState remembers it")
+	go(HOME, FAR)
+	await frames(10)
+	check(not rooms().has(SQUARE), "(from Rey's Home, the square is unloaded)")
+	go(SQUARE, FAR)
+	await frames(10)
+	check(_count(SQUARE, SwordSoldier) == 2, "coming back, the dead soldier stays dead")
+	rey.health.take_damage(rey.health.health)
+	rey.call("_get_hurt", 1.0)   # As a blow would: hurt, then dying.
+	for _frame: int in 600:   # His death plays out, then the game brings him back.
+		await frames(1)
+		if (game.get("killed_enemies") as PackedStringArray).is_empty() and not rey.health.is_dead():
+			break
+	await frames(10)
+	go(SQUARE, FAR)
+	await frames(10)
+	check(_count(SQUARE, SwordSoldier) == 3, "once Rey dies, every soldier is back")
+
+
+## The room unloaded and loaded again: all its enemies back where they started.
+func _fresh(key: String) -> void:
+	go(HOME, FAR)
+	await frames(10)
+	go(key, FAR)
+	await frames(10)
+
+
+## Keeps the enemy from doing anything for now, as if it had just started patrolling far away.
+func _calm(enemy: Enemy) -> void:
+	enemy.stop_attack()
+	enemy.velocity = Vector2.ZERO
+	enemy.set("_state_time", 0.0)
+	enemy.set("state", &"patrol")
+	place(enemy.global_position + Vector2(0.0, -2000.0))   # Out of sight.
+	await frames(2)
+
+
+func _bolt(key: String) -> CrossbowBolt:
+	return find_in(key, func(node: Node) -> bool: return node is CrossbowBolt) as CrossbowBolt
+
+
+func _all(key: String, kind: Script) -> Array[Enemy]:
+	var found: Array[Enemy] = []
+	for child: Node in room(key).get_children():
+		if child is Enemy and is_instance_of(child, kind) and (child as Enemy).state != &"dead":
+			found.append(child as Enemy)
+	return found
+
+
+func _count(key: String, kind: Script) -> int:
+	return _all(key, kind).size()
+
+
+## The room's first enemy of that kind; every other enemy in the room is taken away.
+func _only(key: String, kind: Script) -> Enemy:
+	var kept: Enemy = _all(key, kind)[0]
+	for child: Node in room(key).get_children():
+		if child is Enemy and child != kept:
+			child.queue_free()
+	return kept

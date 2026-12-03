@@ -5,11 +5,14 @@ extends Area2D
 ## It also says when it touches a hazard (thorns), so a downward strike can bounce off them.
 
 signal hit_landed(hurtbox: HurtboxComponent)
+signal hit_blocked(hurtbox: HurtboxComponent)   ## A guard (a shield, a shell) stopped it.
 signal hit_hazard
 
 @export var damage: int = 1
 @export var knockback: float = 600.0   ## How hard it pushes what it hits away (px/s).
 @export var is_on: bool = true
+
+var direction: Vector2 = Vector2.ZERO   ## The way it strikes (Rey's dagger); zero for a body or a bolt.
 
 var _hit_already: Array[HurtboxComponent] = []
 var _has_hit_hazard: bool = false
@@ -41,7 +44,9 @@ func _on_area_entered(area: Area2D) -> void:
 	if not is_on or hurtbox == null or _hit_already.has(hurtbox):
 		return
 	_hit_already.append(hurtbox)
-	if hurtbox.receive_hit(self):
+	if hurtbox.blocks(self):
+		hit_blocked.emit(hurtbox)
+	elif hurtbox.receive_hit(self):
 		hit_landed.emit(hurtbox)
 
 

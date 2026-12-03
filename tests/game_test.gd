@@ -32,6 +32,11 @@ func run() -> void:
 	pass
 
 
+## True for a test about enemies; the others play with none, so none gets in their way.
+func has_enemies() -> bool:
+	return false
+
+
 func _start() -> void:
 	while current_scene == null or _find_rey() == null:
 		await physics_frame
@@ -40,6 +45,9 @@ func _start() -> void:
 	rey.strike_freeze = 0.0   # No hit-stop: it is timed by the real clock, and with --fixed-fps
 	rey.hurt_freeze = 0.0     # the frames run far faster than it, so the game would stand still.
 	game = root.get_node("GameState")
+	EnemySpawner.is_on = has_enemies()
+	if not has_enemies():
+		get_nodes_in_group(&"enemies").map(func(enemy: Node) -> void: enemy.queue_free())
 	await frames(2)
 	await run()
 	await _settle()
