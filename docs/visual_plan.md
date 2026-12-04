@@ -227,7 +227,9 @@ Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01).
 3. After `godot --headless --path . --import`, `scripts/tools/sprite_builder.gd` turns `frames.json` into `<key>_frames.tres`, a SpriteFrames resource with every animation, which can be previewed in the editor.
 4. In the game, Rey's `PlayerLook` (`scenes/player/player_look.gd`) plays those animations on an AnimatedSprite2D, picking one each frame from his state: idle, run (faster the faster he runs), takeoff, rise, apex, fall, land, dash, wall slide, wall kick, climb (with a bob), look up, the three strikes (each wind-up flashes for a frame or two, since a strike hits 0.03 s in), up and down strikes, the bounce after a pogo, heal, hurt and death. Facing left flips the frames.
 
-For smoother motion later, a sheet for a single animation (an 8-frame run, a 4-frame idle) can be added to the character's sheets.
+5. Between the drawings, `scripts/components/sprite_motion.gd` moves each character's drawing at the full frame rate: breathing, leaning, squash and stretch, a quick turn, a fading ghost of the pose it leaves, and trails (Rey's dash glows cyan through `assets/shaders/silhouette.gdshader`). It smooths what few drawings can't.
+
+For smoother motion still, a sheet for a single animation (an 8-frame run, a 4-frame idle) can be added to the character's sheets: Rey's 8-frame run is the first (`rey_run.png`, prompt in `docs/character_prompts.md`).
 
 | File | Content |
 | --- | --- |

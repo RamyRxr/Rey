@@ -4,7 +4,8 @@ extends CharacterBody2D
 ## walker bug and the lantern moth. It plays the enemy's frame-by-frame animations, takes Rey's
 ## strikes (a white flash and a push back), hurts Rey when he touches it, sees him, patrols round
 ## where it started, and dies: it falls, fades away, and GameState remembers it (killed_enemies)
-## until Rey dies. Each enemy is a small state machine: state is a name, the enemy's _act() runs
+## until Rey dies. Its drawings move between frames (SpriteMotion): it breathes, leans, squashes as
+## it lands or is hit, turns, and leaves a ghost of the pose it snaps from. Each enemy is a small state machine: state is a name, the enemy's _act() runs
 ## it, and the base runs &"hurt" and &"dead". Its feet are at its origin (a moth's are just under
 ## it); Rey passes through it.
 
@@ -25,6 +26,14 @@ const STEP_AHEAD: float = 8.0      ## Checking its leash, it looks this far ahea
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.8)
 const SPARK_SIZE: float = 34.0
 const SPARK_SECONDS: float = 0.18
+const LANDING_FROM: float = 300.0     ## Landing faster than this (px/s), it squashes...
+const HARDEST_LANDING: float = 1200.0 ## ...hardest at this speed...
+const LAND_SQUASH: float = 0.15       ## ...by this share of its height.
+const HURT_SQUASH: float = 0.06
+const LEAN_SPEED: float = 2.5         ## It leans fully at this many times its walking speed.
+const STILL: float = 1.0              ## Slower than this (px/s), it stands still and breathes.
+## Switching between these, it leaves no ghost: they are steps of its walking, not new poses.
+const NO_GHOST: Array[StringName] = [&"idle", &"walk", &"charge", &"crawl", &"scuttle", &"hover", &"fly"]
 
 @export_group("Body")
 @export var max_health: int = 5
@@ -58,6 +67,8 @@ var _turn_wait: float = 0.0
 var _clock: float = 0.0                ## Seconds it has been in the game, for counting hits.
 var _quick_hits: Array[float] = []     ## When its last counted hits landed.
 var _sprite: AnimatedSprite2D
+var _motion: SpriteMotion
+var _has_played: bool = false   ## Its first animation shows with no ghost of the one before.
 var _contact: HitboxComponent
 var _attack: HitboxComponent
 var _body_shape: CollisionShape2D
@@ -95,6 +106,11 @@ func _is_flying() -> bool:
 	return false
 
 
+## True while it leaves a trail of ghosts (a dive, a lunge).
+func _is_trailing() -> bool:
+	return false
+
+
 ## True while touching it hurts Rey.
 func _is_touch_harmful() -> bool:
 	return true
@@ -128,7 +144,9 @@ func _ready() -> void:
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = _frames()
 	_sprite.offset = _sprite.sprite_frames.get_meta(&"offset", Vector2.ZERO) as Vector2
-	add_child(_sprite)
+	_motion = SpriteMotion.new()
+	add_child(_motion)
+	_motion.hold(_sprite, self)
 	hurtbox.hurt.connect(_on_hurt)
 	hurtbox.blocked.connect(_on_blocked)
 	health.died.connect(_die)
@@ -165,7 +183,21 @@ func _physics_process(delta: float) -> void:
 			_act(delta)
 	if state != &"dead":
 		_contact.set_on(_is_touch_harmful())   # Hurts Rey again whenever he can be hurt.
+	var falling: float = velocity.y
+	var was_on_floor: bool = is_on_floor()
 	move_and_slide()
+	_move_drawing(delta, falling, was_on_floor)
+
+
+## The motion between its drawings, after it has moved this frame.
+func _move_drawing(delta: float, falling: float, was_on_floor: bool) -> void:
+	if is_on_floor() and not was_on_floor and falling > LANDING_FROM:
+		_motion.squash(LAND_SQUASH * clampf(falling / HARDEST_LANDING, 0.0, 1.0))
+	var is_alive: bool = state != &"dead"
+	var is_grounded: bool = is_on_floor() or not _is_flying()
+	var is_still: bool = absf(velocity.x) < STILL and (is_on_floor() or _is_flying())
+	_motion.update(delta, velocity, walk_speed * LEAN_SPEED, is_grounded, is_alive and is_still, is_alive)
+	_motion.trail(_is_trailing())
 
 
 func _change(next: StringName) -> void:
@@ -175,13 +207,20 @@ func _change(next: StringName) -> void:
 
 
 func _play(animation: StringName) -> void:
-	if _sprite.animation != animation or not _sprite.is_playing():
-		_sprite.play(animation)
+	if _sprite.animation == animation and _sprite.is_playing():
+		return
+	var is_new_pose: bool = not (NO_GHOST.has(animation) and NO_GHOST.has(_sprite.animation))
+	if _has_played and _sprite.animation != animation and is_new_pose:
+		_motion.ghost()   # The pose it leaves fades as the new one shows: no hard snap.
+	_has_played = true
+	_sprite.play(animation)
 
 
 func face(direction: float) -> void:
 	if is_zero_approx(direction):
 		return
+	if signf(direction) != facing:
+		_motion.turn()
 	facing = signf(direction)
 	_sprite.flip_h = facing < 0.0
 	var middle: Vector2 = Vector2(body_middle.x * facing, body_middle.y)
@@ -313,6 +352,7 @@ func is_from_above(from: HitboxComponent) -> bool:
 # --- Hurt and dying ------------------------------------------------------------------------------
 
 func _on_hurt(from: HitboxComponent) -> void:
+	_motion.squash(HURT_SQUASH)
 	_sprite.modulate = FLASH
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, FLASH_SECONDS)
 	if health.is_dead() or _struck(from) or _is_attacking():

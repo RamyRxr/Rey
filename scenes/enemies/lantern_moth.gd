@@ -85,6 +85,10 @@ func _act(delta: float) -> void:
 				_change(&"approach")
 
 
+func _is_trailing() -> bool:
+	return state == &"dive"
+
+
 func _is_attacking() -> bool:
 	return state in [&"windup", &"dive"]
 

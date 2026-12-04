@@ -10,7 +10,9 @@ extends CharacterBody2D
 ##    sticks in the ground: Rey's opening.
 ## Each move is a list of Steps played in turn: a pose held for a while (or until something happens),
 ## moving him and with an attack area while it lasts. If Rey dies the fight starts over; when Kobo
-## dies he drops his key (KoboKey). His feet are at his origin; Rey passes through him but is hurt.
+## dies he drops his key (KoboKey). His drawings move between frames (SpriteMotion): he breathes,
+## leans into his charge (leaving a trail), lands heavily, and leaves a ghost of the pose he snaps
+## from. His feet are at his origin; Rey passes through him but is hurt.
 
 signal fight_started(left: float, right: float)   ## The arena's walls (world px, x).
 signal fight_ended
@@ -42,6 +44,11 @@ const KEY_DELAY: float = 1.4    ## Seconds after he falls that his key pops out.
 const SMASH_SHAKE: float = 0.6
 const LANDING_SHAKE: float = 0.9
 const ROAR_SHAKE: float = 0.5
+const LAND_SQUASH: float = 0.12    ## Landing from his leap, he squashes by this share...
+const HURT_SQUASH: float = 0.03    ## ...and a little when struck.
+const STILL: float = 1.0           ## Slower than this (px/s), he stands still and breathes.
+## Switching between these, he leaves no ghost: they are steps of his walking.
+const NO_GHOST: Array[StringName] = [&"idle", &"walk", &"charge"]
 
 @export_group("Arena")
 @export var arena_from: float = -1270.0   ## The arena's left wall, px from where he starts...
@@ -77,7 +84,7 @@ var _last_move: StringName = &""
 var _repeats: int = 0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _sprite: AnimatedSprite2D
-var _body: Node2D
+var _body: SpriteMotion
 var _contact: HitboxComponent
 var _attack: HitboxComponent
 var _arena: KoboArena
@@ -113,12 +120,12 @@ class Step:
 func _ready() -> void:
 	_start = global_position
 	_rng.randomize()
-	_body = Node2D.new()
+	_body = SpriteMotion.new()
 	add_child(_body)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = FRAMES
 	_sprite.offset = FRAMES.get_meta(&"offset", Vector2.ZERO) as Vector2
-	_body.add_child(_sprite)
+	_body.hold(_sprite, self)
 	_contact = HitboxComponent.hurting_rey(BODY_HIT)
 	_contact.position.y = -BODY_HIT.y / 2.0
 	add_child(_contact)
@@ -156,6 +163,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				_choose(delta)
 	move_and_slide()
+	var is_alive: bool = phase != Phase.DEAD
+	var is_still: bool = absf(velocity.x) < STILL and is_on_floor()
+	_body.update(delta, velocity, charge_speed, is_on_floor(), is_alive and is_still, is_alive)
+	_body.trail(_step != null and _step.animation == &"charge")
 
 
 # --- The fight starting, phases, and its end -----------------------------------------------------
@@ -254,6 +265,7 @@ func _on_rey_died() -> void:
 	velocity = Vector2.ZERO
 	_body.modulate = Color.WHITE
 	_face(-1.0)
+	_body.settle()   # After turning round: he comes back full width.
 	_sprite.play(&"idle")
 	_arena.open()
 	get_tree().call_group(&"kobo_attacks", &"queue_free")
@@ -261,6 +273,7 @@ func _on_rey_died() -> void:
 
 
 func _on_hurt(_from: HitboxComponent) -> void:
+	_body.squash(HURT_SQUASH)
 	_sprite.modulate = FLASH
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, FLASH_SECONDS)
 	_recent_hits.append(_clock)
@@ -306,7 +319,7 @@ func _next_step() -> void:
 	_step_time = 0.0
 	hurtbox.is_invincible = _step.is_guarded
 	_set_body_height(_step.body_height)
-	_sprite.play(_step.animation)
+	_show(_step.animation)
 	if _step.hit.has_area():
 		_aim_attack(_step.hit)
 	if _step.on_start.is_valid():
@@ -471,6 +484,7 @@ func _jump_at_rey() -> void:
 
 func _land() -> void:
 	velocity.x = 0.0
+	_body.squash(LAND_SQUASH)
 	_shake(LANDING_SHAKE)
 	for direction: float in [-1.0, 1.0]:
 		var wave: Shockwave = Shockwave.new()
@@ -489,13 +503,19 @@ func _face_rey() -> void:
 
 func _face(direction: float) -> void:
 	if not is_zero_approx(direction):
+		if signf(direction) != signf(facing):
+			_body.turn()
 		facing = direction
 		_sprite.flip_h = facing < 0.0
 
 
 func _show(animation: StringName) -> void:
-	if _sprite.animation != animation:
-		_sprite.play(animation)
+	if _sprite.animation == animation:
+		_sprite.play(animation)   # Goes on playing (and a finished one plays again).
+		return
+	if not (NO_GHOST.has(animation) and NO_GHOST.has(_sprite.animation)):
+		_body.ghost()   # The pose he leaves fades as the new one shows: no hard snap.
+	_sprite.play(animation)
 
 
 func _shake(strength: float) -> void:
