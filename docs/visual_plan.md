@@ -219,7 +219,7 @@ Each place needs the same set as 11.1. Its sizes and purposes match 11.1, with t
 
 ### 11.4 Characters (after the character design, task 35)
 
-Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01). The cut-out rig planned before was dropped: Rey's AI parts sheet came out at the wrong scale with pieces missing, and bones can't fake his flowing cloak, while his pose sheets kept him the same in every pose. Each character's pose sheets (prompts in `docs/character_prompts.md`; bold ink outlines and flat shapes in the rooms' colours) are its frames.
+Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01). The cut-out rig planned before was dropped: Rey's AI parts sheet came out at the wrong scale with pieces missing, and bones can't fake his flowing cloak, while his pose sheets kept him the same in every pose. Each character's pose sheets (prompts in `prompts/characters/`; bold ink outlines and flat shapes in the rooms' colours) are its frames.
 
 **How a character is built:**
 1. Put the pose sheets in `blender/characters/` (Rey's: `rey_move.png`, 18 poses, and `rey_combat.png`, 15 poses) and list their poses and animations in `blender/rey_art/characters.py`.
@@ -229,7 +229,7 @@ Frame by frame, the way Hollow Knight's characters move (decided on 2026-12-01).
 
 5. Between the drawings, `scripts/components/sprite_motion.gd` moves each character's drawing at the full frame rate: breathing, leaning, squash and stretch, a quick turn, a fading ghost of the pose it leaves, and trails (Rey's dash glows cyan through `assets/shaders/silhouette.gdshader`). It smooths what few drawings can't.
 
-For smoother motion still, a sheet for a single animation (an 8-frame run, a 4-frame idle) can be added to the character's sheets: Rey's 8-frame run is the first (`rey_run.png`, prompt in `docs/character_prompts.md`).
+For smoother motion still, a sheet for a single animation (an 8-frame run, a 4-frame idle) can be added to the character's sheets: Rey's 8-frame run is the first (`rey_run.png`, prompt in `prompts/characters/`).
 
 | File | Content |
 | --- | --- |
@@ -350,7 +350,7 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge.
+Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms are done: Rey's Home (it replaces section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:

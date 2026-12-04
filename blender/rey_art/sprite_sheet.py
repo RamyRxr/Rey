@@ -1,6 +1,6 @@
 """Cuts a character's poses out of an AI pose sheet into animation frames for Godot.
 
-A pose sheet is a grid of poses of one character on a plain background (docs/character_prompts.md).
+A pose sheet is a grid of poses of one character on a plain background (prompts/characters/).
 Each pose is cut out with soft edges, cleared of any wall or ladder drawn in with it, shrunk to its
 size in the game, and placed on a canvas shared by all the character's frames, so that the point it
 stands on is at the same spot in every frame: the middle of its torso, at its feet. In the air,

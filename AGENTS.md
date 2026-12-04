@@ -27,6 +27,7 @@ scripts/   components/ states/ autoload/ tools/   (.gd files; tools/ = editor-ti
 assets/    sprites/ tiles/ audio/ fonts/ art/   (art/ = painted layers, e.g. the Blender renders)
 blender/   Python scripts that build and render the painted layers in Blender (ignored by Godot via blender/.gdignore)
 docs/      GDD.md, story_bible.md, tasks.csv, maps (ignored by Godot via docs/.gdignore)
+prompts/   the image prompts for every character's pose sheets and every room's painting: characters/<name>/, rooms/ (ignored by Godot via prompts/.gdignore)
 tests/     the game's tests: test_*.gd play the real game headless and check what happens; run_tests.sh runs them all
 ```
 A script that belongs to one scene lives next to it with the same name (`scenes/player/player.tscn` + `scenes/player/player.gd`). Reusable scripts (components, states, autoloads) go in `scripts/`.

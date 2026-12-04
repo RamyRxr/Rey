@@ -110,7 +110,7 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 - **Who:** the hero, 18. He remembers nothing from before he was 12.
 - **Wants:** to find out who he is, and to protect the villages.
 - **Weapon:** the Blue Dagger, with a 3-hit combo. He wears a key around his neck.
-- **Look (2026-12-01):** slim and stylised, about 4 heads tall, with messy dark navy-black hair and a simple face (two small dark eyes, no drawn nose). A short deep-blue hooded cloak with a ragged hem over a cream tunic, a brown belt with a pouch, slate-grey trousers, forearm wraps and soft brown boots. The brass key glows faint gold at his neck, and the Blue Dagger's blade glows cyan. He is animated frame by frame from his AI pose sheets (`docs/character_prompts.md`; how in `docs/visual_plan.md`, section 11.4).
+- **Look (2026-12-01):** slim and stylised, about 4 heads tall, with messy dark navy-black hair and a simple face (two small dark eyes, no drawn nose). A short deep-blue hooded cloak with a ragged hem over a cream tunic, a brown belt with a pouch, slate-grey trousers, forearm wraps and soft brown boots. The brass key glows faint gold at his neck, and the Blue Dagger's blade glows cyan. He is animated frame by frame from his AI pose sheets (`prompts/characters/`; how in `docs/visual_plan.md`, section 11.4).
 
 #### Rey's moves (from 2026-11-28)
 
@@ -132,7 +132,7 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - **Thorns:** take a mask and put him back on the last ground he stood on.
 - **Death:** he fades, and comes back at the last save point he touched (healed, with an empty charge), or at his start if he hasn't touched one. Touching a save point heals him.
 - **Wall slide and wall jump:** locked until the first Heart key (`GameState.has_wall_jump`). Pressing into a wall in the air, he slides down it at 200 px/s; jump kicks off it, up and away. Run the game with `godot --path . -- --wall-jump` to try them early.
-- **Motion between the drawings (2026-12-04):** his animations have few drawings (6 for the run, 2 for the idle, 1 for each jump pose), so code moves the drawing in between, at the game's full frame rate (`scripts/components/sprite_motion.gd`). He breathes standing still, leans into his run (4°), stretches with his speed in the air and tilts with it, squashes as he lands (up to 18% of his height) and stretches as he jumps, turns round with a quick narrowing, leaves a faint ghost of the pose he leaves so a change of pose isn't a hard snap, and dashes with a glowing cyan trail. The enemies and Kobo move the same way (Kobo's charge leaves a trail, so do the moth's dive and the bug's lunge). More drawings per move are the next step: an 8-frame run sheet first (`docs/character_prompts.md`).
+- **Motion between the drawings (2026-12-04):** his animations have few drawings (6 for the run, 2 for the idle, 1 for each jump pose), so code moves the drawing in between, at the game's full frame rate (`scripts/components/sprite_motion.gd`). He breathes standing still, leans into his run (4°), stretches with his speed in the air and tilts with it, squashes as he lands (up to 18% of his height) and stretches as he jumps, turns round with a quick narrowing, leaves a faint ghost of the pose he leaves so a change of pose isn't a hard snap, and dashes with a glowing cyan trail. The enemies and Kobo move the same way (Kobo's charge leaves a trail, so do the moth's dive and the bug's lunge). More drawings per move are the next step: an 8-frame run sheet first (`prompts/characters/`).
 - **The HUD** shows the masks and, beside them, the Blue Dagger's charge as a round vessel with a line for each heal it can pay for.
 - **Practice dummies** took hits and filled the charge, for tuning. Since the real enemies came (2026-12-03) the Village Lane has none; `scenes/enemies/training_dummy.tscn` stays for the tests.
 
@@ -157,7 +157,7 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 
 ### Enemies (2026-12-03)
 
-Four enemies, animated frame by frame from their pose sheets (`docs/character_prompts.md`) like Rey and Kobo. The village has Kobo's soldiers, the forest its bugs. Each has a clear wind-up before it attacks and an opening after, and touching any of them takes a mask (Rey passes through them, and can pogo off them). Every hit on Rey takes 1 mask. A strike makes an enemy flash and reel back, except mid-attack. Built on `scenes/enemies/enemy.gd`; `tests/test_soldiers.gd` and `tests/test_bugs.gd` play them.
+Four enemies, animated frame by frame from their pose sheets (`prompts/characters/`) like Rey and Kobo. The village has Kobo's soldiers, the forest its bugs. Each has a clear wind-up before it attacks and an opening after, and touching any of them takes a mask (Rey passes through them, and can pogo off them). Every hit on Rey takes 1 mask. A strike makes an enemy flash and reel back, except mid-attack. Built on `scenes/enemies/enemy.gd`; `tests/test_soldiers.gd` and `tests/test_bugs.gd` play them.
 
 | Enemy | Grid | Health | Where | How it fights |
 | --- | --- | --- | --- | --- |
