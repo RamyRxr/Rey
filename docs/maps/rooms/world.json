@@ -27,6 +27,7 @@
     },
     {
       "key": "village_lane",
+      "background_from": "reys_home",
       "number": 2,
       "name": "Village Lane",
       "scene_name": "VillageLane",

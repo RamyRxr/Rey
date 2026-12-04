@@ -121,6 +121,7 @@
 		"sides": []
 	},
 	"village_lane": {
+		"background_from": "reys_home",
 		"neighbours": [
 			"reys_home",
 			"village_square"

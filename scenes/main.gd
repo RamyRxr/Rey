@@ -30,6 +30,7 @@ const BODY_MIDDLE: Vector2 = Vector2(0.0, -72.0)  ## From Rey's feet: the point 
 const MUST_LOAD_REACH: float = 480.0  ## A neighbour this close (px) that isn't loaded yet is loaded at once.
 const DOOR_ACTIONS: PackedStringArray = ["up", "interact"]
 const DOOR_FADE: float = 0.18         ## Seconds to fade out, and again to fade in, going through a door.
+const BACKGROUND_BAND: float = 600.0  ## Rooms side by side blend their backgrounds over this wide a band (px).
 
 var _layout: Dictionary = {}   ## Room key -> {"scene": path, "rect": Rect2, "neighbours": Array}.
 var _rooms: Dictionary = {}    ## Room key -> the room's node, for the rooms that are loaded.
@@ -132,23 +133,15 @@ func _fit_camera_to_sides() -> void:
 	_player.set_camera_limits(Rect2i(limits), true)
 
 
-## Each loaded room's backgrounds show by how much of the view it fills: rooms are drawn left to
-## right, the leftmost in view fully and each further one over it as much as it fills the view, so
-## they crossfade as the camera pans from one into the next.
+## The backgrounds of the rooms in view (or within a band of it) show; the others are hidden. Rooms
+## side by side are drawn left to right, each one's backgrounds starting at its own left edge with a
+## soft band (RoomArt.set_background_bands), so they blend where the rooms meet.
 func _blend_backgrounds() -> void:
-	var view: Rect2 = _player.camera.view_rect()
-	var view_area: float = maxf(view.get_area(), 1.0)
-	var is_first: bool = true
+	var view: Rect2 = _player.camera.view_rect().grow_individual(BACKGROUND_BAND, 0.0, BACKGROUND_BAND, 0.0)
 	for key: String in _rooms_left_to_right():
 		var art: RoomArt = (_rooms[key] as Node2D).get_node_or_null("Art") as RoomArt
-		if art == null:
-			continue
-		var share: float = (_layout[key]["rect"] as Rect2).intersection(view).get_area() / view_area
-		if share <= 0.0:
-			art.set_background_alpha(0.0)
-			continue
-		art.set_background_alpha(1.0 if is_first else smoothstep(0.0, 1.0, share))
-		is_first = false
+		if art != null:
+			art.set_background_alpha(1.0 if (_layout[key]["rect"] as Rect2).intersects(view) else 0.0)
 
 
 func _rooms_left_to_right() -> Array[String]:
@@ -199,9 +192,20 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	_rooms[key] = room
 	_sort_rooms()   # Under the player, left to right.
 	var rect: Rect2 = _layout[key]["rect"]
+	var sides: Dictionary = {"left": "", "right": ""}
 	for side: String in _layout[key].get("sides", []):
-		if art != null and _layout.has(side) and (_layout[side]["rect"] as Rect2).position.x >= rect.end.x - 1.0:
+		if not _layout.has(side):
+			continue
+		var other: Rect2 = _layout[side]["rect"]
+		if other.end.x <= rect.position.x + 1.0:
+			sides["left"] = side
+		elif other.position.x >= rect.end.x - 1.0:
+			sides["right"] = side
+	if art != null:
+		if sides["right"] != "":
 			art.add_right_seam(rect.size.x)   # Its painting blends into the next room's.
+		art.set_background_bands(BACKGROUND_BAND, sides["left"] != "", sides["right"] != "",
+				_share_forest(key, sides["left"]), _share_forest(key, sides["right"]))
 	return room
 
 
@@ -277,6 +281,13 @@ func _go_through(door: Marker2D) -> void:
 	fade.tween_callback(func() -> void:
 		_player.set_physics_process(true)
 		_is_at_door = false)
+
+
+## Whether two rooms show the same far forest (one's world.json "background_from" is the other).
+func _share_forest(key: String, other: String) -> bool:
+	if other == "" or not _layout.has(other):
+		return false
+	return str(_layout[key].get("background_from", "")) == other or str(_layout[other].get("background_from", "")) == key
 
 
 ## The enemies Rey has killed, which stay dead until he dies.
@@ -385,7 +396,8 @@ func _read_layout() -> Dictionary:
 		var room: Dictionary = parsed[key]
 		var rect: Array = room["rect"]
 		layout[key] = {"scene": str(room["scene"]), "neighbours": room["neighbours"], "sides": room.get("sides", []),
-				"rect": Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))}
+				"rect": Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3])),
+				"background_from": str(room.get("background_from", ""))}
 	return layout
 
 

@@ -23,6 +23,7 @@ const REY_MIDDLE: Vector2 = Vector2(0.0, -72.0)   ## From Rey's feet, the middle
 const FROM_ABOVE: float = 0.7      ## Without a way, a hit from higher than this share of it comes from above.
 const HURT_SLOWDOWN: float = 4.0   ## Reeling, its push dies away this many times a second.
 const STEP_AHEAD: float = 8.0      ## Checking its leash, it looks this far ahead (px).
+const SAVE_MARKER: NodePath = ^"Markers/SavePoint"   ## In its room, the save point it keeps away from.
 const SPARK_COLOR: Color = Color(1.0, 0.95, 0.8)
 const SPARK_SIZE: float = 34.0
 const SPARK_SECONDS: float = 0.18
@@ -49,6 +50,9 @@ const NO_GHOST: Array[StringName] = [&"idle", &"walk", &"charge", &"crawl", &"sc
 @export var sight_reach: float = 650.0    ## It sees Rey this close across...
 @export var sight_height: float = 220.0   ## ...and up or down, with nothing solid between.
 @export var forget_time: float = 2.0      ## Not seeing him this long, it goes back to patrolling.
+## A save point is safe: it keeps at least this far from one (across, px), and leaves Rey alone
+## while he is this close to one, so he never comes back after dying into a fight.
+@export var save_distance: float = 420.0
 @export_group("Hurt")
 @export var hurt_push: float = 320.0      ## Rey's strike pushes it back this fast (px/s)...
 @export var hurt_time: float = 0.22       ## ...and it reels this long, unless it is mid-attack.
@@ -66,6 +70,7 @@ var _unseen_time: float = 0.0
 var _turn_wait: float = 0.0
 var _clock: float = 0.0                ## Seconds it has been in the game, for counting hits.
 var _quick_hits: Array[float] = []     ## When its last counted hits landed.
+var _save_x: float = NAN               ## Its room's save point (world x), if it has one.
 var _sprite: AnimatedSprite2D
 var _motion: SpriteMotion
 var _has_played: bool = false   ## Its first animation shows with no ghost of the one before.
@@ -151,6 +156,9 @@ func _ready() -> void:
 	hurtbox.blocked.connect(_on_blocked)
 	health.died.connect(_die)
 	_rey = get_tree().get_first_node_in_group(&"player") as Player
+	var save: Node2D = get_parent().get_node_or_null(SAVE_MARKER) as Node2D if get_parent() != null else null
+	if save != null:
+		_save_x = save.global_position.x
 	face(facing)
 
 
@@ -244,9 +252,9 @@ func body_centre() -> Vector2:
 	return global_position + Vector2(body_middle.x * facing, body_middle.y)
 
 
-## Rey alive, close enough, and nothing solid between.
+## Rey alive, close enough, not resting by a save point, and nothing solid between.
 func sees_rey() -> bool:
-	if _rey == null or _rey.health.is_dead():
+	if _rey == null or _rey.health.is_dead() or is_near_save(_rey.global_position.x):
 		return false
 	var to: Vector2 = rey_middle() - body_centre()
 	if absf(to.x) > sight_reach or absf(to.y) > sight_height:
@@ -271,8 +279,16 @@ func _is_clear(from: Vector2, to: Vector2) -> bool:
 
 # --- Walking -------------------------------------------------------------------------------------
 
-## True if it can step that way: ground ahead, no wall, and not past its leash.
+## True if world x is within save_distance of its room's save point.
+func is_near_save(x: float) -> bool:
+	return not is_nan(_save_x) and absf(x - _save_x) < save_distance
+
+
+## True if it can step that way: ground ahead, no wall, not past its leash, nor nearer a save point.
 func can_go(direction: float) -> bool:
+	var next_x: float = global_position.x + direction * STEP_AHEAD
+	if is_near_save(next_x) and absf(next_x - _save_x) < absf(global_position.x - _save_x):
+		return false
 	var away: float = absf(global_position.x + direction * STEP_AHEAD - _start.x)
 	if away > leash and away > absf(global_position.x - _start.x):
 		return false   # Past its leash (pushed, or after a lunge) it may still go back.

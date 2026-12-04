@@ -1,6 +1,7 @@
 extends "res://tests/game_test.gd"
 ## Kobo's soldiers: where they stand, the sword soldier's charge, slash and shield, the crossbow
-## soldier's bolt (which Rey's strike breaks), touching them, and the dead staying dead until Rey dies.
+## soldier's bolt (which Rey's strike breaks), touching them, the dead staying dead until Rey dies,
+## and the save point being safe from them.
 
 const SQUARE: String = "village_square"
 const FARM: String = "farmlands"
@@ -32,6 +33,7 @@ func run() -> void:
 	_check_house()
 	await _sword()
 	await _crossbow()
+	await _safe_save_point()
 	await _dead_stay_dead()
 
 
@@ -95,8 +97,15 @@ func _leash(soldier: SwordSoldier) -> void:
 
 func _crossbow() -> void:
 	await _fresh(SQUARE)
-	var bowman: CrossbowSoldier = _only(SQUARE, CrossbowSoldier) as CrossbowSoldier
-	place(bowman.global_position + Vector2(600.0, 0.0))   # He stands by the square's left wall.
+	var save: Node2D = room(SQUARE).get_node("Markers/SavePoint") as Node2D
+	var bowmen: Array[Enemy] = _all(SQUARE, CrossbowSoldier)
+	bowmen.sort_custom(func(a: Enemy, b: Enemy) -> bool:   # The one far from the save crystal, where
+		return absf(a.global_position.x - save.global_position.x) > absf(b.global_position.x - save.global_position.x))
+	for other: Enemy in _all(SQUARE, Enemy):   # Rey isn't safe from him.
+		if other != bowmen[0]:
+			other.queue_free()
+	var bowman: CrossbowSoldier = bowmen[0] as CrossbowSoldier
+	place(bowman.global_position + Vector2(600.0, 0.0))   # On his far side from the crystal.
 	rey_hits = 0
 	rey.set("_invincible_timer", 0.0)
 	rey.hurtbox.is_invincible = false
@@ -117,6 +126,34 @@ func _crossbow() -> void:
 	hurtbox.receive_hit(rey.strike)
 	await frames(2)
 	check(not is_instance_valid(flying), "Rey's strike breaks a bolt in the air")
+
+
+## Resting at the save crystal, Rey is left alone, and no soldier comes near it; a step away, they
+## come for him again.
+func _safe_save_point() -> void:
+	await _fresh(SQUARE)
+	var save: Node2D = room(SQUARE).get_node("Markers/SavePoint") as Node2D
+	place(save.global_position)
+	rey_hits = 0
+	var closest: float = INF
+	var soldiers: Array[Enemy] = _all(SQUARE, SwordSoldier)
+	for _frame: int in 300:
+		await frames(1)
+		for soldier: Enemy in soldiers:
+			closest = minf(closest, absf(soldier.global_position.x - save.global_position.x))
+	check(rey_hits == 0 and soldiers.all(func(soldier: Enemy) -> bool: return soldier.state == &"patrol"),
+			"resting at the save crystal, Rey is left alone (%d hits)" % rey_hits)
+	check(closest >= soldiers[0].save_distance - 10.0, "no soldier comes near the save crystal (closest %d px)" % closest)
+	var nearest: Enemy = soldiers[0]
+	for soldier: Enemy in soldiers:
+		if absf(soldier.global_position.x - save.global_position.x) < absf(nearest.global_position.x - save.global_position.x):
+			nearest = soldier
+	place(nearest.global_position + Vector2(signf(save.global_position.x - nearest.global_position.x) * -300.0, 0.0))
+	var has_noticed: bool = false
+	for _frame: int in 120:
+		await frames(1)
+		has_noticed = has_noticed or nearest.state != &"patrol"
+	check(has_noticed, "away from the crystal, they see him again")
 
 
 ## A killed soldier stays dead when Rey leaves and comes back, until Rey dies.

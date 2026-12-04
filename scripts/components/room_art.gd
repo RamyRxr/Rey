@@ -24,6 +24,13 @@ const SEAM_FRONT_Z: int = 60      ## ...or, for layers in front of him, in front
 const SEAM_GROUND_Z: int = 59     ## Below the ground line (where the room's front layers start), the
 								  ## strips of its other layers are drawn over the next room's front layers too.
 const SEAM_SHADER: Shader = preload("res://assets/shaders/seam_fade.gdshader")
+const BACKGROUND_SHADER: Shader = preload("res://assets/shaders/room_background.gdshader")
+const BACKGROUND_GLOW_SHADER: Shader = preload("res://assets/shaders/room_background_add.gdshader")
+const HAIRLINE: float = 1.0   ## px: a "band" this narrow is a clean cut.
+const WHOLE: Dictionary = {&"fade_in_from": -2.0e9, &"fade_in_to": -1.0e9, &"fade_out_from": 1.0e9,
+		&"fade_out_to": 2.0e9}   ## The band settings that show a picture everywhere.
+const SKY_LAYER: StringName = &"Sky"   ## The farthest background, which never fades out at the right.
+const FOREST_LAYER: StringName = &"Forest"   ## The far forest, which a room can share with the one beside it.
 const GLOW_INTENSITY: float = 1.1
 const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: the boosted glow images.
 
@@ -32,13 +39,73 @@ func _ready() -> void:
 	_add_edges()
 
 
-## How much of the backgrounds shows, from 0 (hidden) to 1. The world crossfades the backgrounds of
-## rooms side by side this way as the camera pans from one into the next.
+## How much of the backgrounds shows, from 0 (hidden) to 1: the world hides those of rooms out of view.
 func set_background_alpha(alpha: float) -> void:
 	for layer: Parallax2D in _layers():
 		if layer.scroll_scale != Vector2.ONE:
 			layer.visible = alpha > 0.0
 			layer.modulate.a = alpha
+
+
+## Shows its backgrounds (the layers that don't move with the gameplay, and all drawn in them:
+## pictures, mist, glows, beams, sails, birds) only in the room's own stretch of the world, so rooms
+## side by side blend their backgrounds at the line where they meet (instead of all at once, which
+## showed what each painting hides behind its own buildings):
+## - with a room to its left (has_left), they fade in over band px centred on its left edge;
+## - with a room to its right (has_right), they fade out over band px centred on its right edge,
+##   except the sky, which stays whole under the next room's fading in, so the band never darkens.
+## A forest it shares with the room on that side (shares_left, shares_right: the same picture,
+## lined up, so the same on both sides) is cut cleanly at the edge instead: each room draws it in
+## its own stretch only, so it is never drawn twice (which would thicken its mist) nor over the
+## other room's sails and lights.
+func set_background_bands(band: float, has_left: bool, has_right: bool, shares_left: bool = false,
+		shares_right: bool = false) -> void:
+	var left: float = global_position.x
+	var right: float = left + float((get_parent().get_meta("size_tiles", Vector2i.ZERO) as Vector2i).x) * TILE_SIZE
+	for layer: Parallax2D in _layers():
+		if layer.scroll_scale == Vector2.ONE:
+			continue
+		var is_forest: bool = layer.name == FOREST_LAYER
+		var settings: Dictionary = WHOLE.duplicate()
+		if has_left:
+			var width: float = HAIRLINE if shares_left and is_forest else band
+			settings[&"fade_in_from"] = left - width / 2.0
+			settings[&"fade_in_to"] = left + width / 2.0
+		if has_right and (layer.name != SKY_LAYER or (shares_right and is_forest)):
+			var width: float = HAIRLINE if shares_right and is_forest else band
+			settings[&"fade_out_from"] = right - width / 2.0
+			settings[&"fade_out_to"] = right + width / 2.0
+		for item: Node in layer.find_children("*", "CanvasItem", true, false):
+			var material: ShaderMaterial = _banded_material(item as CanvasItem)
+			for setting: StringName in settings:
+				if material != null:
+					material.set_shader_parameter(setting, settings[setting])
+
+
+## The material that shows a drawn item within a band: its own if its shader has one (wind,
+## waterfall, beam), else a new band material (adding light for a glow); null for items that
+## draw nothing themselves (groups) or have a shader without a band.
+func _banded_material(item: CanvasItem) -> ShaderMaterial:
+	if not (item is Sprite2D or item is AnimatedSprite2D):
+		return null
+	var own: ShaderMaterial = item.material as ShaderMaterial
+	if own != null:
+		return own if _has_band(own.shader) else null
+	var glow: CanvasItemMaterial = item.material as CanvasItemMaterial
+	var banded: ShaderMaterial = ShaderMaterial.new()
+	var is_glow: bool = glow != null and glow.blend_mode == CanvasItemMaterial.BLEND_MODE_ADD
+	banded.shader = BACKGROUND_GLOW_SHADER if is_glow else BACKGROUND_SHADER
+	item.material = banded
+	return banded
+
+
+func _has_band(shader: Shader) -> bool:
+	if shader == null:
+		return false
+	for uniform: Dictionary in shader.get_shader_uniform_list():
+		if str(uniform.get("name", "")) == "fade_in_from":
+			return true
+	return false
 
 
 ## Shows or hides the layers that don't move with the gameplay (sky, far, mid...). The map explorer
@@ -190,8 +257,9 @@ func _copy(picture: Sprite2D, part: Rect2) -> Sprite2D:
 	copy.scale = picture.scale
 	copy.position = picture.position
 	copy.self_modulate = picture.self_modulate
-	if picture.material is CanvasItemMaterial:   # Additive glow keeps its blending.
-		copy.material = picture.material
+	# Additive glow keeps its blending; a moving picture (wind, waterfall) moves as the picture does:
+	# its shaders find their place in the painting from the texture, so a copy matches.
+	copy.material = picture.material
 	return copy
 
 

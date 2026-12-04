@@ -150,6 +150,8 @@ static func _add_beam(art: Node2D, beam: Dictionary, index: int) -> bool:
 	shaft.offset = Vector2(-BEAM_SIZE / 2.0, 0.0)
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = BEAM_SHADER
+	for band: String in PAINTED_BUILDER.WHOLE_BAND:   # Shown everywhere until the world sets its band.
+		material.set_shader_parameter(band, PAINTED_BUILDER.WHOLE_BAND[band])
 	material.set_shader_parameter("energy", float(beam.get("energy", 0.1)))
 	material.set_shader_parameter("phase", index * BEAM_PHASE_STEP)
 	if beam.has("color"):

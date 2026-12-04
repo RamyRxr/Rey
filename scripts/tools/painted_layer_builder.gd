@@ -16,6 +16,9 @@ const BOB: Script = preload("res://scripts/components/water_bob.gd")
 const FLICKER: Script = preload("res://scripts/components/light_flicker.gd")
 const PLATFORM_COLLISION_BIT: int = 8  ## Thin platforms, which Rey can drop through (room_builder.gd).
 const LEDGE_THICKNESS: float = 14.0  ## Thick enough to stand on at falling speed, thin enough not to snag.
+## The band settings (assets/shaders/room_band.gdshaderinc) that show a layer everywhere.
+const WHOLE_BAND: Dictionary = {"fade_in_from": -2.0e9, "fade_in_to": -1.0e9, "fade_out_from": 1.0e9,
+		"fade_out_to": 2.0e9}
 
 
 ## The material that moves one image of a layer, from the layer's "motion" in layers.json; null on errors.
@@ -27,6 +30,8 @@ static func material_for(motion: Dictionary, strip_origin: Vector2, folder: Stri
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHADERS[kind]
 	material.set_shader_parameter("strip_origin", strip_origin)
+	for band: String in WHOLE_BAND:   # Shown everywhere until the world sets its band (RoomArt).
+		material.set_shader_parameter(band, WHOLE_BAND[band])
 	if kind == "wind":
 		return material if _set_wind(material, motion, folder) else null
 	material.set_shader_parameter("top", float(motion.get("top", 0.0)))

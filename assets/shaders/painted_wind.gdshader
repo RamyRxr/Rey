@@ -1,4 +1,5 @@
 shader_type canvas_item;
+#include "res://assets/shaders/room_band.gdshaderinc"
 // Moves parts of a painted layer: the picture is looked up a little to the side, as far as the
 // motion map says for that spot (red: sways in the wind, green: leaves rustle, blue: Rey pushes it
 // aside). Where the map is black the painting stands still. blender/rey_art/painted_motion.py
@@ -20,13 +21,11 @@ const float LOOP_SECONDS = 12.0;
 const vec2 BODY_MIDDLE = vec2(0.0, -72.0);         // Rey's middle, from his feet.
 const float PUSH_SHAPE = 1.65;                      // Makes the strongest push about push_px.
 
-varying vec2 layer_position;
 varying vec2 world_position;
 varying vec4 vertex_color;  // In fragment(), COLOR already holds texture x vertex colour.
 
 void vertex() {
 	vertex_color = COLOR;
-	layer_position = VERTEX + strip_origin;
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
@@ -39,10 +38,14 @@ vec2 wind(vec2 p, float sway, float rustle) {
 }
 
 void fragment() {
+	// Where this point is in the painting (from its texture, so a mirrored or moved copy of the
+	// picture sways exactly as the picture itself does).
+	vec2 layer_position = strip_origin + UV / TEXTURE_PIXEL_SIZE;
 	vec3 weights = has_map ? texture(motion_map, (layer_position - map_rect.xy) / map_rect.zw).rgb : base_weights;
 	vec2 offset = wind(layer_position, weights.r, weights.g);
 	// He parts what is in front of his body (his origin is at his feet).
 	vec2 away = (world_position - (player_position + BODY_MIDDLE)) / push_reach;
 	offset.x += weights.b * push_px * away.x * PUSH_SHAPE * exp(-dot(away, away));
 	COLOR = texture(TEXTURE, UV - offset * strength * TEXTURE_PIXEL_SIZE) * vertex_color;
+	COLOR.a *= room_band(world_position.x);
 }

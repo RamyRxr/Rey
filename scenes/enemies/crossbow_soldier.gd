@@ -67,7 +67,10 @@ func _act(delta: float) -> void:
 			elif _is_too_close() and can_go(-facing):
 				_step_back()
 			elif _state_time >= aim_time:
-				_shoot()
+				if sees_rey():
+					_shoot()
+				else:
+					_change(&"patrol")   # Rey slipped out of sight (or to a save point): he holds his shot.
 		&"back":
 			if not walk(-signf(_rey.global_position.x - global_position.x), back_speed) \
 					or not _is_too_close() or _state_time >= back_time:

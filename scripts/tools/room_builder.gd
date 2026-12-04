@@ -21,6 +21,8 @@ const CONCEPTS_DIR: String = "res://assets/concepts/"
 ## Painted layers rendered by blender/build_places.py, one folder per place, with a layers.json.
 const ART_DIR: String = "res://assets/art/"
 const ART_MANIFEST: String = "layers.json"
+const BORROWED_LAYERS: PackedStringArray = ["forest"]   ## The far forest (and village) another room can lend.
+const EXTRA_KINDS: PackedStringArray = ["props", "lights", "beams", "emitters"]   ## Extras placed in a layer.
 const ROOM_ART_SCRIPT: String = "res://scripts/components/room_art.gd"
 const ART_BACK_Z: int = -30  ## Art layers behind Rey are drawn from here up, back to front.
 const ART_FRONT_Z: int = 30  ## Art layers in front of Rey (grass, framing) from here up.
@@ -81,6 +83,7 @@ const UNIQUE: String = "RSBWMOPKFH"
 
 ## How much bigger the game is than world.json's pixels (its tiles are 16 px).
 var _design_scale: float = 1.0
+var _rooms_by_key: Dictionary = {}   ## Room key -> its world.json entry.
 
 
 func _initialize() -> void:
@@ -95,6 +98,8 @@ func _initialize() -> void:
 		return
 	_design_scale = float(TILE_SIZE) / design_tile
 	var rooms: Array = world["rooms"]
+	for room: Dictionary in rooms:
+		_rooms_by_key[str(room["key"])] = room
 	if not _all_art_valid(rooms):
 		quit(1)
 		return
@@ -489,6 +494,8 @@ func _save_layout(rooms: Array) -> bool:
 		var size: Vector2 = Vector2(float(room["width"]), float(room["height"])) * TILE_SIZE
 		layout[key] = {"scene": _scene_path(key), "rect": [corner.x, corner.y, size.x, size.y], "neighbours": [],
 				"sides": []}
+		if room.has("background_from"):   # It shows that room's far forest: the two don't blend it.
+			layout[key]["background_from"] = str(room["background_from"])
 	for room: Dictionary in rooms:
 		for exit: Dictionary in room["exits"] + room.get("doors", []):
 			for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
@@ -564,8 +571,10 @@ func _build_art(room: Dictionary) -> Node2D:
 	var additive: CanvasItemMaterial = CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var counts: Dictionary = {true: 0, false: 0}
+	var lender: Dictionary = _background_lender(room)
 	for entry: Variant in layers:
-		var layer: Parallax2D = _art_layer(entry, _art_folder(key), additive)
+		var layer: Parallax2D = _borrowed_layer(entry, room, lender, additive) if not lender.is_empty() \
+				else _art_layer(entry, _art_folder(key), additive)
 		if layer == null:
 			art.free()
 			return null
@@ -573,10 +582,88 @@ func _build_art(room: Dictionary) -> Node2D:
 		layer.z_index = (ART_FRONT_Z if is_front else ART_BACK_Z) + int(counts[is_front])
 		counts[is_front] = int(counts[is_front]) + 1
 		art.add_child(layer)
-	if not LIFE_BUILDER.add_to(art, manifest, _art_folder(key)):
+	var own_extras: Dictionary = manifest if lender.is_empty() else _extras_of(manifest, BORROWED_LAYERS, false)
+	if not LIFE_BUILDER.add_to(art, own_extras, _art_folder(key)):
+		art.free()
+		return null
+	if not lender.is_empty() and not _add_lent_extras(art, room, lender):
 		art.free()
 		return null
 	return art
+
+
+## The manifest with only its extras (props, lights, beams, emitters) in those layers (in_layers),
+## or only those in the other layers: a borrowed layer's extras are the lender's, not the room's own.
+func _extras_of(manifest: Dictionary, layer_names: PackedStringArray, in_layers: bool) -> Dictionary:
+	var kept: Dictionary = manifest.duplicate() if not in_layers else {"sprites": manifest.get("sprites", {})}
+	for kind: String in EXTRA_KINDS:
+		var entries: Array = []
+		for entry: Variant in manifest.get(kind, []):
+			var is_in: bool = entry is Dictionary and layer_names.has(str((entry as Dictionary).get("layer", "")).to_lower())
+			if is_in == in_layers:
+				entries.append(entry)
+		kept[kind] = entries
+	return kept
+
+
+## The lender's extras in the borrowed layers (its windmill's sails, lit windows, beams, mist),
+## added to them and moved as their pictures are.
+func _add_lent_extras(art: Node2D, room: Dictionary, lender: Dictionary) -> bool:
+	var before: Dictionary = {}   ## Layer name -> its children before (an extra "behind" goes first).
+	for layer_name: String in BORROWED_LAYERS:
+		var layer: Node = art.get_node_or_null(NodePath(layer_name.to_pascal_case()))
+		before[layer_name] = layer.get_children() if layer != null else []
+	var lent: Dictionary = _extras_of(lender["manifest"], BORROWED_LAYERS, true)
+	if not LIFE_BUILDER.add_to(art, lent, str(lender["folder"])):
+		return false
+	var apart: Vector2 = _apart(room, lender["room"])
+	for entry: Variant in (lender["manifest"] as Dictionary).get("layers", []):
+		var layer_name: String = str((entry as Dictionary).get("name", ""))
+		var layer: Node = art.get_node_or_null(NodePath(layer_name.to_pascal_case()))
+		if not BORROWED_LAYERS.has(layer_name) or layer == null:
+			continue
+		var shift: Vector2 = apart * float((entry as Dictionary)["scroll"])
+		for child: Node in layer.get_children():
+			if not (before[layer_name] as Array).has(child):
+				(child as Node2D).position += shift
+	return true
+
+
+## How far the lender's corner is from the room's (world px).
+func _apart(room: Dictionary, other_room: Dictionary) -> Vector2:
+	return Vector2(float(other_room["world_x"]) - float(room["world_x"]),
+			float(other_room["world_y"]) - float(room["world_y"])) * TILE_SIZE
+
+
+## The room whose far forest (with its village and tower) this one shows instead of its own: world.json's
+## "background_from" (Village Lane shows Rey's Home's, so its background doesn't change as Rey
+## walks from one into the other). Empty if it has its own, or if that room has no painted art.
+func _background_lender(room: Dictionary) -> Dictionary:
+	var other_key: String = str(room.get("background_from", ""))
+	if other_key.is_empty():
+		return {}
+	if not _rooms_by_key.has(other_key):
+		push_error("%s's background_from names no room: %s" % [room["key"], other_key])
+		return {}
+	var manifest: Dictionary = _read_json(_art_folder(other_key) + ART_MANIFEST)
+	return {"room": _rooms_by_key[other_key], "manifest": manifest, "folder": _art_folder(other_key)}
+
+
+## A layer of the room; its background layers (BORROWED_LAYERS) are the lender's instead, moved so
+## they line up exactly with where the lender's own (and its mirrored copies past its edges) are
+## seen: both rooms then show the same picture where their views meet, so the crossfade between
+## them can't be seen. A Parallax2D's picture point is seen at room * scroll + camera * (1 - scroll)
+## + its place, so the lender's picture goes (lender - room) * scroll further on.
+func _borrowed_layer(entry: Variant, room: Dictionary, lender: Dictionary, additive: CanvasItemMaterial) -> Parallax2D:
+	var layer_name: String = str((entry as Dictionary).get("name", "")) if entry is Dictionary else ""
+	var lent: Variant = null
+	for other: Variant in (lender["manifest"] as Dictionary).get("layers", []):
+		if other is Dictionary and str((other as Dictionary).get("name", "")) == layer_name:
+			lent = other
+	if not BORROWED_LAYERS.has(layer_name) or lent == null:
+		return _art_layer(entry, _art_folder(str(room["key"])), additive)
+	var apart: Vector2 = _apart(room, lender["room"])
+	return _art_layer(lent, str(lender["folder"]), additive, apart * float((lent as Dictionary)["scroll"]))
 
 
 ## Whether layers.json was rendered for this room's grid size and tile size.
@@ -593,7 +680,8 @@ func _art_fits_room(manifest: Dictionary, room: Dictionary, path: String) -> boo
 	return true
 
 
-func _art_layer(entry: Variant, folder: String, additive: CanvasItemMaterial) -> Parallax2D:
+## One layer from its layers.json entry, its pictures moved by shift (a borrowed background).
+func _art_layer(entry: Variant, folder: String, additive: CanvasItemMaterial, shift: Vector2 = Vector2.ZERO) -> Parallax2D:
 	if not entry is Dictionary or not (entry as Dictionary).has_all(["name", "scroll", "color"]):
 		push_error("A layer in %s%s is missing its name, scroll or color" % [folder, ART_MANIFEST])
 		return null
@@ -612,6 +700,8 @@ func _art_layer(entry: Variant, folder: String, additive: CanvasItemMaterial) ->
 	if not is_built:
 		layer.free()
 		return null
+	for sprite: Node in layer.get_children():   # After its motion is set: it moves as the lender's does.
+		(sprite as Sprite2D).position += shift
 	return layer
 
 
