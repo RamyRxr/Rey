@@ -82,9 +82,9 @@
 			"village_lane"
 		],
 		"rect": [
-			-5760.0,
-			2688.0,
-			2880.0,
+			-4848.0,
+			2736.0,
+			1968.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/reys_home.tscn",
@@ -121,7 +121,6 @@
 		"sides": []
 	},
 	"village_lane": {
-		"background_from": "reys_home",
 		"neighbours": [
 			"reys_home",
 			"village_square"

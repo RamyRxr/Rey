@@ -10,7 +10,7 @@ extends SceneTree
 ## computer runs them, so the tests are quick and always play out the same.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
-const LOAD_WAIT: int = 600   ## At most this many frames waiting for rooms still loading, before quitting.
+const LOAD_WAIT_MS: int = 10000   ## At most this long (ms) waiting for rooms still loading, before quitting.
 const NUDGE: Vector2 = Vector2(0.0, 60.0)   ## Rey's speed when put somewhere: a pixel a frame, down.
 const ACTIONS: PackedStringArray = ["move_left", "move_right", "up", "down", "jump", "attack", "secondary",
 		"roll", "interact", "heal", "pause", "parry"]
@@ -147,9 +147,13 @@ func _find_rey() -> Player:
 
 
 ## Lets go of every action and waits for rooms still loading, so quitting doesn't cut a load short.
+## It waits by the clock: the frames run far faster than the loading (thousands of them a second).
 func _settle() -> void:
 	release_all()
-	for _frame: int in LOAD_WAIT:
-		if (main.get("_loading") as Dictionary).is_empty():
+	var started: int = Time.get_ticks_msec()
+	while not (main.get("_loading") as Dictionary).is_empty():
+		if Time.get_ticks_msec() - started > LOAD_WAIT_MS:
+			check(false, "rooms still loading %.0f s after the test: %s" % [LOAD_WAIT_MS / 1000.0,
+					(main.get("_loading") as Dictionary).keys()])
 			return
 		await physics_frame

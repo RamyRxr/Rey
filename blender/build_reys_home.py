@@ -1,5 +1,8 @@
 """Builds Rey's Home (room 1) in the ink look and renders it for Godot.
 
+Out of use since 2026-12-05: Rey's Home is now cut from its night picture (docs/visual_plan.md,
+section 15). Without --preview this would overwrite that room's art in assets/art/reys_home/.
+
 Run from the project folder:
     blender -b --factory-startup --python blender/build_reys_home.py -- [--scheme teal|golden]
         [--preview CAMERA_X] [--samples N]

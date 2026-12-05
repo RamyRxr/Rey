@@ -11,17 +11,18 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rey_art import cutting, painted_export, painted_motion as motion, raster  # noqa: E402
+from rey_art import cutting, painted_export, painted_home, painted_motion as motion, raster  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
 from rey_art.painted_room import PaintedRoom, box  # noqa: E402
 from rey_art.painted_rooms import ROOMS  # noqa: E402
 from rey_art.raster import polygon_mask, polygons_mask  # noqa: E402
+import build_painted_room  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[2]
 ART_DIR = PROJECT / "assets" / "art"
-HOME = ROOMS["reys_home"]
+HOME = painted_home.ROOM   # The dusk painting's cut, a sample room (no longer built).
 VIEW = RoomView(60.0, 23.0)
 
 
@@ -167,6 +168,17 @@ class IndoorCutTests(unittest.TestCase):
         names = [name for name, _ in layers.stack]
         self.assertLess(names.index("room"), names.index("lantern_door"))  # The lanterns hang in front.
         self.assertLess(float(np.abs(cutting.recomposed(layers) - painting).mean()), 0.005)
+
+
+class SharedSpriteTests(unittest.TestCase):
+    """What blender/build_painted_room.py copies from Rey's Home into every other painted room."""
+
+    def test_the_shared_sprites_are_listed_and_kept_in_their_room(self) -> None:
+        folder = ART_DIR / build_painted_room.SHARED_ROOM
+        sprites = json.loads((folder / "layers.json").read_text(encoding="utf-8"))["sprites"]
+        for name in build_painted_room.SHARED_SPRITES:
+            self.assertIn(name, sprites)
+            self.assertTrue((folder / str(sprites[name]["file"])).exists(), name)
 
 
 class ManifestTests(unittest.TestCase):

@@ -4,9 +4,9 @@ extends "res://tests/game_test.gd"
 ## higher (RoomArt.PATH_LIFT), so his boots land on the middle of the path. Only those layers move:
 ## the floor he stands on stays, the far backgrounds stay lined up with the next room's, rooms whose
 ## path was already right are as they were, and a lifted painting still reaches past the view's bottom.
+## (Rey's Home's night painting has its path on the floor line already: tests/test_reys_home.gd.)
 
 const LIFTED: Dictionary = {   ## Room: [where Rey stands (px from its left), its floor line (px from its top)].
-	"reys_home": [1440.0, 864.0],
 	"village_lane": [1440.0, 912.0],
 	"elderwood_edge": [345.0, 960.0],
 }

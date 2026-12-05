@@ -7,16 +7,16 @@
       "name": "Rey's Home",
       "scene_name": "ReysHome",
       "file": "00_reys_home.txt",
-      "world_x": -120,
-      "world_y": 56,
-      "width": 60,
+      "world_x": -101,
+      "world_y": 57,
+      "width": 41,
       "height": 23,
       "color": "#5a4632",
       "exits": [
         {
           "side": "east",
-          "from": 13,
-          "to": 17,
+          "from": 12,
+          "to": 16,
           "target": "village_lane",
           "target_position": [
             56.0,
@@ -27,7 +27,6 @@
     },
     {
       "key": "village_lane",
-      "background_from": "reys_home",
       "number": 2,
       "name": "Village Lane",
       "scene_name": "VillageLane",
@@ -44,8 +43,8 @@
           "to": 18,
           "target": "reys_home",
           "target_position": [
-            920.0,
-            288
+            616.0,
+            272
           ]
         },
         {

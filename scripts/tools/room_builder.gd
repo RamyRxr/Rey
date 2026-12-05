@@ -636,8 +636,8 @@ func _apart(room: Dictionary, other_room: Dictionary) -> Vector2:
 
 
 ## The room whose far forest (with its village and tower) this one shows instead of its own: world.json's
-## "background_from" (Village Lane shows Rey's Home's, so its background doesn't change as Rey
-## walks from one into the other). Empty if it has its own, or if that room has no painted art.
+## "background_from" (so its background doesn't change as Rey walks from one into the other; no room
+## uses it since Rey's Home was painted anew). Empty if it has its own, or if that room has no painted art.
 func _background_lender(room: Dictionary) -> Dictionary:
 	var other_key: String = str(room.get("background_from", ""))
 	if other_key.is_empty():

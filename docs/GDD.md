@@ -222,7 +222,7 @@ The village is under attack from the start.
 
 | # | Room | What happens |
 | --- | --- | --- |
-| 1 | Rey's Home | The start: Rey's hut by the river, his garden, the jetty and the old boat he was found in |
+| 1 | Rey's Home | The start: Rey's cottage by the lake at night, the dock and the old boat he was found in |
 | 2 | Village Lane | The villagers, three houses, the big tree with a lore tablet on top. Soldiers |
 | 3 | Village Square | Soldiers, the save point, the watchtower, and a hall with a trapdoor down to the storage cellar |
 | 4 | Storage Cellar | Under the square's hall, locked until Kobo is dead: loot, food and a few enemies |
@@ -250,7 +250,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 
 | Place | Mood |
 | --- | --- |
-| Rey's Home | Teal dusk: blue-green haze, a weeping willow over the river, Rey's tall hut with warm windows, the climbing tree with its rope swing, the village and its windmill in the fog |
+| Rey's Home | Moonlit night: a full moon in drifting clouds over misty pine hills and the village, a weeping willow by the lake, Rey's cottage with warm windows and lanterns, the old oak with its rope swing, the dock and the boat |
 | Village Lane | Teal dusk, a little later: cottages with warm windows, lanterns, washing on a line, the twisted tree with its lookout, the village in the mist |
 | Village Square | Teal dusk, darker: the crystal's cyan glow, the hall's fire, lanterns on a rope, the windmill turning in the mist |
 | Farmlands | Teal dusk with gold in the wheat and hay: a barn, a scarecrow, a pond, an apple tree, the windmill in the mist |
@@ -277,7 +277,7 @@ The movement spec (phase 06) isn't written yet, so the layout assumes the follow
 
 These were suggested earlier and are open to change:
 
-- Rey's hut stands in its own room. The village main house is entered through its door into its own room, with the vault below.
+- Rey's cottage stands in its own room. The village main house is entered through its door into its own room, with the vault below.
 - The village is on fire and full of soldiers from the start (the fire is still to be drawn).
 - Bugs (walker and flyer) live in the forest, and soldiers (walker and ranged) attack the village.
 - Thorns hurt and send Rey back to the last safe ground.
@@ -287,7 +287,7 @@ These were suggested earlier and are open to change:
 
 | # | Place | Size in tiles | Screens | Connects to | What's there |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Rey's Home | 60 x 23 | 1.5 x 1 | Village Lane (east) | Rey's start, the river with a jetty and the old boat, his hut, his garden, a swing, fungi and two branches to climb on the big tree, and the way east under a rock overhang. Its jetty, boat and tree platforms are ledges from its painting ([visual_plan.md](visual_plan.md), section 15) |
+| 1 | Rey's Home | 41 x 23 | 1 x 1 | Village Lane (east) | Rey's start in front of his cottage, the dock with the old boat (walled off where it meets the lake), barrels, the swing's seat and two of the old oak's branches to climb on, and the way east. Its platforms are ledges drawn along its painting (`assets/art/reys_home/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
 | 2 | Village Lane | 60 x 23 | 1.5 x 1 | Rey's Home, Village Square | The 4 villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. Its platforms are ledges from its painting |
 | 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The save crystal, the hall with a locked trapdoor, the watchtower, 3 soldiers and 2 archers. Its platforms are ledges from its painting |
 | 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square (its trapdoor, locked until Kobo is dead) | The ladder up to the trapdoor (Rey climbs it), shelves of food, sacks, barrels and crates up to a loft. Loot, food and a few enemies |

@@ -1,43 +1,43 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2294 732'>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2180 732'>
 <rect width='100%' height='100%' fill='#151a21'/>
 <text x='40.0' y='48.0' fill='#e8e1cf' font-size='22' font-family='Helvetica, Arial, sans-serif'>Rey: the demo's world map</text>
-<rect x='40.0' y='92.0' width='360.0' height='138.0' fill='#5a4632' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='220.0' y='166.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>1. Rey's Home</text>
-<line x1='400.0' y1='170.0' x2='400.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='400.0' y='86.0' width='360.0' height='138.0' fill='#6f4c30' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='580.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>2. Village Lane</text>
-<line x1='400.0' y1='170.0' x2='400.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='760.0' y1='170.0' x2='760.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='760.0' y='86.0' width='360.0' height='138.0' fill='#6f4c30' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='940.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>3. Village Square</text>
-<line x1='760.0' y1='170.0' x2='760.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='1120.0' y1='170.0' x2='1120.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='982.0' y1='224.0' x2='1006.0' y2='224.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='904.0' y='224.0' width='240.0' height='138.0' fill='#7a6230' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1024.0' y='298.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>4. Storage Cellar</text>
-<line x1='982.0' y1='224.0' x2='1006.0' y2='224.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='1120.0' y='86.0' width='360.0' height='138.0' fill='#69652c' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1300.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>5. Farmlands</text>
-<line x1='1120.0' y1='170.0' x2='1120.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='1480.0' y1='170.0' x2='1480.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='1480.0' y='86.0' width='414.0' height='138.0' fill='#7a4a2e' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1687.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>6. Main House</text>
-<line x1='1480.0' y1='170.0' x2='1480.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='1894.0' y1='170.0' x2='1894.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='1510.0' y='416.0' width='276.0' height='138.0' fill='#8a5a36' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1648.0' y='490.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>7. Main House Hall</text>
-<line x1='1756.0' y1='554.0' x2='1780.0' y2='554.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='1576.0' y='554.0' width='240.0' height='138.0' fill='#4a4a5a' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1696.0' y='628.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>8. Vault</text>
-<line x1='1756.0' y1='554.0' x2='1780.0' y2='554.0' stroke='#f2c14e' stroke-width='4.0'/>
-<rect x='1336.0' y='554.0' width='240.0' height='138.0' fill='#2f4c58' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='1456.0' y='628.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>9. Secret Room</text>
-<rect x='1894.0' y='80.0' width='360.0' height='204.0' fill='#2a6552' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
-<text x='2074.0' y='187.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>10. Elderwood Edge</text>
-<line x1='1894.0' y1='170.0' x2='1894.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
-<line x1='1687.0' y1='167.0' x2='1648.0' y2='473.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
-<line x1='1648.0' y1='497.0' x2='1687.0' y2='143.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
-<line x1='1696.0' y1='635.0' x2='1456.0' y2='611.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
-<line x1='1456.0' y1='635.0' x2='1696.0' y2='611.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
-<line x1='1456.0' y1='635.0' x2='1687.0' y2='143.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
+<rect x='40.0' y='98.0' width='246.0' height='138.0' fill='#5a4632' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='163.0' y='172.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>1. Rey's Home</text>
+<line x1='286.0' y1='170.0' x2='286.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='286.0' y='86.0' width='360.0' height='138.0' fill='#6f4c30' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='466.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>2. Village Lane</text>
+<line x1='286.0' y1='170.0' x2='286.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='646.0' y1='170.0' x2='646.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='646.0' y='86.0' width='360.0' height='138.0' fill='#6f4c30' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='826.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>3. Village Square</text>
+<line x1='646.0' y1='170.0' x2='646.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='1006.0' y1='170.0' x2='1006.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='868.0' y1='224.0' x2='892.0' y2='224.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='790.0' y='224.0' width='240.0' height='138.0' fill='#7a6230' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='910.0' y='298.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>4. Storage Cellar</text>
+<line x1='868.0' y1='224.0' x2='892.0' y2='224.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='1006.0' y='86.0' width='360.0' height='138.0' fill='#69652c' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1186.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>5. Farmlands</text>
+<line x1='1006.0' y1='170.0' x2='1006.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='1366.0' y1='170.0' x2='1366.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='1366.0' y='86.0' width='414.0' height='138.0' fill='#7a4a2e' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1573.0' y='160.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>6. Main House</text>
+<line x1='1366.0' y1='170.0' x2='1366.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='1780.0' y1='170.0' x2='1780.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='1396.0' y='416.0' width='276.0' height='138.0' fill='#8a5a36' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1534.0' y='490.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>7. Main House Hall</text>
+<line x1='1642.0' y1='554.0' x2='1666.0' y2='554.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='1462.0' y='554.0' width='240.0' height='138.0' fill='#4a4a5a' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1582.0' y='628.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>8. Vault</text>
+<line x1='1642.0' y1='554.0' x2='1666.0' y2='554.0' stroke='#f2c14e' stroke-width='4.0'/>
+<rect x='1222.0' y='554.0' width='240.0' height='138.0' fill='#2f4c58' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1342.0' y='628.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>9. Secret Room</text>
+<rect x='1780.0' y='80.0' width='360.0' height='204.0' fill='#2a6552' stroke='#e8e1cf' stroke-width='1.5' rx='3'/>
+<text x='1960.0' y='187.0' fill='#e8e1cf' font-size='13' text-anchor='middle' font-family='Helvetica, Arial, sans-serif'>10. Elderwood Edge</text>
+<line x1='1780.0' y1='170.0' x2='1780.0' y2='200.0' stroke='#f2c14e' stroke-width='4.0'/>
+<line x1='1573.0' y1='167.0' x2='1534.0' y2='473.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
+<line x1='1534.0' y1='497.0' x2='1573.0' y2='143.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
+<line x1='1582.0' y1='635.0' x2='1342.0' y2='611.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
+<line x1='1342.0' y1='635.0' x2='1582.0' y2='611.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
+<line x1='1342.0' y1='635.0' x2='1573.0' y2='143.0' stroke='#7fd6e8' stroke-width='2' stroke-dasharray='6 5'/>
 </svg>
