@@ -1,31 +1,47 @@
 {
  "canvas": [
-  252,
-  199
+  382,
+  197
  ],
  "feet": [
-  126,
-  181
+  191,
+  174
  ],
  "animations": [
   {
    "name": "idle",
-   "fps": 1.6,
+   "fps": 2.5,
    "loops": true,
    "frames": [
     [
-     "idle.png",
+     "idle_1.png",
      1.0
     ],
     [
-     "idle_breath.png",
+     "idle_2.png",
+     1.0
+    ],
+    [
+     "idle_3.png",
+     1.0
+    ],
+    [
+     "idle_4.png",
+     1.0
+    ],
+    [
+     "idle_3.png",
+     1.0
+    ],
+    [
+     "idle_2.png",
      1.0
     ]
    ]
   },
   {
    "name": "run",
-   "fps": 12.0,
+   "fps": 16.0,
    "loops": true,
    "frames": [
     [
@@ -51,6 +67,14 @@
     [
      "run_6.png",
      1.0
+    ],
+    [
+     "run_7.png",
+     1.0
+    ],
+    [
+     "run_8.png",
+     1.0
     ]
    ]
   },
@@ -60,40 +84,38 @@
    "loops": false,
    "frames": [
     [
-     "jump_takeoff.png",
+     "jump_1.png",
      1.0
     ]
    ]
   },
   {
-   "name": "rise",
+   "name": "jump",
    "fps": 1.0,
    "loops": false,
    "frames": [
     [
-     "jump_rise.png",
+     "jump_2.png",
      1.0
-    ]
-   ]
-  },
-  {
-   "name": "apex",
-   "fps": 1.0,
-   "loops": false,
-   "frames": [
+    ],
     [
-     "jump_top.png",
+     "jump_3.png",
      1.0
-    ]
-   ]
-  },
-  {
-   "name": "fall",
-   "fps": 1.0,
-   "loops": false,
-   "frames": [
+    ],
     [
-     "fall.png",
+     "jump_4.png",
+     1.0
+    ],
+    [
+     "jump_5.png",
+     1.0
+    ],
+    [
+     "jump_6.png",
+     1.0
+    ],
+    [
+     "jump_7.png",
      1.0
     ]
    ]
@@ -104,29 +126,45 @@
    "loops": false,
    "frames": [
     [
-     "land.png",
+     "jump_8.png",
      1.0
     ]
    ]
   },
   {
    "name": "dash",
-   "fps": 1.0,
+   "fps": 20.0,
    "loops": false,
    "frames": [
     [
-     "dash.png",
+     "dash_1.png",
+     1.0
+    ],
+    [
+     "dash_2.png",
+     1.0
+    ],
+    [
+     "dash_3.png",
+     1.0
+    ],
+    [
+     "dash_4.png",
      1.0
     ]
    ]
   },
   {
    "name": "wall_slide",
-   "fps": 1.0,
-   "loops": false,
+   "fps": 4.0,
+   "loops": true,
    "frames": [
     [
-     "wall_slide.png",
+     "wall_slide_1.png",
+     1.0
+    ],
+    [
+     "wall_slide_2.png",
      1.0
     ]
    ]
@@ -137,18 +175,30 @@
    "loops": false,
    "frames": [
     [
-     "wall_kick.png",
+     "wall_leap.png",
      1.0
     ]
    ]
   },
   {
    "name": "climb",
-   "fps": 1.0,
-   "loops": false,
+   "fps": 8.0,
+   "loops": true,
    "frames": [
     [
-     "climb.png",
+     "climb_1.png",
+     1.0
+    ],
+    [
+     "climb_2.png",
+     1.0
+    ],
+    [
+     "climb_3.png",
+     1.0
+    ],
+    [
+     "climb_4.png",
      1.0
     ]
    ]
@@ -165,28 +215,25 @@
    ]
   },
   {
-   "name": "ready",
-   "fps": 1.0,
-   "loops": false,
-   "frames": [
-    [
-     "ready.png",
-     1.0
-    ]
-   ]
-  },
-  {
    "name": "strike_1",
    "fps": 25.0,
    "loops": false,
    "frames": [
     [
-     "strike_1_windup.png",
+     "strike_1_1.png",
      1.0
     ],
     [
-     "strike_1.png",
-     8.0
+     "strike_1_2.png",
+     1.0
+    ],
+    [
+     "strike_1_3.png",
+     3.0
+    ],
+    [
+     "strike_1_4.png",
+     2.0
     ]
    ]
   },
@@ -196,12 +243,20 @@
    "loops": false,
    "frames": [
     [
-     "strike_2_windup.png",
+     "strike_2_1.png",
      1.0
     ],
     [
-     "strike_2.png",
-     8.0
+     "strike_2_2.png",
+     1.0
+    ],
+    [
+     "strike_2_3.png",
+     3.0
+    ],
+    [
+     "strike_2_4.png",
+     2.0
     ]
    ]
   },
@@ -211,23 +266,43 @@
    "loops": false,
    "frames": [
     [
-     "strike_3_windup.png",
-     2.0
+     "strike_3_1.png",
+     1.0
     ],
     [
-     "strike_3.png",
-     10.0
+     "strike_3_2.png",
+     1.0
+    ],
+    [
+     "strike_3_3.png",
+     5.0
+    ],
+    [
+     "strike_3_4.png",
+     3.0
     ]
    ]
   },
   {
    "name": "strike_up",
-   "fps": 1.0,
+   "fps": 25.0,
    "loops": false,
    "frames": [
     [
-     "strike_up.png",
+     "strike_up_1.png",
      1.0
+    ],
+    [
+     "strike_up_2.png",
+     1.0
+    ],
+    [
+     "strike_up_3.png",
+     3.0
+    ],
+    [
+     "strike_up_4.png",
+     2.0
     ]
    ]
   },
@@ -259,11 +334,15 @@
    "loops": false,
    "frames": [
     [
-     "heal_start.png",
+     "heal_1.png",
      1.0
     ],
     [
-     "heal_glow.png",
+     "heal_2.png",
+     1.0
+    ],
+    [
+     "heal_3.png",
      1.0
     ]
    ]
@@ -281,15 +360,23 @@
   },
   {
    "name": "death",
-   "fps": 3.0,
+   "fps": 8.0,
    "loops": false,
    "frames": [
     [
-     "death_fall.png",
+     "death_1.png",
      1.0
     ],
     [
-     "death.png",
+     "death_2.png",
+     1.0
+    ],
+    [
+     "death_3.png",
+     1.0
+    ],
+    [
+     "death_4.png",
      1.0
     ]
    ]

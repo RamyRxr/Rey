@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from rey_art.sprite_sheet import (Pose, Sheet, anchors, background_mask, cell_masks, cut_sheet,  # noqa: E402
-                                  on_canvas, scaled, soft_cut, without_props)
+                                  in_game, on_canvas, scaled, soft_cut, with_glow, without_props)
 
 GREY = 0.85
 INK = 0.05
@@ -68,6 +68,27 @@ class CellTest(unittest.TestCase):
         self.assertFalse(left[2, 2])
         self.assertFalse(right[20, 42])
 
+    def test_uneven_rows_and_columns_are_found_from_the_gaps_between_them(self) -> None:
+        figures = np.zeros((60, 64), bool)
+        figures[20:50, 2:12] = True     # Row 1 sits low: its middle (35) is below the sheet's middle...
+        figures[20:50, 20:58] = True    # ...and this one's middle (39) is right of it.
+        figures[53:58, 4:12] = True     # Row 2 is a thin strip under it.
+        figures[53:58, 54:63] = True
+        figures[51:53, 30:31] = True    # A speck in the gap.
+        cells = cell_masks(figures, 2, 2, finds_cells=True)
+        self.assertTrue(cells[0][30, 5])
+        self.assertTrue(cells[1][30, 30])
+        self.assertTrue(cells[2][55, 6])
+        self.assertTrue(cells[3][55, 58])
+        even = cell_masks(figures, 2, 2)
+        self.assertTrue(even[3][30, 30])   # An even grid gets it wrong.
+
+    def test_rows_that_touch_cannot_be_told_apart(self) -> None:
+        figures = np.zeros((40, 20), bool)
+        figures[2:38, 5:15] = True
+        with self.assertRaises(ValueError):
+            cell_masks(figures, 2, 1, finds_cells=True)
+
 
 class PropTest(unittest.TestCase):
     def test_a_grey_bar_and_its_outline_go(self) -> None:
@@ -105,6 +126,97 @@ class PropTest(unittest.TestCase):
         self.assertTrue(kept[60, 20])
         self.assertFalse(kept[40, 2])
 
+    def test_his_own_greys_stay_and_a_ladder_cut_up_by_its_bolts_goes_with_its_rungs(self) -> None:
+        image = blank(100, 60)
+        figure(image, 20, 5, 60, 30)
+        image[40:50, 15:22] = 0.5         # A grey shadow on him, as grey as the rail.
+        image[:, 44:50] = INK             # The rail's outline...
+        image[:, 45:49] = 0.45            # ...around its grey middle...
+        for bolt in (18, 38, 58, 78):     # ...cut into short pieces by its bolts...
+            image[bolt:bolt + 2, 44:50] = INK
+        for rung in (38, 58):             # ...and the rungs from it to his hands.
+            image[rung:rung + 2, 35:44] = INK
+        mask = np.zeros((100, 60), bool)
+        mask[20:80, 5:35] = True
+        mask[:, 44:50] = True
+        mask[38:40, 35:44] = mask[58:60, 35:44] = True
+        kept = without_props(image, mask, np.full(3, GREY, np.float32))
+        self.assertTrue(kept[45, 18])
+        self.assertTrue(kept[30, 33])     # His outline next to the ladder stays.
+        self.assertFalse(kept[50, 46])
+        self.assertFalse(kept[50, 44])
+        self.assertFalse(kept[19, 46])
+        self.assertFalse(kept[39, 41])
+        self.assertFalse(kept[59, 41])
+
+    def test_a_small_drawing_keeps_its_thin_parts(self) -> None:
+        image = blank(48, 60)
+        figure(image, 10, 5, 30, 20)
+        image[24:27, 25:40] = INK         # An arm three px thick, reaching out.
+        image[:, 50:56] = INK
+        image[:, 51:55] = 0.45
+        mask = np.zeros((48, 60), bool)
+        mask[10:40, 5:25] = True
+        mask[24:27, 25:40] = True
+        mask[:, 50:56] = True
+        kept = without_props(image, mask, np.full(3, GREY, np.float32))
+        self.assertTrue(kept[25, 38])
+        self.assertFalse(kept[25, 52])
+
+    def test_a_pose_with_no_wall_or_ladder_in_it_is_an_error(self) -> None:
+        image = blank(60, 40)
+        figure(image, 10, 10, 40, 20)
+        image[20:30, 15:20] = 0.5         # Only his own greys.
+        mask = np.zeros((60, 40), bool)
+        mask[10:50, 10:30] = True
+        with self.assertRaises(ValueError):
+            without_props(image, mask, np.full(3, GREY, np.float32))
+
+
+class GlowTest(unittest.TestCase):
+    def test_a_glow_round_him_fades_out_as_drawn_and_he_stays_solid(self) -> None:
+        image = blank(60, 60)
+        glow = np.array([0.45, 0.95, 1.0], np.float32)
+        ys, xs = np.indices((60, 60))
+        strength = np.clip(1.0 - np.hypot(ys - 30, xs - 30) / 28.0, 0.0, 1.0)[..., None] * 0.8
+        image[:] = image * (1.0 - strength) + glow * strength     # A haze, strongest at the middle...
+        figure(image, 20, 22, 20, 16)                             # ...round him.
+        image[44:46, 10:12] = 0.97                                # A white sparkle in it.
+        colour = np.full(3, GREY, np.float32)
+        mask = np.abs(image - colour).max(axis=2) > 0.06          # The cut: the haze too, where strong.
+        rgba = soft_cut(image, mask, ~mask, colour)
+        rgba[..., 3] *= mask
+        glowing, seen = with_glow(image, mask, rgba, colour, np.zeros_like(mask))
+        self.assertEqual(glowing[30, 30, 3], 1.0)                 # His tunic.
+        self.assertEqual(glowing[20, 22, 3], 1.0)                 # His outline.
+        self.assertTrue(0.2 < glowing[30, 12, 3] < 0.9)           # The haze in the cut: partly seen...
+        self.assertGreater(glowing[30, 12, 2], glowing[30, 12, 0])   # ...and cool.
+        self.assertGreater(glowing[30, 12, 3], glowing[30, 7, 3])    # It fades out...
+        self.assertFalse(mask[30, 5])
+        self.assertTrue(seen[30, 5] and 0.0 < glowing[30, 5, 3] < 0.2)   # ...past the cut too.
+        self.assertLess(glowing[44, 10, 3], 0.5)                  # The sparkle glows, not solid.
+        self.assertFalse(seen[0, 0])
+        self.assertEqual(glowing[0, 0, 3], 0.0)
+
+    def test_another_pose_beside_it_stays_out_of_its_glow(self) -> None:
+        image = blank(40, 80)
+        figure(image, 10, 10, 20, 14)
+        image[5:35, 26:36] = (0.55, 0.9, 0.95)                    # Its glow...
+        image[5:35, 36:44] = (0.82, 0.88, 0.9)                    # ...fading out into...
+        image[5:35, 44:54] = (0.55, 0.9, 0.95)                    # ...the next pose's.
+        figure(image, 10, 56, 20, 14)
+        colour = np.full(3, GREY, np.float32)
+        everything = np.abs(image - colour).max(axis=2) > 0.06
+        mask = everything.copy()
+        mask[:, 40:] = False
+        rgba = soft_cut(image, mask, ~everything, colour)
+        rgba[..., 3] *= mask
+        glowing, seen = with_glow(image, mask, rgba, colour, everything & ~mask)
+        self.assertGreater(glowing[20, 30, 3], 0.0)
+        self.assertTrue(seen[20, 36])                             # Its glow fades out past its cut...
+        self.assertFalse(seen[20, 46])                            # ...but not into the next pose.
+        self.assertEqual(glowing[20, 46, 3], 0.0)
+
 
 class SoftCutTest(unittest.TestCase):
     def test_an_edge_half_blended_into_the_background_is_half_seen_ink(self) -> None:
@@ -134,6 +246,15 @@ class CutSheetTest(unittest.TestCase):
         self.assertEqual(stand[1].shape[:2], (40, 20))
         self.assertAlmostEqual(float(stand[2][0]), 9.5, places=3)   # The torso's middle across...
         self.assertAlmostEqual(float(stand[2][2]), 40.0)            # ...and its lowest point.
+
+    def test_a_glow_below_his_feet_is_in_his_frame_but_he_stands_on_his_feet(self) -> None:
+        sheet = blank(70, 60)
+        figure(sheet, 10, 20, 40, 20)
+        sheet[50:58, 16:44] = (GREY - 0.02, GREY + 0.02, GREY + 0.05)   # A faint glow round his feet.
+        (_pose, image, point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("heal", has_glow=True),)), TUNIC)
+        self.assertEqual(image.shape[:2], (48, 28))                 # The frame shows the glow...
+        self.assertTrue(0.0 < image[45, 10, 3] < 0.2)
+        self.assertAlmostEqual(float(point[2]), 40.0)               # ...but his feet are still his lowest point.
 
 
 class MirrorTest(unittest.TestCase):
@@ -167,6 +288,54 @@ class AnchorTest(unittest.TestCase):
         cut = [(Pose("stand"), image, np.array([4.0, 20.0, 40.0], np.float32)),
                (Pose("jump", is_grounded=False), image, np.array([6.0, 15.0, 30.0], np.float32))]
         self.assertEqual(anchors(cut, 20.0), [(4.0, 40.0), (6.0, 35.0)])
+
+    def test_a_pose_drawn_smaller_stands_on_its_smaller_torso(self) -> None:
+        image = np.zeros((10, 10, 4), np.float32)
+        cut = [(Pose("jump", is_grounded=False, size=0.5), image, np.array([6.0, 15.0, 30.0], np.float32))]
+        self.assertEqual(anchors(cut, 20.0), [(6.0, 25.0)])
+
+
+class GameSizeTest(unittest.TestCase):
+    """Poses at their size in the game: each sheet scaled by its own standing pose."""
+
+    @staticmethod
+    def pose(name: str, height: int, **options: object) -> tuple[Pose, np.ndarray, np.ndarray]:
+        image = np.ones((height, 10, 4), np.float32)
+        return Pose(name, **options), image, np.array([5.0, height * 0.5, float(height)], np.float32)
+
+    def sheets(self) -> list[tuple[Sheet, list[tuple[Pose, np.ndarray, np.ndarray]]]]:
+        old = [self.pose("stand", 40), self.pose("crouch", 30)]
+        new = [self.pose("stand_new", 20), self.pose("heal", 10, size=0.5),
+               self.pose("leap", 16, is_grounded=False), self.pose("bolt", 4, is_alone=True)]
+        return [(Sheet("old.png", 1, 2, tuple(pose for pose, _image, _point in old)), old),
+                (Sheet("new.png", 1, 4, tuple(pose for pose, _image, _point in new), standing="stand_new"), new)]
+
+    def test_each_sheet_is_scaled_by_its_own_standing_pose(self) -> None:
+        placed, _alone = in_game(self.sheets(), "stand", 80.0, {"stand", "crouch", "stand_new", "heal", "leap"})
+        heights = {name: image.shape[0] for name, image, _anchor in placed}
+        self.assertEqual(heights["stand"], 80)
+        self.assertEqual(heights["crouch"], 60)
+        self.assertEqual(heights["stand_new"], 80)
+        self.assertEqual(heights["heal"], 80)   # Drawn at half size: scaled up twice as much.
+
+    def test_a_pose_in_the_air_stands_on_its_sheets_torso(self) -> None:
+        placed, _alone = in_game(self.sheets(), "stand", 80.0, {"leap"})
+        (_name, _image, anchor), = placed
+        # Its torso's middle (5, 8) plus the standing pose's torso height (20 - 10), all times 4.
+        self.assertEqual(anchor, (20.0, 72.0))
+
+    def test_only_the_poses_in_use_are_kept_and_things_drawn_alone(self) -> None:
+        placed, alone = in_game(self.sheets(), "stand", 80.0, {"stand"})
+        self.assertEqual([name for name, _image, _anchor in placed], ["stand"])
+        self.assertEqual([(name, image.shape[0]) for name, image in alone], [("bolt", 16)])
+
+    def test_a_missing_standing_pose_or_a_name_used_twice_is_an_error(self) -> None:
+        with self.assertRaises(ValueError):
+            in_game(self.sheets(), "nobody", 80.0, {"stand"})
+        twice = self.sheets()
+        twice.append(twice[0])
+        with self.assertRaises(ValueError):
+            in_game(twice, "stand", 80.0, {"stand"})
 
 
 class CanvasTest(unittest.TestCase):

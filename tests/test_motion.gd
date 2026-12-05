@@ -1,7 +1,8 @@
 extends "res://tests/game_test.gd"
-## The motion between the drawings (SpriteMotion): Rey breathes standing still, leans as he runs,
-## squashes as he lands, leaves a ghost of the pose he strikes from and a trail as he dashes; an
-## enemy narrows for a moment as it turns round.
+## The motion between the drawings (SpriteMotion): standing still, Rey breathes through his idle's
+## drawings, with no breath of the motion's on top; he leans as he runs, squashes as he lands, leaves
+## a ghost of the pose he strikes from and a trail as he dashes; an enemy narrows for a moment as it
+## turns round.
 
 const LANE: String = "village_lane"
 const START: Vector2 = Vector2(600.0, 900.0)
@@ -23,10 +24,15 @@ func run() -> void:
 
 func _breathing() -> void:
 	var heights: Array[float] = []
+	var idle_frames: Array[int] = []
 	for _frame: int in 160:
 		await frames(1)
 		heights.append(body.scale.y)
-	check(heights.max() - heights.min() > 0.01, "standing still, he breathes (%.3f to %.3f)" % [heights.min(), heights.max()])
+		if body.sprite.animation == &"idle" and not idle_frames.has(body.sprite.frame):
+			idle_frames.append(body.sprite.frame)
+	check(idle_frames.size() >= 4, "standing still, he breathes: his idle plays (%d of its frames)" % idle_frames.size())
+	check(heights.max() - heights.min() < 0.01, "...with no breath of the motion's on top (%.3f to %.3f)"
+			% [heights.min(), heights.max()])
 
 
 func _running() -> void:

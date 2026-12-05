@@ -107,9 +107,10 @@ class PlacementTests(unittest.TestCase):
             grid = load_room(PROJECT / "docs" / "maps" / "rooms", room.key)
             place = Placement.for_room(room, view_of(room))
             self.assertAlmostEqual(place.tiles(1000.0, room.path_y)[1], room.ground_row, delta=0.02)
-            floor, above = grid.rows[room.ground_row], grid.rows[room.ground_row - 1]
             column = 3 if room.key == "elderwood_edge" else grid.width // 2  # Its path steps down from the left.
-            self.assertEqual((floor[column], above[column]), ("#", "."), room.key)
+            # Ground there, open above it (where a soldier or a save point may stand).
+            self.assertEqual((grid.rows[room.ground_row][column], grid.is_ground(column, room.ground_row - 1)),
+                             ("#", False), room.key)
 
     def test_the_painting_covers_the_room(self) -> None:
         for room in ROOMS.values():

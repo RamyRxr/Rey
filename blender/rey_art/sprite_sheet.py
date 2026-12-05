@@ -1,7 +1,7 @@
 """Cuts a character's poses out of an AI pose sheet into animation frames for Godot.
 
 A pose sheet is a grid of poses of one character on a plain background (prompts/characters/).
-Each pose is cut out with soft edges, cleared of any wall or ladder drawn in with it, shrunk to its
+Each pose is cut out with soft edges, cleared of any wall or ladder drawn in with it, resized to its
 size in the game, and placed on a canvas shared by all the character's frames, so that the point it
 stands on is at the same spot in every frame: the middle of its torso, at its feet. In the air,
 where its feet are free, its torso sets where it is.
@@ -11,7 +11,7 @@ nothing here changes its arguments.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -25,8 +25,13 @@ SMALLEST_PART = 40            # Smaller loose bits are specks, px.
 SMALLEST_HOLE = 30            # Background seen through a gap in the figure, at least this big (px):
                               # smaller patches of its colour are highlights.
 PROP_SATURATION = 0.10        # Props (walls, ladders) are a flat mid grey: less saturated than this...
-PROP_LIGHT = (0.28, 0.66)     # ...and this light (the character's darks and lights are outside it).
+PROP_LIGHT = (0.28, 0.66)     # ...and this light (the character's darks and lights are outside it)...
+PROP_SPAN = 0.5               # ...in long bars: grey for this share of the pose's height down a column (or
+                              # of its width along a row). The character's own greys are never that long.
+PROP_JOIN = 1                 # Grey touching a prop's through a line this thin (px) is the character's.
+PROPS_DRAWN_AT = 300          # The next three are for poses this tall (px, with the prop); they scale.
 PROP_LINE = 3                 # A prop's outlines are this thin, px: thinner than the character's parts.
+                              # Next to the prop, a px thicker: its rungs go too.
 SMALLEST_BODY_PART = 120      # Without the prop, a piece of the character this big (px) stays.
 TRAPPED_REACH = 24            # Background this close to a prop (px), trapped between it and the
 TRAPPED_TOLERANCE = 0.08      # character, goes too: pixels this close to the background's colour,
@@ -34,6 +39,11 @@ SHADOW_LIGHT = 0.3            # and the prop's shadow: a cool grey-blue this lig
 SHADOW_SATURATION = 0.4       # saturated (the character's own lights are warm, its blues strong).
 TORSO_TOLERANCE = 0.09        # A pixel this close to the torso's colour is the torso.
 MARK_SHARE = 0.06             # In a pose with marks, parts smaller than this share of its biggest go.
+GLOW_LIGHT = 0.75             # A glow drawn round a pose (his heal's) is lighter than this, and bluer
+GLOW_COOL = 0.02              # than red by this much: the character's own lights are warm.
+GLOW_REACH = 14               # It fades out up to this far (px) past the pose's cut...
+GLOW_FLOOR = 0.03             # ...where it is no further from the background's colour than its noise.
+GLOW_STRENGTH = 0.35          # This far from the background's colour, it shows fully.
 
 
 @dataclass(frozen=True)
@@ -46,6 +56,10 @@ class Pose:
     is_mirrored: bool = False   # Drawn facing left: turned round to face right like the others.
     has_marks: bool = False     # Loose marks (a "!", a swirl, dust puffs) are drawn beside it, to take out.
     is_alone: bool = False      # A thing drawn on its own (a bolt): kept off the shared canvas, cropped.
+    has_glow: bool = False      # A glow is drawn round it, fading into the background: it fades out
+                                # in the cut too, instead of ending at its edge.
+    size: float = 1.0           # Drawn at this share of its sheet's size (an AI sheet draws some rows
+                                # smaller): scaled up by as much more, to match the others.
 
 
 @dataclass(frozen=True)
@@ -56,6 +70,9 @@ class Sheet:
     rows: int
     columns: int
     poses: tuple[Pose, ...]
+    standing: str = ""          # A pose drawn at this sheet's size (on any of the character's sheets),
+                                # whose height is the character's, if the character's standing pose isn't.
+    finds_cells: bool = False   # Its rows and columns aren't evenly spaced: they are split at the gaps.
 
     def __post_init__(self) -> None:
         if len(self.poses) != self.rows * self.columns:
@@ -101,8 +118,10 @@ def background_mask(sheet: Array) -> Array:
     return touching(near, border) | without_small_regions(near, SMALLEST_HOLE)
 
 
-def cell_masks(figures: Array, rows: int, columns: int) -> list[Array]:
-    """Each cell's pose: the parts (without specks) whose middle is in that cell, in reading order."""
+def cell_masks(figures: Array, rows: int, columns: int, finds_cells: bool = False) -> list[Array]:
+    """Each cell's pose: the parts (without specks) whose middle is in that cell, in reading order.
+    The cells are an even grid, or (finds_cells) split at the widest empty gaps: first between the
+    rows, then between the poses of each row."""
     labels = region_labels(figures)
     count = int(labels.max()) + 1
     flat = labels.ravel()
@@ -110,31 +129,110 @@ def cell_masks(figures: Array, rows: int, columns: int) -> list[Array]:
     ys, xs = np.indices(figures.shape)
     middle_y = np.bincount(flat, weights=ys.ravel(), minlength=count) / np.maximum(sizes, 1)
     middle_x = np.bincount(flat, weights=xs.ravel(), minlength=count) / np.maximum(sizes, 1)
-    row = np.clip(middle_y * rows // figures.shape[0], 0, rows - 1)
-    column = np.clip(middle_x * columns // figures.shape[1], 0, columns - 1)
-    cell = (row * columns + column).astype(np.int64)
     kept = sizes >= SMALLEST_PART
     kept[0] = False
+    if finds_cells:
+        cell = _found_cells(kept[labels], middle_y, middle_x, rows, columns)
+    else:
+        row = np.clip(middle_y * rows // figures.shape[0], 0, rows - 1)
+        column = np.clip(middle_x * columns // figures.shape[1], 0, columns - 1)
+        cell = (row * columns + column).astype(np.int64)
     return [kept[labels] & (cell[labels] == index) for index in range(rows * columns)]
 
 
+def gap_middles(occupied: Array, count: int) -> Array:
+    """Where to split a line of poses into count parts: the middles of its count - 1 widest empty
+    gaps. Raises ValueError if it has fewer gaps (poses that touch)."""
+    filled = np.flatnonzero(occupied)
+    if count <= 1 or filled.size == 0:
+        return np.zeros(0, np.float64)
+    inside = occupied[filled[0]:filled[-1] + 1]
+    changes = np.flatnonzero(np.diff(inside.astype(np.int8)))
+    starts = changes[inside[changes]] + 1
+    ends = changes[~inside[changes]] + 1
+    widths = ends - starts
+    if widths.size < count - 1:
+        raise ValueError(f"{count} rows or columns of poses, but only {widths.size + 1} apart: some touch")
+    widest = np.sort(np.argsort(-widths, kind="stable")[:count - 1])
+    return filled[0] + (starts[widest] + ends[widest]) / 2.0
+
+
+def _found_cells(solid: Array, middle_y: Array, middle_x: Array, rows: int, columns: int) -> Array:
+    """Each part's cell, its row and its column split at the widest empty gaps."""
+    row_edges = gap_middles(solid.any(axis=1), rows)
+    row = np.searchsorted(row_edges, middle_y)
+    column = np.zeros_like(row)
+    bounds = [0, *(int(edge) for edge in row_edges), solid.shape[0]]
+    for index in range(rows):
+        column_edges = gap_middles(solid[bounds[index]:bounds[index + 1]].any(axis=0), columns)
+        in_row = row == index
+        column[in_row] = np.searchsorted(column_edges, middle_x[in_row])
+    return (row * columns + column).astype(np.int64)
+
+
 def without_props(image: Array, mask: Array, background: Array) -> Array:
-    """The mask without a grey wall or ladder drawn with the character, their thin outlines, or the
-    background (of colour background) trapped between them and the character."""
+    """The mask without the grey wall or ladder drawn with the character, its thin outlines and rungs,
+    or the background (of colour background) trapped between it and the character."""
     rgb = image[..., :3]
     high = rgb.max(axis=2)
     saturation = (high - rgb.min(axis=2)) / np.maximum(high, 1e-6)
-    prop = (saturation < PROP_SATURATION) & (high > PROP_LIGHT[0]) & (high < PROP_LIGHT[1])
+    grey = mask & (saturation < PROP_SATURATION) & (high > PROP_LIGHT[0]) & (high < PROP_LIGHT[1])
+    prop = long_bars(grey, mask)
+    if not prop.any():
+        raise ValueError("no wall or ladder found: nothing grey runs down or across it")
+    rows = np.flatnonzero(mask.any(axis=1))
+    scale = (rows[-1] - rows[0] + 1) / PROPS_DRAWN_AT
+    line = max(1, round(PROP_LINE * scale))
+    near = dilate(prop, max(1, round(TRAPPED_REACH * scale)))
     like_background = np.abs(rgb - background).max(axis=2) < TRAPPED_TOLERANCE
     shadow = (rgb[..., 2] > rgb[..., 0]) & (saturation < SHADOW_SATURATION) & (high > SHADOW_LIGHT)
-    rest = mask & ~prop & ~((like_background | shadow) & dilate(prop, TRAPPED_REACH))
-    labels = region_labels(erode(rest, PROP_LINE))   # Thin lines go; the character's body stays,
-    sizes = np.bincount(labels.ravel())              # even where the prop cut it in pieces.
-    kept = sizes >= SMALLEST_BODY_PART
+    loose = mask & ~prop & (like_background | shadow)
+    rest = mask & ~prop & ~(touching(loose, dilate(prop, line + 1)) & near)
+    # Thin lines go: the prop's outlines, and next to it its rungs. The character's body stays, even
+    # where the prop cut it in pieces.
+    labels = region_labels((erode(rest, line) & ~near) | (erode(rest, line + 1) & near))
+    sizes = np.bincount(labels.ravel())
+    kept = sizes >= max(1, round(SMALLEST_BODY_PART * scale * scale))
     kept[0] = False
     if not kept.any():
         return rest
-    return dilate(kept[labels], PROP_LINE + 1) & rest
+    return dilate(kept[labels], line + 1) & rest
+
+
+def long_bars(grey: Array, mask: Array) -> Array:
+    """The grey parts lying mostly in long grey columns or rows of the mask (PROP_SPAN): a wall, or a
+    ladder's rails, even where its bolts or the character cut them up."""
+    rows = np.flatnonzero(mask.any(axis=1))
+    columns = np.flatnonzero(mask.any(axis=0))
+    down = grey.sum(axis=0) >= PROP_SPAN * (rows[-1] - rows[0] + 1)
+    across = grey.sum(axis=1) >= PROP_SPAN * (columns[-1] - columns[0] + 1)
+    labels = region_labels(erode(grey, PROP_JOIN))
+    sizes = np.bincount(labels.ravel())
+    inside = np.bincount(labels[down[None, :] | across[:, None]], minlength=sizes.size)
+    is_bar = 2 * inside >= sizes
+    is_bar[0] = False
+    return dilate(is_bar[labels], PROP_JOIN) & grey
+
+
+def with_glow(image: Array, mask: Array, rgba: Array, colour: Array, others: Array) -> tuple[Array, Array]:
+    """The pose's cut (rgba, of the mask) with the glow drawn round it showing by its strength, not
+    ending at the mask's edge, and what then shows. The glow is the light, cool pixels joined to those
+    just past the mask (not the other poses', others), and any small loose bit in it (a sparkle). Each
+    shows as far as it is from the background's colour (colour) past its noise, unblended from it."""
+    rgb = image[..., :3]
+    region = dilate(mask, GLOW_REACH) & ~dilate(others, GLOW_REACH // 2)
+    cool_light = region & (rgb.max(axis=2) > GLOW_LIGHT) & (rgb[..., 2] - rgb[..., 0] > GLOW_COOL)
+    glow = touching(cool_light, cool_light & dilate(mask, 1) & ~mask)
+    body = mask & ~glow
+    labels = region_labels(body)
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    glow |= (sizes < MARK_SHARE * sizes.max())[labels] & body
+    distance = np.abs(rgb - colour).max(axis=2)
+    alpha = np.clip((distance - GLOW_FLOOR) / (GLOW_STRENGTH - GLOW_FLOOR), 0.0, 1.0)
+    unblended = np.clip(colour + (rgb - colour) / np.maximum(alpha, 1e-3)[..., None], 0.0, 1.0)
+    glowing = np.dstack([unblended, alpha]).astype(np.float32)
+    return np.where(glow[..., None], glowing, rgba), (mask & ~glow) | (glow & (alpha > 0.0))
 
 
 def without_marks(mask: Array) -> Array:
@@ -168,33 +266,85 @@ def cut_sheet(sheet: Array, layout: Sheet, torso: Sequence[float]) -> list[tuple
     """Each pose of the sheet as (pose, its RGBA cut, its torso middle and lowest point), cropped."""
     background = background_mask(sheet)
     colour = background_colour(sheet)
+    try:
+        masks = cell_masks(~background, layout.rows, layout.columns, layout.finds_cells)
+    except ValueError as error:
+        raise ValueError(f"{layout.file}: {error}") from error
     cut: list[tuple[Pose, Array, Array]] = []
-    for pose, mask in zip(layout.poses, cell_masks(~background, layout.rows, layout.columns)):
-        if not mask.any():
-            raise ValueError(f"{layout.file}: no pose found for {pose.name}")
-        if pose.has_props:
-            mask = without_props(sheet, mask, colour)
-        if pose.has_marks:
-            mask = without_marks(mask)
-        ys, xs = np.nonzero(mask)
-        top, bottom, left, right = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-        rgba = soft_cut(sheet, mask, background & ~mask, colour)[top:bottom, left:right]
-        rgba[..., 3] *= mask[top:bottom, left:right]
-        middle_x, middle_y = torso_middle(sheet[top:bottom, left:right], mask[top:bottom, left:right], torso)
-        if pose.is_mirrored:
-            rgba = rgba[:, ::-1].copy()
-            middle_x = rgba.shape[1] - 1 - middle_x
-        cut.append((pose, rgba, np.array([middle_x, middle_y, float(bottom - top)], np.float32)))
+    for pose, mask in zip(layout.poses, masks):
+        try:
+            cut.append((pose, *cut_pose(sheet, pose, mask, background, colour, torso)))
+        except ValueError as error:
+            raise ValueError(f"{layout.file}: {pose.name}: {error}") from error
     return cut
+
+
+def cut_pose(sheet: Array, pose: Pose, mask: Array, background: Array, colour: Array,
+             torso: Sequence[float]) -> tuple[Array, Array]:
+    """The pose (its cell's mask) as its RGBA cut, cropped, and its torso middle and lowest point in it.
+    Its lowest point is its mask's, even where a glow fades out further."""
+    if not mask.any():
+        raise ValueError("no pose found")
+    if pose.has_props:
+        mask = without_props(sheet, mask, colour)
+    if pose.has_marks:
+        mask = without_marks(mask)
+    rgba = soft_cut(sheet, mask, background & ~mask, colour)
+    rgba[..., 3] *= mask
+    seen = mask
+    if pose.has_glow:
+        rgba, seen = with_glow(sheet, mask, rgba, colour, ~background & ~mask)
+    rows = np.flatnonzero(seen.any(axis=1))
+    columns = np.flatnonzero(seen.any(axis=0))
+    top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1
+    rgba = rgba[top:bottom, left:right]
+    middle_x, middle_y = torso_middle(sheet[top:bottom, left:right], mask[top:bottom, left:right], torso)
+    lowest = np.flatnonzero(mask.any(axis=1))[-1] + 1 - top
+    if pose.is_mirrored:
+        rgba = rgba[:, ::-1].copy()
+        middle_x = rgba.shape[1] - 1 - middle_x
+    return rgba, np.array([middle_x, middle_y, float(lowest)], np.float32)
 
 
 # --- Frames --------------------------------------------------------------------------------------
 
 def anchors(cut: Sequence[tuple[Pose, Array, Array]], torso_height: float) -> list[tuple[float, float]]:
     """Where each pose stands: its torso's middle across; its feet, or (in the air) its torso's middle
-    plus torso_height, the height of the torso's middle above the feet when standing."""
-    return [(float(point[0]), float(point[2]) if pose.is_grounded else float(point[1]) + torso_height)
+    plus torso_height, the height of the torso's middle above the feet when standing (at its size)."""
+    return [(float(point[0]),
+             float(point[2]) if pose.is_grounded else float(point[1]) + torso_height * pose.size)
             for pose, _image, point in cut]
+
+
+def in_game(sheets: Sequence[tuple[Sheet, Sequence[tuple[Pose, Array, Array]]]], standing: str,
+            height: float, used: Collection[str]
+            ) -> tuple[list[tuple[str, Array, tuple[float, float]]], list[tuple[str, Array]]]:
+    """The poses in use at their size in the game, with where each stands, and the things drawn alone.
+
+    Each sheet is scaled so that its standing pose (by default the character's standing one, for a
+    sheet drawn at the same size) is height px tall; a pose drawn smaller is scaled up as much more.
+    Raises ValueError for a standing pose that isn't drawn, or two poses with the same name."""
+    points: dict[str, Array] = {}
+    for _sheet, cut in sheets:
+        for pose, _image, point in cut:
+            if pose.name in points:
+                raise ValueError(f"Two poses are called {pose.name}")
+            points[pose.name] = point
+    placed: list[tuple[str, Array, tuple[float, float]]] = []
+    alone: list[tuple[str, Array]] = []
+    for sheet, cut in sheets:
+        reference = points.get(sheet.standing or standing)
+        if reference is None:
+            raise ValueError(f"{sheet.file}: its standing pose {sheet.standing or standing} isn't drawn")
+        scale = height / float(reference[2])
+        torso_height = float(reference[2] - reference[1])
+        for (pose, image, _point), (x, y) in zip(cut, anchors(cut, torso_height)):
+            pose_scale = scale / pose.size
+            if pose.is_alone:
+                alone.append((pose.name, scaled(image, pose_scale)))
+            elif pose.name in used:
+                placed.append((pose.name, scaled(image, pose_scale), (x * pose_scale, y * pose_scale)))
+    return placed, alone
 
 
 def scaled(image: Array, scale: float) -> Array:

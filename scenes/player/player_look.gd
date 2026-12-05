@@ -2,11 +2,12 @@ class_name PlayerLook
 extends Node2D
 ## What Rey looks like: his frame-by-frame animations (assets/art/characters/rey/, cut from his pose
 ## sheets by blender/build_character.py and built by scripts/tools/sprite_builder.gd), picked every
-## frame from what he is doing, with the motion between his drawings (SpriteMotion): breathing,
-## leaning as he runs, stretching in the air, squashing as he lands, a quick turn, a ghost of the
-## pose he leaves and a trail as he dashes. Also a blink while he can't be hurt, a blue tint while
-## he heals, a flash when he heals or is hit, and a fade when he dies. His feet are at this node's
-## origin.
+## frame from what he is doing. His jump shows the drawing for his speed up or down, and his climb
+## plays only while he moves, backwards going down. Between his drawings, the motion (SpriteMotion):
+## breathing while he heals (his idle's drawings breathe by themselves), leaning as he runs,
+## stretching in the air, squashing as he lands, a quick turn, a ghost of the pose he leaves and a
+## trail as he dashes. Also a blink while he can't be hurt, a blue tint while he heals, a flash when
+## he heals or is hit, and a fade when he dies. His feet are at this node's origin.
 
 const FRAMES: SpriteFrames = preload("res://assets/art/characters/rey/rey_frames.tres")
 const BLINK_SPEED: float = 18.0
@@ -22,15 +23,16 @@ const LAND_SPEED: float = 900.0       ## Landing faster than this, he is seen la
 const LAND_SECONDS: float = 0.1       ## ...for this long.
 const TAKEOFF_SECONDS: float = 0.06   ## A jump starts with him pushing off, this long.
 const KICK_SECONDS: float = 0.2       ## A jump off a wall starts with his kick, this long.
-const APEX_SPEED: float = 260.0       ## Slower than this up or down, he is at the top of his jump.
+## In the air he shows his jump's first drawing rising fastest, and the next one past each of these
+## speeds (px/s, up is below 0): rising, tucking in at the top, then falling.
+const JUMP_SPEEDS: Array[float] = [-800.0, -500.0, -260.0, 260.0, 700.0]
 const RUN_SPEED_SHARE: Vector2 = Vector2(0.5, 1.2)   ## His run plays this fast, slowest to fastest.
-const CLIMB_BOB_PX: float = 3.0       ## He bobs this much while he climbs...
-const CLIMB_BOB_SPEED: float = 14.0   ## ...this fast (radians a second).
+const CLIMB_STILL_SPEED: float = 1.0  ## Slower than this up or down a ladder (px/s), he holds still.
 const LAND_SQUASH: float = 0.18       ## Landing at his fastest fall, he squashes by this share...
 const HARDEST_LANDING: float = 1500.0 ## ...which is this fast (px/s).
 const JUMP_STRETCH: float = 0.1       ## Pushing off the ground, a wall, or a pogo, he stretches.
 const HURT_SQUASH: float = 0.08
-const BREATHING: Array[StringName] = [&"Idle", &"Heal"]
+const BREATHING: Array[StringName] = [&"Heal"]
 const NOT_LEANING: Array[StringName] = [&"WallSlide", &"Climb", &"Death", &"Heal", &"Dash"]
 ## Snapping between these, he leaves no ghost: his run's frames already flow into each other.
 const NO_GHOST: Array[StringName] = [&"run", &"idle", &"climb"]
@@ -70,11 +72,12 @@ func _process(delta: float) -> void:
 		return
 	var state: StringName = _player.states.current.name
 	_show(_pick(state))
-	var is_running: bool = state == &"Run"
-	var run_share: float = absf(_player.velocity.x) / _player.run_speed
-	_sprite.speed_scale = clampf(run_share, RUN_SPEED_SHARE.x, RUN_SPEED_SHARE.y) if is_running else 1.0
-	var is_climbing: bool = state == &"Climb" and absf(_player.velocity.y) > 1.0
-	_sprite.position.y = sin(_time * CLIMB_BOB_SPEED) * CLIMB_BOB_PX if is_climbing else 0.0
+	_sprite.speed_scale = _playing_speed(state)
+	# Only in the air: touching down, he has stopped falling a frame before he is seen landing.
+	if _sprite.animation == &"jump" and not _player.is_on_floor():
+		var drawing: int = _jump_drawing()
+		if _sprite.frame != drawing:
+			_sprite.frame = drawing
 	_body.update(delta, _player.velocity, _player.run_speed, _player.is_on_floor(),
 			BREATHING.has(state), not NOT_LEANING.has(state))
 	_body.trail(state == &"Dash")
@@ -177,7 +180,7 @@ func _pick(state: StringName) -> StringName:
 		&"Jump":
 			return _rising()
 		&"Fall":
-			return &"apex" if _player.velocity.y < APEX_SPEED else &"fall"
+			return &"jump"
 		&"Attack":
 			return _strike
 		&"Dash":
@@ -202,7 +205,28 @@ func _rising() -> StringName:
 		return &"bounce"
 	if _since_jump < TAKEOFF_SECONDS:
 		return &"takeoff"
-	return &"apex" if _player.velocity.y > -APEX_SPEED else &"rise"
+	return &"jump"
+
+
+## How fast his animation plays: his run with his speed; his climb while he moves, backwards going
+## down; his jump not at all (its drawing goes by his speed).
+func _playing_speed(state: StringName) -> float:
+	if _sprite.animation == &"jump":
+		return 0.0
+	if state == &"Run":
+		return clampf(absf(_player.velocity.x) / _player.run_speed, RUN_SPEED_SHARE.x, RUN_SPEED_SHARE.y)
+	if state == &"Climb":
+		return -signf(_player.velocity.y) if absf(_player.velocity.y) > CLIMB_STILL_SPEED else 0.0
+	return 1.0
+
+
+## His jump's drawing for his speed up or down.
+func _jump_drawing() -> int:
+	var drawing: int = 0
+	for speed: float in JUMP_SPEEDS:
+		if _player.velocity.y > speed:
+			drawing += 1
+	return drawing
 
 
 func _show(animation: StringName) -> void:
