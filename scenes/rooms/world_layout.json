@@ -82,7 +82,7 @@
 			"village_lane"
 		],
 		"rect": [
-			-4848.0,
+			-4272.0,
 			2736.0,
 			1968.0,
 			1104.0
@@ -126,9 +126,9 @@
 			"village_square"
 		],
 		"rect": [
-			-2880.0,
+			-2304.0,
 			2640.0,
-			2880.0,
+			2304.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/village_lane.tscn",

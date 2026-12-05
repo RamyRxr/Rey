@@ -352,7 +352,7 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms were done this way: Rey's Home (it replaced section 14's version; since 2026-12-05 it is cut from its night picture outside Blender, below, and `painted_home.py` is only the Blender tests' sample room), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge.
+Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms were done this way: Rey's Home (it replaced section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge. Since 2026-12-05 Rey's Home and Village Lane are cut from Ramy's night pictures outside Blender instead (below): `painted_home.py` is only the Blender tests' sample room, and `painted_lane.py` is out of use.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
@@ -362,17 +362,17 @@ Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks f
 3. `blender/animate_painted_room.py -- --room <key>` builds the same moving room as a Blender scene, `blender/build/<key>.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
 
 ```bash
-blender -b --factory-startup --python blender/build_painted_room.py -- --room village_lane
+blender -b --factory-startup --python blender/build_painted_room.py -- --room village_square
 godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/room_builder.gd
-blender -b --factory-startup --python blender/animate_painted_room.py -- --room village_lane --video
+blender -b --factory-startup --python blender/animate_painted_room.py -- --room village_square --video
 ```
 
 **What moves**
 - A motion map says how much each spot sways (red), rustles (green) and is pushed by Rey (blue). `painted_wind.gdshader` looks the picture up a little to the side by that much: fronds, leaves, moss, flowers, grass and distant treetops move, and trunks, walls and rocks stay still. With `strength` 0 the painting shows as it was painted.
 - The river ripples and glints (`painted_water.gdshader`), the smoke drifts (`painted_smoke.gdshader`) and waterfalls pour (`painted_fall.gdshader`). The sails turn, the swing and the lantern swing, and the boat bobs.
 - Depth: the sky scrolls at 0.86, the forest at 0.92, the room at 1 and the corner's leaves at 1.08. They line up as painted when the camera is in mid-room. The shifts are small on purpose, to keep the painting's composition.
-- Feet on the path (2026-12-05): the Village Lane and the Elderwood Edge drew their floor line on the far edge of their path, so Rey seemed to float behind it. Their layers that move with the room are drawn a little higher (`RoomArt.PATH_LIFT`: 7 px each; Rey's Home's night layers have their lift built in), so his feet land on the middle of the path; the floor, ledges, doors and enemies stay where they were, and so do the far backgrounds, which line up with the next room's.
+- Feet on the path (2026-12-05): the Elderwood Edge (and the dusk Village Lane) drew its floor line on the far edge of its path, so Rey seemed to float behind it. Its layers that move with the room are drawn a little higher (`RoomArt.PATH_LIFT`: 7 px; the night pictures are placed so their path is on the floor line), so his feet land on the middle of the path; the floor, ledges, doors and enemies stay where they were, and so do the far backgrounds, which line up with the next room's.
 - Rooms side by side (2026-12-04): each room's backgrounds start at its own left edge and blend into the room's on its left over a 600 px band (`assets/shaders/room_band.gdshaderinc`, `RoomArt.set_background_bands`), instead of crossfading as a whole: a painting's background holds patches its own buildings hide, and a whole crossfade showed them over the next room. Everything drawn in a background layer follows its band: pictures, mist, glows (still added as light), beams, sails and birds. A room can show another's far forest (`world.json`'s `background_from`): each room draws that shared forest only in its own stretch, cut cleanly at the border (the two sides are the same picture). Village Lane showed Rey's Home's until Rey's Home was painted anew at night; no room borrows one now. The wind and waterfall shaders find their place in the painting from the texture, so mirrored and moved copies move exactly as the picture does.
 - In front of Rey: the ground's leafy lip, the river (he wades in it) and the near bank.
 - `scenes/main.gd` draws no vignette over painted rooms, which frame themselves.
@@ -382,18 +382,20 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 **Result**: standing still, the Blender render differs from the painting by 1% on average, most of it the sharpening that makes up for enlarging it (2012 px wide to 2880). A larger painting (2880 px or more) would be crisper. `PAINTING_SIZE` and the outlines would need the same scaling.
 
 **Rey's Home at night** (2026-12-05; Ramy's picture `rooms/room-1-night.webp`, 1672 x 941, kept out of git)
-- It replaces the dusk painting: the first of Ramy's six night rooms, each starting where the one before ends, so the view slides straight from one into the next.
+- It replaces the dusk painting: the first of Ramy's six night rooms (Rey's Home, Village Lane, Village Square, the Farmlands' two rooms and the Main House), side by side, so the view slides straight from one into the next.
 - It is cut outside the project: SAM 3 (its Mac port) finds the sky, the cottage, the willow, the oak and its swing, the fences, barrels, dock, boat, lamp post, bushes and washing; a cutting tool paints in what each layer hides (`blender/rey_art/patch_fill.py`) and saves three layers at the room's size (1968 x 1104 px, moved up 9 px so the middle of the path is on the floor line): the sky (0.86), the far forest and village (0.92) and the room (1).
 - A layer in front reaches 2 px past its mask, outline included, and the layers behind it are painted in 5 px under it: SAM's masks stop a pixel or two inside a thing's painted outline, and a dark outline left behind would show beside it as the layers slide.
 - 41 x 23 tiles: the floor runs along the middle of the path, the dock ends in a wall where it meets the lake, and the barrels, the swing's seat and two of the oak's branches are ledges, measured on the picture (`assets/art/reys_home/layers.json`). Rey starts in front of his door.
 - Nothing moves yet: the swaying willow and oak, the swing, the lanterns' flicker and light, the windows' glow, smoke, mist, fireflies, the water and birds come next.
 
-**Village Lane** (`blender/paintings/village_lane.png`, 2017 x 780)
-- Moving: the lanterns (four, each with its own light), the shop sign, the well's bucket, the washing, both chimneys' smoke, leaves, vines, bushes and treetops.
-- The climb: fungus, shelf, right step, left branch, right branch, lookout with the lore tablet. Also: barrels to the balcony, cart to the well's roof, the cottage roof to the rocky overhang, the round house's roof to the gate.
-- Its ground is grid row 19, and Rey's Home's row 17: the Lane sits two tiles higher in the world, so the paths meet.
-- A lantern's `core` is the lit mist close to it, which stays with the lantern as painted: told apart only by rings of light, it left orange smudges on the forest as the layers slid.
-- The doors are a little shorter than Rey (about 2.4 to 2.8 tiles, and he is 3).
+**Village Lane at night** (2026-12-05; Ramy's picture `rooms/room-2-night.png`, 1774 x 887, kept out of git)
+- Cut like Rey's Home: SAM finds the sky, the moon, the cottages, the watchtower, the big tree, the cart, barrels, bench, fences, lanterns and lamp posts, the washing and its line, the firewood and the banners. The well and the tree's lookout, which it doesn't find, are outlined by hand (beside the cutting tool, outside the project).
+- The picture is scaled to 2304 x 1152 px, so the middle of its path lands on the Lane's floor line (row 19), and cut to the room's 48 x 23 tiles (its bottom 48 px, plain earth, go). Nothing is lifted, and the Lane's floor stays where it was.
+- Its ground is grid row 19, and Rey's Home's row 17: the Lane sits two tiles higher in the world, so the paths meet. Rey's Home moved 12 tiles east so the shorter Lane still meets the Square.
+- The rock bank at its west end is a step: solid from row 18, with a ledge along its painted top. Over it, the way from Rey's Home is 4.5 tiles tall.
+- 15 ledges, measured on the picture: the bank, the left lamp post's crossbar, the cottage's chimney and roof ridge, the well's roof, the cart's sacks, the watchtower's stone base and balcony, a bucket, the bench, the barrels, the lookout, the log pile, and the round house's chimney and roof. The way up to the lore tablet: the floor or the cart to the watchtower's base, then its balcony, then a double jump across onto the lookout.
+- The doors are a little shorter than Rey, as in the dusk painting.
+- Nothing moves yet. The hanging lantern's glow is in the far forest's layer, so it slides a little off the lantern: the lights will be redone with the motion.
 
 **Village Square** (`blender/paintings/village_square.png`, 2017 x 780)
 - Moving: the windmill's sails, five lanterns, the rope's pennants, the hall's banners, pots and fire (with rising embers), both chimneys' smoke, leaves, vines, bushes and treetops. The crystal's glow on the mist wavers: it is a `Lamp` that doesn't hang, in its own colour.

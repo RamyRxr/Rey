@@ -1,5 +1,8 @@
 """Where things are in the painting of Village Lane (blender/paintings/village_lane.png).
 
+Out of use since 2026-12-05: the Lane is now cut from its night picture outside Blender
+(docs/visual_plan.md, section 15), so painted_rooms.py no longer lists it.
+
 Every position is in the painting's own pixels (x right, y down). ROOM, at the end, gathers it all
 (painted_room.py says what each part means).
 """

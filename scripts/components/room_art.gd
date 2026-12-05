@@ -37,7 +37,7 @@ const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: t
 ## far edge of their path, so Rey seemed to float behind it; lifted, his feet land on its middle. Only
 ## the layers that move with the gameplay are lifted: the floor, ledges, doors and enemies stay where
 ## they are, and so do the far backgrounds, which line up with the next room's.
-const PATH_LIFT: Dictionary = {&"village_lane": 7.0, &"elderwood_edge": 7.0}   ## (Rey's Home's is in its pictures.)
+const PATH_LIFT: Dictionary = {&"elderwood_edge": 7.0}   ## (Rey's Home's and Village Lane's are in their pictures.)
 
 func _ready() -> void:
 	_place_layers()

@@ -137,6 +137,93 @@ func state() -> StringName:
 	return rey.states.current.name
 
 
+# --- Painted rooms -------------------------------------------------------------------------------
+
+const MANIFEST: String = "res://assets/art/%s/layers.json"   ## A painted room's layers and ledges.
+const TILE: float = 48.0               ## px per tile (ledges are listed in tiles).
+const LEDGE_DROP: float = 40.0         ## Rey is put this far (px) over a ledge's middle...
+const LEDGE_SETTLE: int = 30           ## ...and falls onto it for this many frames.
+const LEDGE_NEAR: float = 1.5          ## px: his feet this close to a ledge's line stand on it.
+const REY_HALF_WIDTH: float = 48.0     ## Half Rey's body width (px): on a slope, his lower corner rests on it this far from his middle.
+const NIGHT_LAYERS: Dictionary = {&"Sky": 0.86, &"Forest": 0.92, &"Gameplay": 1.0}   ## Night painting: layer, scroll.
+
+
+## A night painting's three layers scroll as painted, and the one with the path is drawn where it is
+## (not lifted: the picture was placed so its path is on the floor line).
+func check_night_layers(key: String) -> void:
+	var is_right: bool = true
+	for layer_name: StringName in NIGHT_LAYERS:
+		var layer: Parallax2D = room(key).get_node_or_null(NodePath("Art/" + String(layer_name))) as Parallax2D
+		is_right = is_right and layer != null and is_equal_approx(layer.scroll_scale.x, float(NIGHT_LAYERS[layer_name]))
+	check(is_right, "its night painting is in three layers: sky, far forest and the room")
+	var gameplay: Parallax2D = room(key).get_node_or_null("Art/Gameplay") as Parallax2D
+	check(gameplay != null and is_zero_approx(gameplay.global_position.y - room(key).global_position.y),
+			"...and the room's layer isn't lifted: its path is on the floor line as painted")
+
+
+## Drops Rey onto the middle of every ledge in a painted room's layers.json and checks each one holds
+## him: his feet on the highest point of its line under his body (on a slope, his body's corner rests
+## on it).
+func check_ledges(key: String, what: String) -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST % key))
+	var ledges: Array = (parsed as Dictionary).get("ledges", []) if parsed is Dictionary else []
+	var held: int = 0
+	for ledge: Array in ledges:
+		var points: Array[Vector2] = []
+		for point: Array in ledge:
+			points.append(Vector2(float(point[0]), float(point[1])) * TILE)
+		var index: int = floori((points.size() - 2) / 2.0)   # Its middle stretch.
+		var middle: Vector2 = (points[index] + points[index + 1]) / 2.0
+		put(key, middle - Vector2(0.0, LEDGE_DROP))
+		await frames(LEDGE_SETTLE)
+		var feet: Vector2 = spot(key)
+		if rey.is_on_floor() and absf(feet.y - _highest_under(points, feet.x)) < LEDGE_NEAR:
+			held += 1
+		else:
+			print("  the ledge at %s didn't hold him: he is at %s" % [middle.round(), feet.round()])
+	check(not ledges.is_empty() and held == ledges.size(), "%s (%d of %d)" % [what, held, ledges.size()])
+
+
+## The highest point (smallest y, px) of a line of points under Rey's body, his middle at x.
+func _highest_under(points: Array[Vector2], x: float) -> float:
+	var top: float = INF
+	for index: int in points.size() - 1:
+		var from: Vector2 = points[index]
+		var to: Vector2 = points[index + 1]
+		var left: float = maxf(from.x, x - REY_HALF_WIDTH)
+		var right: float = minf(to.x, x + REY_HALF_WIDTH)
+		for at: float in ([left, right] if left <= right else []):
+			top = minf(top, lerpf(from.y, to.y, (at - from.x) / (to.x - from.x)))
+	return top
+
+
+## Holds an action until is_done says so, or for at most limit frames, then lets it go. With
+## can_jump, he jumps whenever something stops him on the ground (a step), as a player would.
+func hold(action: String, is_done: Callable, limit: int, can_jump: bool = false) -> void:
+	const BLOCKED: int = 12     ## Frames without moving across before he jumps...
+	const JUMP_HELD: int = 28   ## ...holding jump this long.
+	const STILL: float = 1.0    ## px: moving less than this across in a frame, he isn't moving.
+	Input.action_press(action)
+	var last_x: float = rey.global_position.x
+	var still: int = 0
+	var jumping: int = 0
+	for _frame: int in limit:
+		await frames(1)
+		if is_done.call():
+			break
+		jumping = maxi(jumping - 1, 0)
+		if jumping == 0:
+			Input.action_release("jump")
+		still = still + 1 if absf(rey.global_position.x - last_x) < STILL else 0
+		last_x = rey.global_position.x
+		if can_jump and still >= BLOCKED and jumping == 0 and rey.is_on_floor():
+			Input.action_press("jump")
+			jumping = JUMP_HELD
+			still = 0
+	Input.action_release(action)
+	Input.action_release("jump")
+
+
 func _find_rey() -> Player:
 	if current_scene == null:
 		return null
