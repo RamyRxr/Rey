@@ -224,7 +224,7 @@ The village is under attack from the start.
 | --- | --- | --- |
 | 1 | Rey's Home | The start: Rey's cottage by the lake at night, the dock and the old boat he was found in |
 | 2 | Village Lane | The villagers, two cottages, the well and the watchtower, the big tree with a lore tablet on its lookout. Soldiers |
-| 3 | Village Square | Soldiers, the save point, the watchtower, and a hall with a trapdoor down to the storage cellar |
+| 3 | Village Square | The market stall, the save crystal, the watchtower, and a hall with a trapdoor down to the storage cellar. Soldiers |
 | 4 | Storage Cellar | Under the square's hall, locked until Kobo is dead: loot, food and a few enemies |
 | 5 | Farmlands | Soldiers among the farm |
 | 6 | Main House | The village's main room: Rey fights **Kobo** in front of the main house and takes his key. The path goes on east past the house to the Elderwood |
@@ -252,7 +252,7 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | --- | --- |
 | Rey's Home | Moonlit night: a full moon in drifting clouds over misty pine hills and the village, a weeping willow by the lake, Rey's cottage with warm windows and lanterns, the old oak with its rope swing, the dock and the boat |
 | Village Lane | Moonlit night: the full moon over misty pines, two cottages with warm windows, lanterns, the well, the watchtower with its banners, washing on a line, the great twisted tree with its lookout and glowing tablet, a manor in the far mist |
-| Village Square | Teal dusk, darker: the crystal's cyan glow, the hall's fire, lanterns on a rope, the windmill turning in the mist |
+| Village Square | Moonlit night: the full moon over misty pines and the windmill, the market stall under its awning, a cottage with warm windows, the save crystal's cyan glow, the hall with its fire, banners and balcony, the watchtower, and the arch of lanterns over the path east |
 | Farmlands | Teal dusk with gold in the wheat and hay: a barn, a scarecrow, a pond, an apple tree, the windmill in the mist |
 | Elderwood Edge | Blue-green dusk under great trees: vines, glowing orange mushrooms, far waterfalls |
 | Main House | Teal dusk after a raid: the village's grandest house with a round glowing window and a closed door, a courtyard with a scaffold, a well, banners and a broken cart, great trees at both ends. Its fires are to be added as moving effects |
@@ -289,7 +289,7 @@ These were suggested earlier and are open to change:
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rey's Home | 41 x 23 | 1 x 1 | Village Lane (east) | Rey's start in front of his cottage, the dock with the old boat (walled off where it meets the lake), barrels, the swing's seat and two of the old oak's branches to climb on, and the way east. Its platforms are ledges drawn along its painting (`assets/art/reys_home/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
 | 2 | Village Lane | 48 x 23 | 1.2 x 1 | Rey's Home, Village Square | A rock step where it starts, the 4 villagers, two cottages, the well, the watchtower, and the big tree's lookout with a lore tablet (a double jump from the watchtower's balcony reaches it). Its platforms are ledges drawn along its painting (`assets/art/village_lane/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
-| 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The save crystal, the hall with a locked trapdoor, the watchtower, 3 soldiers and 2 archers. Its platforms are ledges from its painting |
+| 3 | Village Square | 60 x 23 | 1.5 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The market stall, a cottage, the save crystal, the hall with a locked trapdoor and a balcony (a double jump from its long table reaches it), the watchtower, the lantern arch, 3 soldiers and 2 crossbowmen. Its platforms are ledges drawn along its painting (`assets/art/village_square/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
 | 4 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square (its trapdoor, locked until Kobo is dead) | The ladder up to the trapdoor (Rey climbs it), shelves of food, sacks, barrels and crates up to a loft. Loot, food and a few enemies |
 | 5 | Farmlands | 60 x 23 | 1.5 x 1 | Village Square, Main House | The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree to climb, soldiers. Its platforms are ledges from its painting |
 | 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands, Elderwood Edge, Main House Hall (door) | The courtyard where Rey fights Kobo, the whole main house with its closed door (up or interact goes in), and the path on east between great trees. Its platforms (gate, fence, cart, low wall, scaffold, well, barrels, balcony, the door's step) are ledges from its painting |

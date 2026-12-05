@@ -163,15 +163,21 @@ func check_night_layers(key: String) -> void:
 
 ## Drops Rey onto the middle of every ledge in a painted room's layers.json and checks each one holds
 ## him: his feet on the highest point of its line under his body (on a slope, his body's corner rests
-## on it).
+## on it). A ledge that isn't a line of points from left to right inside the room doesn't hold him.
 func check_ledges(key: String, what: String) -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST % key))
-	var ledges: Array = (parsed as Dictionary).get("ledges", []) if parsed is Dictionary else []
+	var manifest: Dictionary = parsed if parsed is Dictionary else {}
+	var ledges: Array = manifest.get("ledges", [])
+	var tiles: Array = manifest.get("room_tiles", [])
+	var size: Vector2 = Vector2(float(tiles[0]), float(tiles[1])) * TILE if tiles.size() == 2 else Vector2.ZERO
 	var held: int = 0
 	for ledge: Array in ledges:
 		var points: Array[Vector2] = []
 		for point: Array in ledge:
 			points.append(Vector2(float(point[0]), float(point[1])) * TILE)
+		if not _is_line_in_room(points, size):
+			print("  the ledge %s isn't a line of points from left to right inside the room" % [ledge])
+			continue
 		var index: int = floori((points.size() - 2) / 2.0)   # Its middle stretch.
 		var middle: Vector2 = (points[index] + points[index + 1]) / 2.0
 		put(key, middle - Vector2(0.0, LEDGE_DROP))
@@ -182,6 +188,18 @@ func check_ledges(key: String, what: String) -> void:
 		else:
 			print("  the ledge at %s didn't hold him: he is at %s" % [middle.round(), feet.round()])
 	check(not ledges.is_empty() and held == ledges.size(), "%s (%d of %d)" % [what, held, ledges.size()])
+
+
+## True if the points (px) make a line: at least two, from left to right, inside a room of this size (px).
+func _is_line_in_room(points: Array[Vector2], size: Vector2) -> bool:
+	if points.size() < 2:
+		return false
+	for index: int in points.size():
+		var point: Vector2 = points[index]
+		var is_inside: bool = point.x >= 0.0 and point.y >= 0.0 and point.x <= size.x and point.y <= size.y
+		if not is_inside or (index > 0 and point.x <= points[index - 1].x):
+			return false
+	return true
 
 
 ## The highest point (smallest y, px) of a line of points under Rey's body, his middle at x.

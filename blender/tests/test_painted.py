@@ -32,7 +32,7 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"village_square": 16, "elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33,
+MIRRORED_PX = {"elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33,
                "secret_room": 16, "hidden_room": 35}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
@@ -210,13 +210,6 @@ class ManifestTests(unittest.TestCase):
                     rocks = 2.0 if prop["motion"] == "bob" else 1.0  # A boat rocks once in two rises.
                     self.assertEqual(motion.LOOP_SECONDS % (prop["seconds"] * rocks), 0.0, prop["sprite"])
 
-    def test_the_crystal_glows_cyan_and_does_not_swing(self) -> None:
-        manifest = self.manifests["village_square"]
-        names = [prop["sprite"] for prop in manifest["props"]]
-        self.assertIn("lamplight_crystal", names)
-        self.assertNotIn("lantern_crystal", names)
-        self.assertIn("#57E6FF", [light["color"] for light in manifest["lights"]])
-
     def test_a_room_without_smoke_hangs_its_pieces_by_the_river(self) -> None:
         layers = {prop["sprite"]: prop["layer"] for prop in self.manifests["farmlands"]["props"]}
         self.assertEqual({layers["hook"], layers["bell"], layers["lantern_tree"],
@@ -264,10 +257,6 @@ class ManifestTests(unittest.TestCase):
         scene = (PROJECT / "blender" / "rey_art" / "painted_scene.py").read_text(encoding="utf-8")
         self.assertIn(f"FALL_SECONDS = {seconds}\n", scene)  # The Blender scene pours as fast...
         self.assertIn(f"FALL_PX = {slide}\n", scene)          # ...and as far as Godot.
-
-    def test_the_hall_s_fire_throws_embers(self) -> None:
-        colors = [emitter.get("color") for emitter in self.manifests["village_square"]["emitters"]]
-        self.assertIn("#FF9A3C", colors)
 
     def test_every_room_is_in_the_world_once(self) -> None:
         world = json.loads((PROJECT / "docs" / "maps" / "rooms" / "world.json").read_text(encoding="utf-8"))

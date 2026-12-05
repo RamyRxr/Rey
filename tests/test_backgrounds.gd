@@ -2,11 +2,12 @@ extends "res://tests/game_test.gd"
 ## The rooms' backgrounds: rooms side by side blend their backgrounds over a band at the line where
 ## they meet (the room on the right fades in as the one on the left fades out), a sky never fades
 ## out, and glows still add light. Village Lane shows its own far forest: Rey's Home, painted anew
-## at night, no longer lends it its own. (The night paintings have no glows yet: the Square's are checked.)
+## at night, no longer lends it its own. (The night paintings have no glows yet: the Main House's are checked.)
 
 const HOME: String = "reys_home"
 const LANE: String = "village_lane"
 const SQUARE: String = "village_square"
+const HOUSE: String = "main_house"
 
 
 func run() -> void:
@@ -22,7 +23,11 @@ func run() -> void:
 	check(is_equal_approx(_band(LANE, &"Forest", &"fade_in_to"), lane_x + band / 2.0)
 			and is_equal_approx(_band(HOME, &"Forest", &"fade_out_from"), lane_x - band / 2.0),
 			"at the Lane, Rey's Home's forest fades out as the Lane's fades in")
-	var glows: Array[Node] = room(SQUARE).get_node("Art/Forest").find_children("Light*", "Sprite2D", false, false)
+	var house: Node2D = main.call("_room", HOUSE) as Node2D   # Loaded, not entered: only its glows are looked at.
+	var forest: Node = house.get_node_or_null("Art/Forest") if house != null else null
+	var glows: Array[Node] = []
+	if forest != null:
+		glows = forest.find_children("Light*", "Sprite2D", false, false)
 	var glow: CanvasItem = glows[0] as CanvasItem if not glows.is_empty() else null
 	check(glow != null and (glow.material as ShaderMaterial).shader.code.contains("blend_add"), "a glow still adds light")
 	check(is_equal_approx(_band(SQUARE, &"Forest", &"fade_in_to"), square_x + band / 2.0)

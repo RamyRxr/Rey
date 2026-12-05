@@ -352,7 +352,7 @@ godot --headless --path . --script res://scripts/tools/room_builder.gd
 
 ## 15. Painted rooms (from 2026-11-25)
 
-Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms were done this way: Rey's Home (it replaced section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge. Since 2026-12-05 Rey's Home and Village Lane are cut from Ramy's night pictures outside Blender instead (below): `painted_home.py` is only the Blender tests' sample room, and `painted_lane.py` is out of use.
+Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks for the room to look exactly like it. The painting itself is the art: it is cut into layers that move, never redrawn. Ten rooms were done this way: Rey's Home (it replaced section 14's version), Village Lane, Village Square (it replaces the old West Village), Farmlands, Main House, Main House Hall (the first indoors), the Vault, the Secret Room, the Storage Cellar and Elderwood Edge. Since 2026-12-05 Rey's Home, Village Lane and the Village Square are cut from Ramy's night pictures outside Blender instead (below): `painted_home.py` is only the Blender tests' sample room, and `painted_lane.py` and `painted_square.py` are out of use.
 
 **How it is built**
 1. `blender/build_painted_room.py -- --room <key>` (about 2 minutes) reads `blender/paintings/<key>.png`:
@@ -362,10 +362,10 @@ Ramy generates a painting of each room (its prompt: `prompts/rooms/`) and asks f
 3. `blender/animate_painted_room.py -- --room <key>` builds the same moving room as a Blender scene, `blender/build/<key>.blend`. `--video` renders its 24-second loop and `--still` a picture to compare with the painting.
 
 ```bash
-blender -b --factory-startup --python blender/build_painted_room.py -- --room village_square
+blender -b --factory-startup --python blender/build_painted_room.py -- --room elderwood_edge
 godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/room_builder.gd
-blender -b --factory-startup --python blender/animate_painted_room.py -- --room village_square --video
+blender -b --factory-startup --python blender/animate_painted_room.py -- --room elderwood_edge --video
 ```
 
 **What moves**
@@ -397,13 +397,13 @@ blender -b --factory-startup --python blender/animate_painted_room.py -- --room 
 - The doors are a little shorter than Rey, as in the dusk painting.
 - Nothing moves yet. The hanging lantern's glow is in the far forest's layer, so it slides a little off the lantern: the lights will be redone with the motion.
 
-**Village Square** (`blender/paintings/village_square.png`, 2017 x 780)
-- Moving: the windmill's sails, five lanterns, the rope's pennants, the hall's banners, pots and fire (with rising embers), both chimneys' smoke, leaves, vines, bushes and treetops. The crystal's glow on the mist wavers: it is a `Lamp` that doesn't hang, in its own colour.
-- The watchtower's beams are an `open_zone`: its gaps show the background, its thin rims don't.
-- The climb: the watchtower's five platforms up to the lookout, and from them across to the hall's balcony. Also: barrel to awning to the house's roof, hay to the arch.
-- The hall is walked through in front of its table. The trapdoor is the grid's `D` tiles (columns 37 to 40), over the way down to the Storage Cellar.
-- Its path is lower still in the painting: the bottom 15 px of dark earth are mirrored.
-- The rooms to its right moved 60 tiles left, as it is half the old village's width.
+**Village Square at night** (2026-12-05; Ramy's picture `rooms/room-3-night.png`, 2017 x 780, kept out of git)
+- Cut like the Lane: SAM finds the sky, the moon, the trees, the cottages, the market stall and its awning, the crystal and its pedestal, the hall and its balcony, the watchtower, the arch, lanterns, fences, barrels, benches, tables, the fireplace, banners, the windmill and the far forest, then ivy and wooden posts. The bushes by the path, which melt into the mist, and the crystal's glow are outlined by hand (beside the cutting tool, outside the project). The glow and the dark tree behind it are in the room's layer, so the glow stays on the crystal as the layers slide and the tree isn't cut. The leaves in the top-left corner run off the picture's edge: they fade out toward it (the cutting tool's `--fade-left`), so they don't end in a straight line against the Lane's sky.
+- The picture is scaled to the room's width (2880 x 1114 px). Its path would then sit 25 px too high, so it moves down 25 px, its top rows mirrored above it, and its bottom 35 px of earth are cut: the middle of the path lands on the floor line (row 19). Trimming its sides to fit instead would cut the stall's and the arch's posts.
+- The room stays 60 x 23 tiles where it was, and so does the trapdoor (columns 37 to 40, over the Storage Cellar's ladder).
+- 15 ledges, measured on the picture: the stall's barrels and awning, the cottage's chimney and roof ridge, the crystal's pedestal, the hall's two tables and a barrel, its balcony, roof and chimney, the porch roof, a barrel and table by the porch, the watchtower's balcony and the arch. The climbs: barrels, awning, chimney, ridge; the tables, then a double jump onto the hall's balcony, then its roof and chimney; from the balcony across to the watchtower's and on to the arch.
+- The save point is at the painted crystal (column 22, 2 tiles right of where it was), and the soldier beyond it moved with it, so he stays 10 tiles away (enemies keep at least 9). The two crossbowmen stand on the cottage's ridge and the hall's balcony.
+- Nothing moves yet: the dusk painting's windmill, lanterns, banners, fire and smoke went with it. The arch lanterns' halos are in the far forest's layer, so they slide a little off the lanterns: the lights will be redone with the motion.
 
 **Farmlands** (`blender/paintings/farmlands.png`, 2017 x 780)
 - Moving: the wheat (Rey parts it), the scarecrow, the windmill's sails, the barn's hook, the bell, the lanterns, the pond and its reeds, the apple tree, the great tree's leaves and vines.
