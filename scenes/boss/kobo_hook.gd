@@ -76,6 +76,11 @@ func _on_hit(hurtbox: HurtboxComponent) -> void:
 	_come_back()
 
 
+## Parried by Rey: it bounces off him and is pulled back.
+func parried(_by: Node2D) -> void:
+	_come_back()
+
+
 ## Pulled back on its chain: harmless on the way, so jumping it out is enough.
 func _come_back() -> void:
 	_is_coming_back = true

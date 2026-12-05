@@ -13,7 +13,7 @@ const MAIN_SCENE: String = "res://scenes/main.tscn"
 const LOAD_WAIT: int = 600   ## At most this many frames waiting for rooms still loading, before quitting.
 const NUDGE: Vector2 = Vector2(0.0, 60.0)   ## Rey's speed when put somewhere: a pixel a frame, down.
 const ACTIONS: PackedStringArray = ["move_left", "move_right", "up", "down", "jump", "attack", "secondary",
-		"roll", "interact", "heal", "pause"]
+		"roll", "interact", "heal", "pause", "parry"]
 
 var main: Node
 var rey: Player
@@ -44,6 +44,7 @@ func _start() -> void:
 	rey = _find_rey()
 	rey.strike_freeze = 0.0   # No hit-stop: it is timed by the real clock, and with --fixed-fps
 	rey.hurt_freeze = 0.0     # the frames run far faster than it, so the game would stand still.
+	rey.parry_freeze = 0.0
 	game = root.get_node("GameState")
 	EnemySpawner.is_on = has_enemies()
 	if not has_enemies():

@@ -33,6 +33,11 @@ const SKY_LAYER: StringName = &"Sky"   ## The farthest background, which never f
 const FOREST_LAYER: StringName = &"Forest"   ## The far forest, which a room can share with the one beside it.
 const GLOW_INTENSITY: float = 1.1
 const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: the boosted glow images.
+## How far (px) a room's painting is drawn above its floor. These paintings put the floor line on the
+## far edge of their path, so Rey seemed to float behind it; lifted, his feet land on its middle. Only
+## the layers that move with the gameplay are lifted: the floor, ledges, doors and enemies stay where
+## they are, and so do the far backgrounds, which line up with the next room's.
+const PATH_LIFT: Dictionary = {&"reys_home": 12.0, &"village_lane": 7.0, &"elderwood_edge": 7.0}
 
 func _ready() -> void:
 	_place_layers()
@@ -133,10 +138,14 @@ static func make_glow() -> WorldEnvironment:
 
 
 ## A Parallax2D sits at scroll_offset + camera_top_left * (1 - scroll), relative to this node. This
-## offset puts each image's corner on the room's corner when the camera's top-left is there.
+## offset puts each image's corner on the room's corner when the camera's top-left is there (the
+## layers that move with the gameplay, the room's PATH_LIFT higher).
 func _place_layers() -> void:
+	var lift: float = float(PATH_LIFT.get(StringName(str(get_parent().get_meta(&"room_key", ""))), 0.0))
 	for layer: Parallax2D in _layers():
 		layer.scroll_offset = -global_position * (Vector2.ONE - layer.scroll_scale)
+		if layer.scroll_scale == Vector2.ONE:
+			layer.scroll_offset.y -= lift
 
 
 ## Carries the room's paintings (its layers that move with the gameplay and reach its right edge) on

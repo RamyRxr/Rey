@@ -6,7 +6,7 @@ const PRESS: float = 10.0   ## px/s he keeps pressed against the wall, so it sti
 
 
 func enter(_previous: StringName) -> void:
-	player.reset_air_dash()
+	player.refresh_air_moves()
 
 
 func physics_update(delta: float) -> void:

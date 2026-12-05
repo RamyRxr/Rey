@@ -36,6 +36,8 @@ const BREATHING: Array[StringName] = [&"Heal"]
 const NOT_LEANING: Array[StringName] = [&"WallSlide", &"Climb", &"Death", &"Heal", &"Dash"]
 ## Snapping between these, he leaves no ghost: his run's frames already flow into each other.
 const NO_GHOST: Array[StringName] = [&"run", &"idle", &"climb"]
+const THROW_SECONDS: float = 0.18     ## Throwing a dagger, he is seen throwing this long...
+const THROWING: Array[StringName] = [&"Idle", &"Run", &"Jump", &"Fall"]   ## ...in these states.
 const DASH_TRAIL: Color = Color(0.5, 0.95, 1.0, 0.9)   ## The Blue Dagger's spirit cyan (alpha: its glow).
 
 var _player: Player
@@ -48,6 +50,8 @@ var _since_jump: float = 0.0
 var _since_kick: float = KICK_SECONDS
 var _since_landing: float = LAND_SECONDS
 var _is_bouncing: bool = false          ## Going up off a downward strike.
+var _since_throw: float = THROW_SECONDS
+var _barrier: LightRing   ## A parry's barrier, while it is up.
 
 
 func _ready() -> void:
@@ -67,6 +71,7 @@ func _process(delta: float) -> void:
 	_since_jump += delta
 	_since_kick += delta
 	_since_landing += delta
+	_since_throw += delta
 	_sprite.self_modulate.a = BLINK_ALPHA if _is_blinking and fmod(_time * BLINK_SPEED, 2.0) < 1.0 else 1.0
 	if _player == null or _player.states.current == null:
 		return
@@ -137,6 +142,35 @@ func bounce() -> void:
 	_body.stretch(JUMP_STRETCH)
 
 
+## A parry's barrier of light round him, for seconds (or until hide_barrier()).
+func show_barrier(seconds: float) -> void:
+	hide_barrier()
+	_barrier = LightRing.barrier(seconds)
+	_barrier.position = Player.MIDDLE
+	add_child(_barrier)
+
+
+func hide_barrier() -> void:
+	if is_instance_valid(_barrier):
+		_barrier.queue_free()
+	_barrier = null
+
+
+## A dagger thrown: he thrusts his arm out (strike 3's thrust, until a throw is drawn).
+func throw() -> void:
+	_since_throw = 0.0
+	_sprite.play(&"throw")
+	_sprite.frame = 0
+
+
+## A jump in the air: he tucks as off a pogo, and a ring of the Blue Dagger's light flashes under him.
+func air_jump() -> void:
+	bounce()
+	var ring: LightRing = LightRing.new()
+	_player.get_parent().add_child(ring)
+	ring.global_position = _player.global_position
+
+
 func flash_heal() -> void:
 	_body.modulate = HEAL_FLASH
 	create_tween().tween_property(_body, "modulate", Color.WHITE, HEAL_FLASH_SECONDS)
@@ -170,6 +204,8 @@ func reset() -> void:
 
 ## The animation for the state he is in.
 func _pick(state: StringName) -> StringName:
+	if _since_throw < THROW_SECONDS and THROWING.has(state):
+		return &"throw"
 	match state:
 		&"Idle":
 			if _since_landing < LAND_SECONDS:
@@ -189,6 +225,8 @@ func _pick(state: StringName) -> StringName:
 			return &"wall_slide"
 		&"Climb":
 			return &"climb"
+		&"Parry":
+			return &"parry"
 		&"Heal":
 			return &"heal"
 		&"Hurt":

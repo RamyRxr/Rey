@@ -63,7 +63,7 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | Level | 1 level: the West Village and the area around it |
 | Rooms | 13 hand-built rooms joined into one seamless world: places the player moves through, indoors or outdoors (see section 11) |
 | Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack by the uncle's army |
-| Weapon | The Blue Dagger, with a 3-hit combo |
+| Weapon | The Blue Dagger, with a 3-hit combo and a parry, and two thrown spirit copies of it that come back (added 2026-12-05) |
 | Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) |
 | Save point | Heals Rey, and is where he comes back after he dies. A safe spot: enemies keep away from it |
 | Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room |
@@ -73,7 +73,7 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | UI | HUD, main menu and map screen (see section 10) |
 | Ending | Rey puts the first key in the door to the Heart of the Forest and gains the high jump. The demo ends there |
 
-**Not in the demo:** anything that isn't in this table. That includes the other three villages, the other abilities (dash, double jump, dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished.
+**Not in the demo:** anything that isn't in this table. That includes the other three villages, the other abilities (dash, dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished. (The double jump, the parry and the thrown daggers joined the demo on 2026-12-05: the developer's call, to make the fights, Kobo's above all, more fluid.)
 
 ## 6. World and lore
 
@@ -119,21 +119,25 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 | Move | Key (keyboard / gamepad) | How it works |
 | --- | --- | --- |
 | Run | A, D / left stick | 520 px/s (about 11 tiles a second), quick to start and stop; a little less control in the air |
-| Jump | Space / A | About 4.5 tiles high (1.5 times his height). Letting go early cuts it short. Coyote time 0.1 s, jump buffer 0.12 s. He falls faster than he rises, up to 1500 px/s |
+| Jump | Space / A | About 4.5 tiles high (1.5 times his height). Letting go early cuts it short; held, he hangs a moment at its top (half gravity below 150 px/s). Rising into a ceiling's corner by 20 px or less, he slips round it. Coyote time 0.1 s, jump buffer 0.12 s. He falls faster than he rises, up to 1500 px/s |
+| Double jump | Space / A, in the air | A second jump, as high as the first, with a ring of blue light under him. It comes back when he lands, touches a wall or a ladder, or pogos (so in Kobo's fight: double jump, pogo off his head, jump or dash again) |
 | Drop | S / down | Through a thin platform he stands on |
-| Dash | L or Shift / B or the right trigger | A quick dash of about 6 tiles in 0.2 s, along the ground or through the air (once per jump), with no gravity while it lasts and no invincibility. 0.6 s before the next |
+| Dash | L or Shift / B or the right trigger | A quick dash of about 6 tiles in 0.2 s, along the ground or through the air (once per jump), with no gravity while it lasts. Like a roll in Dead Cells it dodges blows for its 0.2 s (not thorns: they are ground). 0.6 s before the next |
 | Attack | J / X | Two quick slashes, then a stronger thrust (2 damage) that lunges forward, if pressed again within 0.35 s. Pressing during the end of a strike queues the next. He can move while striking, and a strike that lands pushes him back a little |
-| Up and down strikes | W or S with J | Up, or down in the air. A downward strike that hits an enemy or thorns bounces him up (a pogo), and gives back his air dash |
-| Heal | Q / the left shoulder button, held | Standing still, each 0.9 s held spends 33 of the Blue Dagger's charge (out of 99) and heals 1 mask. Each hit on an enemy adds 11, so three hits pay for one heal |
+| Up and down strikes | W or S with J | Up, or down in the air. A downward strike that hits an enemy or thorns bounces him up (a pogo), and gives back his air dash and his double jump |
+| Throwing daggers | K / Y | Throws one of two blue spirit copies of the Blue Dagger the way he faces (standing, running or jumping). Each flies about 460 px, slows and comes back to his hand on its own, through anything; with both out, K calls them back. 1 damage going out and 1 coming back, but no charge. They break crossbow bolts; a wall or a shield sends one back early (a shield's can't hit again on the way back). Through a door, or coming back to life, he has both in hand again |
+| Parry | I / the left trigger | A barrier of the Blue Dagger's light for 0.2 s. It blocks a blow that can be parried (a swing, a body, a bolt, Kobo's axe or hook; not his shockwaves), fills the charge like a hit, and leaves him safe for 0.3 s. Parried, an enemy reels, a bolt flies back at its shooter, Kobo recoils (never out of an opening, nor out of a phase change's reel and roar) and his hook bounces off. A parry that blocks nothing can't be tried again for 0.5 s |
+| Heal | Q / the left shoulder button, held | Standing still, each 0.9 s held spends 33 of the Blue Dagger's charge (out of 99) and heals 1 mask. Each hit on an enemy (or parry) adds 11, so three hits pay for one heal |
 | Look | Hold W or S, standing still | The camera looks up or down after 0.4 s. Running, it leans the way he runs |
 
 - **Health:** 5 masks. Most hits take 1.
 - **Hurt:** knocked back, a short freeze (0.12 s) and a camera shake, then 1.3 s of blinking in which he can't be hurt. A strike that lands freezes the game for 0.035 s, so the hit is felt.
 - **Thorns:** take a mask and put him back on the last ground he stood on.
+- **Clash:** his strike meeting an enemy's swing (or Kobo's axe), as nails clash in Hollow Knight: a clang, both are thrown back and the enemy's blow is cut short. Neither is hurt.
 - **Death:** he fades, and comes back at the last save point he touched (healed, with an empty charge), or at his start if he hasn't touched one. Touching a save point heals him.
 - **Wall slide and wall jump:** locked until the first Heart key (`GameState.has_wall_jump`). Pressing into a wall in the air, he slides down it at 200 px/s; jump kicks off it, up and away. Run the game with `godot --path . -- --wall-jump` to try them early.
 - **Motion between the drawings (2026-12-04):** his animations have few drawings (6 for the run, 2 for the idle, 1 for each jump pose), so code moves the drawing in between, at the game's full frame rate (`scripts/components/sprite_motion.gd`). He breathes standing still, leans into his run (4°), stretches with his speed in the air and tilts with it, squashes as he lands (up to 18% of his height) and stretches as he jumps, turns round with a quick narrowing, leaves a faint ghost of the pose he leaves so a change of pose isn't a hard snap, and dashes with a glowing cyan trail. The enemies and Kobo move the same way (Kobo's charge leaves a trail, so do the moth's dive and the bug's lunge). More drawings per move are the next step: an 8-frame run sheet first (`prompts/characters/`).
-- **The HUD** shows the masks and, beside them, the Blue Dagger's charge as a round vessel with a line for each heal it can pay for.
+- **The HUD** shows the masks and, beside them, the Blue Dagger's charge as a round vessel with a line for each heal it can pay for. Under the masks, his two throwing daggers (faint while out).
 - **Practice dummies** took hits and filled the charge, for tuning. Since the real enemies came (2026-12-03) the Village Lane has none; `scenes/enemies/training_dummy.tscn` stays for the tests.
 
 ### Kobo (boss)

@@ -11,6 +11,7 @@ signal hit_hazard
 @export var damage: int = 1
 @export var knockback: float = 600.0   ## How hard it pushes what it hits away (px/s).
 @export var is_on: bool = true
+@export var is_weapon: bool = false   ## A blade or a claw, not a body: Rey's strike clashes with it.
 
 var direction: Vector2 = Vector2.ZERO   ## The way it strikes (Rey's dagger); zero for a body or a bolt.
 
@@ -19,7 +20,7 @@ var _has_hit_hazard: bool = false
 
 
 func _ready() -> void:
-	monitorable = false
+	monitorable = is_weapon   # Only Rey's strike looks for hitboxes: weapons, to clash with.
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
 	set_on(is_on)

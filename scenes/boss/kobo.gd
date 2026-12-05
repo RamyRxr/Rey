@@ -36,6 +36,7 @@ const COUNTER_WINDOW: float = 1.5   ## ...within this long (s), he stomps.
 const SKID_TIME: float = 0.5        ## A charge that misses ends crouched this long.
 const DECIDE_EVERY: float = 0.35    ## He chooses a move at most this often (s).
 const HAND: Vector2 = Vector2(90.0, -230.0)            ## Where his hook leaves his hand.
+const PARRY_RECOIL: float = 0.5   ## A parried blow makes him recoil this long (s, at his first pace).
 const PACE: PackedFloat32Array = [1.0, 1.0, 0.85, 0.7]  ## Wind-ups and rests take this share, per phase.
 const PHASE_TINT: Color = Color(1.3, 0.92, 0.92)       ## His cracks blaze in phase three.
 const FLASH: Color = Color(2.2, 2.2, 2.2)
@@ -130,6 +131,7 @@ func _ready() -> void:
 	_contact.position.y = -BODY_HIT.y / 2.0
 	add_child(_contact)
 	_attack = HitboxComponent.hurting_rey(Vector2.ONE)
+	_attack.is_weapon = true
 	add_child(_attack)
 	_attack.set_on(false)
 	hurtbox.collision_layer = Layers.ENEMY_HURTBOX
@@ -281,6 +283,19 @@ func _on_hurt(_from: HitboxComponent) -> void:
 	if _recent_hits.size() >= COUNTER_HITS and _can_counter():
 		_recent_hits.clear()
 		_run(_stomp())
+
+
+## His axe (or his body) parried by Rey, or clashed with: he recoils, his move cut short. Not in the
+## air or guarding, nor stuck in an opening (Rey's moment, kept whole), nor with a phase change's reel
+## and roar still to come: they always play out.
+func parried(_by: Node2D) -> void:
+	if phase == Phase.WAITING or phase == Phase.DEAD:
+		return
+	if _step != null and (_step.is_airborne or _step.is_guarded or _step.is_opening):
+		return
+	if _steps.any(func(step: Step) -> bool: return step.is_guarded):
+		return
+	_run([Step.new(&"hurt", PARRY_RECOIL * PACE[phase])])
 
 
 ## Rey striking him over and over up close: he answers with a stomp, unless busy in the air, roaring

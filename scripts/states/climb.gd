@@ -7,7 +7,7 @@ extends PlayerState
 
 func enter(_previous: StringName) -> void:
 	player.set_climbing(true)
-	player.reset_air_dash()
+	player.refresh_air_moves()
 
 
 func exit() -> void:

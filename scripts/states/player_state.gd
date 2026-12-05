@@ -19,10 +19,13 @@ func physics_update(_delta: float) -> void:
 	pass
 
 
-## Climb, dash, attack or heal, if asked for and possible: true if the state changed.
+## Dash, parry, climb, attack or heal, if asked for and possible: true if the state changed.
 func try_actions(is_grounded: bool) -> bool:
 	if player.wants_dash():
 		machine.change(&"Dash")
+		return true
+	if player.wants_parry():
+		machine.change(&"Parry")
 		return true
 	if player.wants_climb():
 		machine.change(&"Climb")

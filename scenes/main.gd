@@ -26,7 +26,6 @@ const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so he
 const VIGNETTE_SHADER: Shader = preload("res://assets/shaders/vignette.gdshader")
 const START_MARKER: String = "Markers/PlayerStart"
 const OVERLAY_LAYER: int = 10
-const BODY_MIDDLE: Vector2 = Vector2(0.0, -72.0)  ## From Rey's feet: the point that says which room he is in.
 const MUST_LOAD_REACH: float = 480.0  ## A neighbour this close (px) that isn't loaded yet is loaded at once.
 const DOOR_ACTIONS: PackedStringArray = ["up", "interact"]
 const DOOR_FADE: float = 0.18         ## Seconds to fade out, and again to fade in, going through a door.
@@ -65,7 +64,7 @@ func _process(_delta: float) -> void:
 	if _current.is_empty():
 		return
 	_finish_loading()
-	var here: Vector2 = _player.global_position + BODY_MIDDLE
+	var here: Vector2 = _player.global_position + Player.MIDDLE   # His middle says which room he is in.
 	if not _is_at_door and _player.can_use_doors() and _is_door_pressed():
 		var door: Marker2D = _door_at(here)
 		if door != null and _is_locked(door):
@@ -276,6 +275,7 @@ func _go_through(door: Marker2D) -> void:
 	fade.tween_callback(func() -> void:
 		_player.velocity = Vector2.ZERO
 		_player.global_position = arrival
+		_player.daggers.gather()   # Daggers he threw don't fly home to him across the world.
 		_enter(target, false))
 	fade.tween_property(_door_fade, "color:a", 0.0, DOOR_FADE)
 	fade.tween_callback(func() -> void:

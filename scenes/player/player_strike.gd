@@ -19,9 +19,9 @@ signal blocked(hurtbox: HurtboxComponent, direction: Vector2)
 @export var final_lunge: float = 420.0     ## The third strike's push forward (px/s).
 
 const BODY_HALF: Vector2 = Vector2(48.0, 72.0)
-const BODY_MIDDLE: Vector2 = Vector2(0.0, -72.0)
 
 var has_bounced: bool = false
+var has_clashed: bool = false   ## It met an enemy's swing this strike (a clash): blades that clash don't cut.
 var _active_until_now: float = 0.15
 
 @onready var _shape: CollisionShape2D = $Shape
@@ -45,6 +45,7 @@ func _ready() -> void:
 func start(way: Vector2, step: int) -> float:
 	direction = way
 	has_bounced = false
+	has_clashed = false
 	damage = final_damage if step == 3 else 1
 	_place(direction)
 	var length: float = final_strike_time if step == 3 else strike_time
@@ -53,7 +54,7 @@ func start(way: Vector2, step: int) -> float:
 
 
 func update(elapsed: float) -> void:
-	var should_be_on: bool = elapsed >= active_from and elapsed <= _active_until_now
+	var should_be_on: bool = not has_clashed and elapsed >= active_from and elapsed <= _active_until_now
 	if should_be_on != is_on:
 		set_on(should_be_on)
 
@@ -63,13 +64,27 @@ func stop() -> void:
 		set_on(false)
 
 
+## An enemy's swing (a weapon, not a body) the blade meets, the first time it meets one this strike;
+## the strike is then done.
+func clashing_swing() -> HitboxComponent:
+	if has_clashed or not is_on or not monitoring:   # Turned on this frame, it looks from the next.
+		return null
+	for area: Area2D in get_overlapping_areas():
+		var swing: HitboxComponent = area as HitboxComponent
+		if swing != null and swing.is_weapon and swing.is_on:
+			has_clashed = true
+			set_on(false)
+			return swing
+	return null
+
+
 func _place(way: Vector2) -> void:
 	if way == Vector2.UP:
 		_box.size = up_size
-		_shape.position = BODY_MIDDLE + Vector2(0.0, -BODY_HALF.y - up_size.y / 2.0)
+		_shape.position = Player.MIDDLE + Vector2(0.0, -BODY_HALF.y - up_size.y / 2.0)
 	elif way == Vector2.DOWN:
 		_box.size = down_size
 		_shape.position = Vector2(0.0, down_size.y / 2.0)
 	else:
 		_box.size = side_size
-		_shape.position = BODY_MIDDLE + Vector2(way.x * (BODY_HALF.x + side_size.x / 2.0), 0.0)
+		_shape.position = Player.MIDDLE + Vector2(way.x * (BODY_HALF.x + side_size.x / 2.0), 0.0)

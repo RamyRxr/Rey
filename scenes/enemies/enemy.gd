@@ -19,7 +19,6 @@ const FADE_SECONDS: float = 0.8    ## ...then fades away.
 const TURN_PAUSE: float = 0.8      ## Patrolling, it waits this long (s) before it turns back.
 const LEDGE_AHEAD: float = 30.0    ## It looks for the ground this far past its front...
 const LEDGE_DEPTH: float = 70.0    ## ...this far down.
-const REY_MIDDLE: Vector2 = Vector2(0.0, -72.0)   ## From Rey's feet, the middle of his body.
 const FROM_ABOVE: float = 0.7      ## Without a way, a hit from higher than this share of it comes from above.
 const HURT_SLOWDOWN: float = 4.0   ## Reeling, its push dies away this many times a second.
 const STEP_AHEAD: float = 8.0      ## Checking its leash, it looks this far ahead (px).
@@ -144,6 +143,7 @@ func _ready() -> void:
 	_contact = HitboxComponent.hurting_rey(body_size * 0.8, contact_damage)
 	add_child(_contact)
 	_attack = HitboxComponent.hurting_rey(Vector2.ONE)
+	_attack.is_weapon = true
 	add_child(_attack)
 	_attack.set_on(false)
 	_sprite = AnimatedSprite2D.new()
@@ -245,7 +245,7 @@ func face_rey() -> void:
 # --- Seeing Rey ----------------------------------------------------------------------------------
 
 func rey_middle() -> Vector2:
-	return _rey.global_position + REY_MIDDLE
+	return _rey.global_position + Player.MIDDLE
 
 
 func body_centre() -> Vector2:
@@ -373,7 +373,18 @@ func _on_hurt(from: HitboxComponent) -> void:
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, FLASH_SECONDS)
 	if health.is_dead() or _struck(from) or _is_attacking():
 		return
-	var away: float = signf(global_position.x - from.global_position.x)
+	_reel(from.global_position.x)
+
+
+## Its blow (or its body) parried by Rey, or clashed with: it reels as if hit, unhurt, its blow cut short.
+func parried(by: Node2D) -> void:
+	if state != &"dead":
+		_reel(by.global_position.x)
+
+
+## Pushed back from a blow that came from from_x (world px), facing it, its own blow cut short.
+func _reel(from_x: float) -> void:
+	var away: float = signf(global_position.x - from_x)
 	away = away if not is_zero_approx(away) else -facing
 	face(-away)
 	velocity.x = away * hurt_push
@@ -401,7 +412,7 @@ func _on_blocked(from: HitboxComponent) -> void:
 	spark.polygon = points
 	spark.color = SPARK_COLOR
 	spark.top_level = true
-	spark.global_position = (body_centre() + from.global_position + REY_MIDDLE) / 2.0
+	spark.global_position = (body_centre() + from.global_position + Player.MIDDLE) / 2.0
 	add_child(spark)
 	var fade: Tween = spark.create_tween().set_parallel()
 	fade.tween_property(spark, "scale", Vector2(1.6, 1.6), SPARK_SECONDS)

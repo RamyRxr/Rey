@@ -22,9 +22,12 @@ func _hit_while_dashing() -> void:
 	go(SQUARE, SQUARE_FLOOR)
 	rey.face(1.0)
 	await frames(20)
+	var shield: float = rey.dash_shield_time
+	rey.dash_shield_time = 0.0   # A dash dodges blows (test_dash_dodge); this is one that lands, as thorns do.
 	await tap("roll")
 	_hit_from_the_right()
 	await frames(2)
+	rey.dash_shield_time = shield
 	check(rey.velocity.x < 0.0, "hit from the right while dashing right, he is pushed left (%d px/s)" % rey.velocity.x)
 
 

@@ -1,7 +1,7 @@
 extends "res://tests/game_test.gd"
-## Which of his drawings Rey shows: his idle breathes in and back out, his jump goes from pushing off
-## through a drawing for each speed up or down (never back) to landing, and his climb moves only
-## while he does, backwards going down.
+## Which of his drawings Rey shows: his idle breathes in and back out, his second strike swings
+## without turning him round, his jump goes from pushing off through a drawing for each speed up or
+## down (never back) to landing, and his climb moves only while he does, backwards going down.
 
 const LANE: String = "village_lane"
 const START: Vector2 = Vector2(600.0, 900.0)
@@ -16,6 +16,7 @@ var sprite: AnimatedSprite2D
 func run() -> void:
 	sprite = (rey.look.get("_body") as SpriteMotion).sprite
 	_breathing()
+	_second_strike()
 	go(LANE, START)
 	await frames(30)
 	await _jumping()
@@ -28,6 +29,17 @@ func _breathing() -> void:
 			and drawings.get_frame_texture(&"idle", 4) == drawings.get_frame_texture(&"idle", 2)
 			and drawings.get_frame_texture(&"idle", 5) == drawings.get_frame_texture(&"idle", 1),
 			"his idle breathes in over four drawings and back out over the same ones")
+
+
+## Strike 2's sheet drew its two middle drawings facing the other way, so it borrows strike 1's
+## slash for them until a new sheet comes.
+func _second_strike() -> void:
+	var drawings: SpriteFrames = sprite.sprite_frames
+	var is_borrowed: bool = true
+	for drawing: int in [1, 2]:
+		is_borrowed = is_borrowed and drawings.get_frame_texture(&"strike_2", drawing) \
+				== drawings.get_frame_texture(&"strike_1", drawing)
+	check(is_borrowed, "strike 2 swings with strike 1's slash, never the drawings that turn him round")
 
 
 func _jumping() -> void:

@@ -1,6 +1,6 @@
 extends "res://tests/game_test.gd"
 ## In the vault, the trapdoor's ladder is broken: from every platform, jumping every way and steering
-## for every length of time, Rey must never get back up into the hall.
+## for every length of time, with or without a double jump, Rey must never get back up into the hall.
 
 const VAULT: String = "vault"
 const PAINTING_SCALE: float = 1920.0 / 1659.0   ## The vault's painting px -> room px.
@@ -11,7 +11,8 @@ const SPOTS: Array[Vector2] = [Vector2(1310, 685), Vector2(1250, 685), Vector2(1
 		Vector2(560, 446), Vector2(300, 417), Vector2(440, 464), Vector2(1200, 685), Vector2(1600, 685)]
 const STEER_SECONDS: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.9]
 const SETTLE: int = 15        ## Frames to land before each jump...
-const JUMP_FRAMES: int = 78   ## ...and to watch it.
+const JUMP_FRAMES: int = 110  ## ...and to watch it.
+const DOUBLE_JUMP_AT: Array[int] = [-1, 14, 22, 30]   ## Frames into the jump he jumps again (-1: he doesn't).
 
 
 func run() -> void:
@@ -22,13 +23,14 @@ func run() -> void:
 	for spot: Vector2 in SPOTS:
 		for direction: float in [-1.0, 0.0, 1.0]:
 			for seconds: float in (STEER_SECONDS if direction != 0.0 else [0.0] as Array[float]):
-				tries += 1
-				if await _escapes(spot, direction, seconds):
-					escapes += 1
+				for again: int in DOUBLE_JUMP_AT:
+					tries += 1
+					if await _escapes(spot, direction, seconds, again):
+						escapes += 1
 	check(escapes == 0, "from %d jumps in the vault, none gets back up into the hall (%d did)" % [tries, escapes])
 
 
-func _escapes(spot: Vector2, direction: float, seconds: float) -> bool:
+func _escapes(spot: Vector2, direction: float, seconds: float, again: int) -> bool:
 	release_all()
 	put(VAULT, spot * PAINTING_SCALE - Vector2(0.0, FEET_ABOVE))
 	await frames(SETTLE)
@@ -40,6 +42,10 @@ func _escapes(spot: Vector2, direction: float, seconds: float) -> bool:
 			Input.action_press(steer)
 		else:
 			Input.action_release(steer)
+		if frame == again - 1:
+			Input.action_release("jump")
+		elif frame == again:
+			Input.action_press("jump")
 		await frames(1)
 		has_escaped = has_escaped or current() != VAULT
 	release_all()

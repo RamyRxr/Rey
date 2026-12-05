@@ -247,11 +247,11 @@
      1.0
     ],
     [
-     "strike_2_2.png",
+     "strike_1_2.png",
      1.0
     ],
     [
-     "strike_2_3.png",
+     "strike_1_3.png",
      3.0
     ],
     [
@@ -280,6 +280,32 @@
     [
      "strike_3_4.png",
      3.0
+    ]
+   ]
+  },
+  {
+   "name": "throw",
+   "fps": 20.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_3_2.png",
+     1.0
+    ],
+    [
+     "strike_3_3.png",
+     2.0
+    ]
+   ]
+  },
+  {
+   "name": "parry",
+   "fps": 1.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_1_1.png",
+     1.0
     ]
    ]
   },

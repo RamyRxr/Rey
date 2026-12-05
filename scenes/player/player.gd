@@ -11,7 +11,8 @@ signal died
 const SAFE_GROUND_TIME: float = 0.2   ## Standing this long on the ground makes it the safe ground.
 const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so headless tools load this.
 const PLATFORM_LAYER_NUMBER: int = 4   ## Layers.PLATFORM, as a layer number for set_collision_mask_value().
-const LADDER_REACH: Vector2 = Vector2(0.0, -72.0)   ## The point of him that must be on a ladder: his middle.
+const MIDDLE: Vector2 = Vector2(0.0, -72.0)   ## His middle, from his feet.
+const LADDER_REACH: Vector2 = MIDDLE   ## The point of him that must be on a ladder.
 const LADDER_TOP_MARGIN: float = 12.0   ## He stops climbing with his middle this far below a ladder's top (px).
 const STRIKE_SHAKE: float = 0.25       ## Camera shake when a strike lands...
 const BLOCKED_RECOIL: float = 2.2       ## A blocked side strike pushes him back this many times as far.
@@ -29,12 +30,17 @@ const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
 @export var jump_cut: float = 0.45   ## Share of the upward speed kept when jump is let go early.
 @export var coyote_time: float = 0.1
 @export var jump_buffer_time: float = 0.12
+@export var air_jumps: int = 1   ## Jumps in the air before he lands again: the double jump, as high as the first.
+@export var apex_speed: float = 150.0   ## Slower than this up or down (px/s), he is at the top of a jump...
+@export var apex_gravity_scale: float = 0.5   ## ...where, holding jump, gravity pulls only this share as hard.
+@export var corner_slip: float = 20.0   ## Rising into a ceiling's corner by this little (px), he slips round it.
 @export var drop_time: float = 0.25   ## Seconds he falls through thin platforms after pressing down.
 @export var water_speed_scale: float = 0.6
 @export_group("Dash and wall")
 @export var dash_speed: float = 1300.0
 @export var dash_time: float = 0.2
 @export var dash_cooldown: float = 0.6
+@export var dash_shield_time: float = 0.2   ## A dash dodges what would hurt him for this long from its start, as a roll.
 @export var wall_slide_speed: float = 200.0
 @export var wall_jump_velocity: Vector2 = Vector2(560.0, 980.0)
 @export var wall_jump_lock: float = 0.15   ## Seconds his push away from the wall can't be steered back.
@@ -51,6 +57,11 @@ const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
 @export var heal_cost: int = 33
 @export var heal_amount: int = 1
 @export var heal_time: float = 0.9
+@export_group("Parry")
+@export var parry_time: float = 0.2            ## How long a parry's barrier is up.
+@export var parry_miss_cooldown: float = 0.5   ## A parry that blocked nothing can't be tried again for this long.
+@export var parry_grace: float = 0.3           ## After a parry, nothing hurts him for this long.
+@export var parry_freeze: float = 0.08         ## Blades meeting (a parry, a clash) stop the game this long.
 @export_group("Being hurt")
 @export var invincible_time: float = 1.3
 @export var hurt_time: float = 0.25
@@ -68,10 +79,15 @@ var _is_jump_pending: bool = false
 var _drop_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _has_air_dash: bool = true
+var _air_jumps_left: int = 1
 var _wall_lock_timer: float = 0.0
 var _wall_grace_timer: float = 0.0
 var _last_wall_side: float = 1.0
 var _invincible_timer: float = 0.0
+var _shield_timer: float = 0.0   ## While above 0, nothing hurts him: a dash or a parry (not a hit).
+var _is_parrying: bool = false
+var _has_parried: bool = false
+var _parry_cooldown_timer: float = 0.0
 var _combo_step: int = 0
 var _combo_timer: float = 0.0
 var _is_in_water: bool = false
@@ -88,19 +104,26 @@ var _ladder_lock_timer: float = 0.0
 @onready var look: PlayerLook = $Look
 @onready var camera: PlayerCamera = $Camera
 @onready var states: StateMachine = $StateMachine
+var daggers: DaggerThrower   ## His two throwing daggers (made in _ready).
 
 
 func _ready() -> void:
 	hurtbox.collision_layer = Layers.PLAYER_HURTBOX
 	hurtbox.collision_mask = Layers.HAZARD
 	strike.collision_layer = Layers.PLAYER_HITBOX
-	strike.collision_mask = Layers.ENEMY_HURTBOX | Layers.HAZARD
+	strike.collision_mask = Layers.ENEMY_HURTBOX | Layers.HAZARD | Layers.ENEMY_HITBOX   # Hitboxes: to clash.
 	hurtbox.hurt.connect(_on_hurt)
+	hurtbox.guard = parries
+	hurtbox.blocked.connect(_on_parried)
 	hurtbox.body_entered.connect(_on_hazard)
 	hurtbox.set_deferred("monitoring", true)   # It watches for thorns.
 	strike.landed.connect(_on_strike_landed)
 	strike.blocked.connect(_on_strike_blocked)
 	_safe_ground = global_position
+	daggers = DaggerThrower.new()
+	daggers.name = "Daggers"
+	add_child(daggers)
+	daggers.setup(self)
 	states.state_changed.connect(look.on_state_changed)
 	states.setup(self)
 
@@ -110,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	_drop_through()
 	states.physics_update(delta)
 	_fall_speed = velocity.y
+	_slip_round_corner(delta)
 	move_and_slide()
 	_remember_safe_ground(delta)
 	RenderingServer.global_shader_parameter_set("player_position", global_position)
@@ -140,8 +164,10 @@ func respawn(at: Vector2) -> void:
 	health.refill()
 	_set_charge(0)
 	_invincible_timer = 0.0
+	_shield_timer = 0.0
 	hurtbox.is_invincible = false
 	is_returning_from_hazard = false
+	daggers.gather()
 	look.reset()
 	states.change(&"Idle")
 	camera.reset_smoothing()   # No glide from where he fell.
@@ -153,10 +179,14 @@ func move_input() -> float:
 	return Input.get_axis("move_left", "move_right")
 
 
-func apply_gravity(delta: float) -> void:
+## Pulls him down, harder falling than rising. In a jump (can_hang), holding jump at its top he hangs
+## there a moment, so a jump is easier to steer onto a ledge.
+func apply_gravity(delta: float, can_hang: bool = false) -> void:
 	if is_on_floor():
 		return
 	var pull: float = gravity * (fall_gravity_scale if velocity.y > 0.0 else 1.0)
+	if can_hang and absf(velocity.y) < apex_speed and Input.is_action_pressed("jump"):
+		pull *= apex_gravity_scale
 	velocity.y = minf(velocity.y + pull * delta, max_fall_speed)
 
 
@@ -197,13 +227,27 @@ func take_jump() -> bool:
 	return was_pending
 
 
+## True (and a jump in the air is used up) if jump was pressed just now, or a moment ago, while he
+## is in the air with one left: the double jump, which goes as high as his first.
+func try_air_jump() -> bool:
+	if _jump_buffer_timer <= 0.0 or _air_jumps_left <= 0 or is_on_floor():
+		return false
+	_jump_buffer_timer = 0.0
+	_air_jumps_left -= 1
+	velocity.y = -jump_velocity
+	look.air_jump()
+	return true
+
+
 func land() -> void:
-	reset_air_dash()
+	refresh_air_moves()
 	look.land(_fall_speed)
 
 
-func reset_air_dash() -> void:
+## Gives back his air dash and his double jump: on landing, on a wall or a ladder, and with a pogo.
+func refresh_air_moves() -> void:
 	_has_air_dash = true
+	_air_jumps_left = air_jumps
 
 
 # --- Wall ---------------------------------------------------------------------------------------
@@ -245,6 +289,7 @@ func wall_jump(away: float = 0.0) -> void:
 	if is_zero_approx(away):
 		away = wall_side()
 	velocity = Vector2(away * wall_jump_velocity.x, -wall_jump_velocity.y)
+	_jump_buffer_timer = 0.0   # This press is his wall jump, not a double jump too.
 	face(away)
 	_wall_lock_timer = wall_jump_lock
 	look.kick_off_wall()
@@ -287,6 +332,7 @@ func set_climbing(is_climbing: bool) -> void:
 
 func jump_off_ladder() -> void:
 	_is_jump_pending = true
+	_jump_buffer_timer = 0.0   # This press is his jump off, not a double jump too.
 	_coyote_timer = 0.0
 	_ladder_lock_timer = ladder_regrab
 
@@ -305,6 +351,7 @@ func start_dash(may_turn: bool = true) -> void:
 	if not is_on_floor():
 		_has_air_dash = false
 	_dash_cooldown_timer = dash_cooldown
+	_shield(dash_shield_time)   # Thorns still catch him: they are ground, not a hit.
 
 
 # --- The Blue Dagger ----------------------------------------------------------------------------
@@ -335,6 +382,9 @@ func start_strike(direction: Vector2) -> float:
 
 func update_strike(elapsed: float) -> void:
 	strike.update(elapsed)
+	var swing: HitboxComponent = strike.clashing_swing()
+	if swing != null:
+		_clash(swing)
 
 
 func end_strike() -> void:
@@ -348,7 +398,7 @@ func strike_has_bounced() -> bool:
 
 func pogo() -> void:
 	velocity.y = -pogo_velocity
-	reset_air_dash()
+	refresh_air_moves()
 	_dash_cooldown_timer = 0.0
 	look.bounce()
 
@@ -366,6 +416,70 @@ func _on_strike_blocked(_hurtbox_hit: HurtboxComponent, direction: Vector2) -> v
 	freeze(strike_freeze)
 	if is_zero_approx(direction.y):
 		velocity.x -= direction.x * strike_recoil * BLOCKED_RECOIL
+
+
+# --- Parry and clash ----------------------------------------------------------------------------
+
+func wants_parry() -> bool:
+	return Input.is_action_just_pressed("parry") and _parry_cooldown_timer <= 0.0
+
+
+func start_parry() -> void:
+	_is_parrying = true
+	_has_parried = false
+	look.show_barrier(parry_time)
+
+
+## The barrier comes down. One that blocked nothing leaves him unable to parry for a moment.
+func end_parry() -> void:
+	_is_parrying = false
+	look.hide_barrier()
+	if not _has_parried:
+		_parry_cooldown_timer = parry_miss_cooldown
+
+
+func has_parried() -> bool:
+	return _has_parried
+
+
+## His hurtbox's guard: true if his barrier is up and the blow can be parried. What swung or shot it
+## says how it takes being parried (parried()): an enemy, a bolt, Kobo, his hook. A shockwave can't be.
+func parries(hitbox: HitboxComponent) -> bool:
+	var attacker: Node = hitbox.get_parent()
+	return _is_parrying and attacker != null and attacker.has_method(&"parried")
+
+
+## A blow parried: it fills the charge like a hit, he is safe a moment, and the attacker reels.
+func _on_parried(from: HitboxComponent) -> void:
+	_has_parried = true
+	_set_charge(charge + charge_per_hit)
+	_shield(parry_grace)
+	_clang(from.global_position)
+	from.get_parent().call(&"parried", self)
+
+
+## His strike met an enemy's swing: the blades clang, and both are thrown back, its blow cut short.
+func _clash(swing: HitboxComponent) -> void:
+	velocity.x = -facing * strike_recoil * BLOCKED_RECOIL
+	_shield(parry_grace)
+	_clang(swing.global_position)
+	var attacker: Node = swing.get_parent()
+	if attacker != null and attacker.has_method(&"parried"):
+		attacker.call(&"parried", self)
+
+
+func _clang(at: Vector2) -> void:
+	ClangSpark.burst(get_parent(), (global_position + MIDDLE + at) / 2.0)
+	freeze(parry_freeze)
+	camera.shake(STRIKE_SHAKE)
+
+
+## Nothing hurts him for seconds (or longer, if he already is).
+func _shield(seconds: float) -> void:
+	if seconds <= 0.0:   # (A shield of no time would never end.)
+		return
+	_shield_timer = maxf(_shield_timer, seconds)
+	hurtbox.is_invincible = true
 
 
 # --- Healing ------------------------------------------------------------------------------------
@@ -474,16 +588,38 @@ func _update_timers(delta: float) -> void:
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 	if is_on_floor():
-		_has_air_dash = true   # Whatever he was doing when he landed.
+		refresh_air_moves()   # Whatever he was doing when he landed.
 	_wall_lock_timer = maxf(0.0, _wall_lock_timer - delta)
 	_wall_grace_timer = maxf(0.0, _wall_grace_timer - delta)
 	_ladder_lock_timer = maxf(0.0, _ladder_lock_timer - delta)
 	_combo_timer = maxf(0.0, _combo_timer - delta)
+	_parry_cooldown_timer = maxf(0.0, _parry_cooldown_timer - delta)
+	if _shield_timer > 0.0:
+		_shield_timer -= delta
+		if _shield_timer <= 0.0 and _invincible_timer <= 0.0 and not states.is_in(&"Death"):
+			hurtbox.is_invincible = false
 	if _invincible_timer > 0.0:
 		_invincible_timer -= delta
 		look.set_blinking(_invincible_timer > 0.0 and not states.is_in(&"Death"))
 		if _invincible_timer <= 0.0:
-			hurtbox.is_invincible = false
+			hurtbox.is_invincible = _shield_timer > 0.0
+
+
+## Rising into a ceiling whose corner his head only just clips (by corner_slip px or less), he slips
+## round it, the nearer way, instead of stopping dead. Thin platforms let him up through them anyway.
+## Not on a ladder: there he keeps to its middle.
+func _slip_round_corner(delta: float) -> void:
+	if velocity.y >= 0.0 or states.is_in(&"Climb"):
+		return
+	var rise: Vector2 = Vector2(0.0, velocity.y * delta)
+	if not test_move(global_transform, rise):
+		return
+	for step: int in range(1, int(corner_slip) + 1):
+		for side: float in [facing, -facing]:
+			var shift: Vector2 = Vector2(side * float(step), 0.0)
+			if not test_move(global_transform, shift) and not test_move(global_transform.translated(shift), rise):
+				global_position += shift
+				return
 
 
 ## Pressing down on a thin platform drops him through it.

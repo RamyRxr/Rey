@@ -37,8 +37,12 @@ func physics_update(delta: float) -> void:
 		_is_queued = true
 	if player.is_on_floor() and player.try_jump():
 		machine.change(&"Jump")
+	elif player.try_air_jump():   # In the air a double jump cuts the strike short, as a dash does.
+		machine.change(&"Jump")
 	elif player.wants_dash():
 		machine.change(&"Dash")
+	elif player.wants_parry():   # A parry cuts the strike short too.
+		machine.change(&"Parry")
 	elif _time_left <= 0.0:
 		_finish()
 
