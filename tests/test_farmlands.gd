@@ -7,9 +7,9 @@ extends "res://tests/game_test.gd"
 
 const FARM: String = "farmlands"
 const SQUARE: String = "village_square"
-const HOUSE: String = "main_house"
+const FIELD: String = "farmlands_east"
 const FLOOR_LINE: float = 912.0       ## The middle of the painted path (px from the room's top)...
-const NEIGHBOUR_FLOOR: float = 912.0  ## ...and the Square's and the Main House's floor line.
+const NEIGHBOUR_FLOOR: float = 912.0  ## ...and the Square's and the Farmlands East's floor line.
 const START: float = 700.0            ## Where he stands on the path first (px from the room's left).
 const UNDER_BUSH: float = 500.0       ## On the path under the bush's top (px from the room's left)...
 const BUSH_TOP: float = 650.0         ## ...which is about this high (px from the room's top),
@@ -38,7 +38,7 @@ func run() -> void:
 	await _onto_the_arch()
 	_check_farmer()
 	await _walk_out(WEST_START, "move_left", SQUARE, "walking west, he gets onto the Village Square's floor")
-	await _walk_out(EAST_START, "move_right", HOUSE, "walking east, he gets onto the Main House's floor")
+	await _walk_out(EAST_START, "move_right", FIELD, "walking east, he gets onto the Farmlands East's floor")
 
 
 ## A double jump from the path takes him onto the bush; a jump from there, steered left, onto the arch.

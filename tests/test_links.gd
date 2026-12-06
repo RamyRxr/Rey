@@ -1,17 +1,24 @@
 extends "res://tests/game_test.gd"
 ## The ways between the rooms under the village: the vault's secret door both ways (with Kobo's key),
-## the secret room's way up the well into the Main House, and the storage cellar's ladder.
+## the secret room's way up the well into the Main House (he comes out on the well's rim), and the
+## storage cellar's ladder.
 
 const VAULT: String = "vault"
 const SECRET: String = "secret_room"
 const CELLAR: String = "hidden_room"
 const BY_SECRET_DOOR: Vector2 = Vector2(150.0, 760.0)
 const BY_THE_WELL: Vector2 = Vector2(300.0, 810.0)
-const LADDER_FOOT: Vector2 = Vector2(689.0, 812.0)
+const LADDER_FOOT: Vector2 = Vector2(689.0, 860.0)
 const CLIMBED: float = 100.0   ## Climbing for half a second takes him at least this high (px).
+const HOUSE: String = "main_house"
+const WELL_RIM: float = 16.2 * TILE   ## The top of the Main House's well, its stone rim (px from the room's top)...
+const WELL_LEFT: float = 33.2 * TILE  ## ...from here...
+const WELL_RIGHT: float = 39.1 * TILE ## ...to here (px from the room's left).
+const NEAR: float = 2.0               ## px: feet this close to the rim stand on it.
 
 
 func run() -> void:
+	game.set("is_kobo_defeated", true)   # As in the game: his key is what opens the way down.
 	game.set("has_kobo_key", true)
 	go(VAULT, BY_SECRET_DOOR)
 	await frames(18)
@@ -25,7 +32,9 @@ func run() -> void:
 	await frames(18)
 	await tap("up")
 	await frames(38)
-	check(current() == "main_house" and rey.is_on_floor(), "up the well, out into the Main House's courtyard (%s)" % current())
+	var feet: Vector2 = spot(HOUSE) if current() == HOUSE else Vector2.ZERO
+	check(current() == HOUSE and rey.is_on_floor() and absf(feet.y - WELL_RIM) < NEAR and feet.x > WELL_LEFT
+			and feet.x < WELL_RIGHT, "up the well, out onto its rim in the Main House's courtyard (%s at %s)" % [current(), feet.round()])
 	await _ladder()
 
 

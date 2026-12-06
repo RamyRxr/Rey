@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from rey_art import cutting, painted_export, painted_home, painted_motion as motion, raster  # noqa: E402
+from rey_art import cutting, painted_export, painted_hall, painted_home, painted_motion as motion, raster  # noqa: E402
 from rey_art.grid import load_room  # noqa: E402
 from rey_art.layout import RoomView  # noqa: E402
 from rey_art.painted_export import FOREST_SCROLL, Placement, scaled_up  # noqa: E402
@@ -22,7 +22,8 @@ import build_painted_room  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parents[2]
 ART_DIR = PROJECT / "assets" / "art"
-HOME = painted_home.ROOM   # The dusk painting's cut, a sample room (no longer built).
+HOME = painted_home.ROOM   # The dusk painting's cut, a sample room (no longer built)...
+HALL = painted_hall.ROOM   # ...and the Hall's, a sample room indoors (no longer built either).
 VIEW = RoomView(60.0, 23.0)
 
 
@@ -32,8 +33,7 @@ def view_of(room: PaintedRoom) -> RoomView:
 
 
 # Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"elderwood_edge": 30, "main_house": 10, "main_house_hall": 16, "vault": 33,
-               "secret_room": 16, "hidden_room": 35}
+MIRRORED_PX = {"elderwood_edge": 30}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -162,9 +162,8 @@ class IndoorCutTests(unittest.TestCase):
         np.testing.assert_array_equal(cutting._night_plate(painting, masks), painting)
 
     def test_the_hall_put_back_together_shows_the_painting(self) -> None:
-        hall = ROOMS["main_house_hall"]
         painting = raster.load_image(PROJECT / "blender" / "paintings" / "main_house_hall.png")
-        layers = cutting.cut(painting, cutting.find_masks(painting, hall), hall)
+        layers = cutting.cut(painting, cutting.find_masks(painting, HALL), HALL)
         names = [name for name, _ in layers.stack]
         self.assertLess(names.index("room"), names.index("lantern_door"))  # The lanterns hang in front.
         self.assertLess(float(np.abs(cutting.recomposed(layers) - painting).mean()), 0.005)
@@ -222,17 +221,12 @@ class ManifestTests(unittest.TestCase):
 
     def test_indoors_the_pieces_hang_in_front_of_the_room(self) -> None:
         self.assertEqual(painted_export._pieces_layer(replace(HOME, indoors=True)), ("gameplay", False))
-        props = self.manifests["main_house_hall"]["props"]
-        self.assertTrue(props and all(prop["layer"] == "gameplay" and not prop.get("behind") for prop in props))
 
-    def test_indoors_there_is_no_forest_mist_leaves_fireflies_or_birds_only_dust(self) -> None:
-        hall = self.manifests["main_house_hall"]
-        self.assertTrue(hall["indoors"])
-        self.assertNotIn("forest", [layer["name"] for layer in hall["layers"]])
-        self.assertEqual(hall["flocks"], [])
-        kinds = {emitter["kind"] for emitter in hall["emitters"]}
+    def test_indoors_there_is_no_mist_leaves_or_fireflies_only_dust(self) -> None:
+        emitters = painted_export._emitters(Placement.for_room(HALL, view_of(HALL)), HALL)
+        kinds = {emitter["kind"] for emitter in emitters}
         self.assertFalse(kinds & {"mist", "leaves"})
-        colors = {emitter.get("color") for emitter in hall["emitters"]}
+        colors = {emitter.get("color") for emitter in emitters}
         self.assertIn(painted_export.DUST, colors)
         self.assertNotIn("#CFEFA0", colors)  # The fireflies' colour.
 
@@ -263,11 +257,12 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(keys.count(key), 1)
 
     def test_exits_arrive_outside_the_way_back(self) -> None:
-        """Rey must not arrive touching the exit he came through, or he would go straight back."""
+        """Rey must not arrive touching the exit he came through, or he would go straight back
+        (in every room: the night rooms are no longer in ROOMS)."""
         world = json.loads((PROJECT / "docs" / "maps" / "rooms" / "world.json").read_text(encoding="utf-8"))
         rooms = {room["key"]: room for room in world["rooms"]}
         half_rey, tile = 16.0, float(world["tile_size"])
-        for key in ROOMS:
+        for key in rooms:
             for way in rooms[key]["exits"]:
                 x = way["target_position"][0]
                 width = rooms[way["target"]]["width"] * tile
@@ -297,9 +292,8 @@ class WorldTests(unittest.TestCase):
             self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
 
     def test_the_cellar_ladder_ends_under_the_square_s_trapdoor(self) -> None:
-        cellar = ROOMS["hidden_room"]
-        place = Placement.for_room(cellar, view_of(cellar))
-        top = self.rooms["hidden_room"]["world_y"] + place.tiles(0.0, cellar.ladders[0][1])[1]
+        manifest = json.loads((ART_DIR / "hidden_room" / "layers.json").read_text(encoding="utf-8"))
+        top = self.rooms["hidden_room"]["world_y"] + manifest["ladders"][0][1]
         trapdoor_bottom = self.rooms["village_square"]["world_y"] + 20   # Its D tiles are row 19.
         self.assertAlmostEqual(top, trapdoor_bottom, delta=0.1)
 

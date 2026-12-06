@@ -1,10 +1,10 @@
 ; 6 Main House
-; Kobo's fight in the courtyard of the village's main house; its door leads into the hall, the path on to the Elderwood
-; size: 69 x 23 tiles (1.73 x 1.02 screens), world position: x 89, y 55 (tiles)
-; platforms (gate, fence, cart, low wall, scaffold, well, barrels, balcony, the door's step): LEDGES in blender/rey_art/painted_house.py
-; doors: the house's door (columns 50-53) leads into the Main House Hall: world.json, "doors"
+; Kobo's fight in the courtyard of the village's main house at night: the big tree and its lamp post, the broken arch, the cart, the well, the shed and the house; its door leads into the hall, the path on to the Elderwood
+; size: 69 x 23 tiles (1.73 x 1.02 screens), world position: x 140, y 55 (tiles)
+; platforms (the bushes by the tree, the lamp post's arm, the arch, a bush, the cart, the well's rim and roof, the barrels, the shed's roof, the balcony, the roof, its chimneys and the porch roof): "ledges" in assets/art/main_house/layers.json
+; doors: the house's door (columns 57-60) leads into the Main House Hall: world.json, "doors"
 ; tile legend: docs/GDD.md, section 12
-#####################################################################
+#...................................................................#
 #...................................................................#
 #...................................................................#
 #...................................................................#

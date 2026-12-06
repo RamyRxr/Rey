@@ -5,6 +5,9 @@ Every position is in the painting's own pixels (x right, y down). ROOM, at the e
 (painted_room.py says what each part means). It is indoors and has no window: the whole painting is
 the room. Rey drops in through the trapdoor at the top right, where the ladder has broken off, so
 there is no way back up; the secret door on the left leads on.
+
+Out of use since 2026-12-06: the Vault is now cut from its night picture outside Blender
+(docs/visual_plan.md, section 15), so painted_rooms.py no longer lists it.
 """
 from __future__ import annotations
 

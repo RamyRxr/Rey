@@ -137,6 +137,16 @@ func state() -> StringName:
 	return rey.states.current.name
 
 
+## The z a canvas item is drawn at: its own, plus its parents' while it is relative to them.
+func drawn_z(item: CanvasItem) -> int:
+	var z: int = item.z_index
+	var node: CanvasItem = item
+	while node.z_as_relative and node.get_parent() is CanvasItem:
+		node = node.get_parent() as CanvasItem
+		z += node.z_index
+	return z
+
+
 # --- Painted rooms -------------------------------------------------------------------------------
 
 const MANIFEST: String = "res://assets/art/%s/layers.json"   ## A painted room's layers and ledges.
@@ -146,6 +156,8 @@ const LEDGE_SETTLE: int = 30           ## ...and falls onto it for this many fra
 const LEDGE_NEAR: float = 1.5          ## px: his feet this close to a ledge's line stand on it.
 const REY_HALF_WIDTH: float = 48.0     ## Half Rey's body width (px): on a slope, his lower corner rests on it this far from his middle.
 const NIGHT_LAYERS: Dictionary = {&"Sky": 0.86, &"Forest": 0.92, &"Gameplay": 1.0}   ## Night painting: layer, scroll.
+const WINDOW_LAYERS: Dictionary = {&"Sky": 0.86, &"Gameplay": 1.0}   ## Indoors: the night through the windows, the room.
+const ROOM_LAYER: Dictionary = {&"Gameplay": 1.0}                    ## Indoors without a window: the room alone.
 
 
 ## A night painting's three layers scroll as painted, and the one with the path is drawn where it is
@@ -159,6 +171,23 @@ func check_night_layers(key: String) -> void:
 	var gameplay: Parallax2D = room(key).get_node_or_null("Art/Gameplay") as Parallax2D
 	check(gameplay != null and is_zero_approx(gameplay.global_position.y - room(key).global_position.y),
 			"...and the room's layer isn't lifted: its path is on the floor line as painted")
+
+
+## An indoor night painting is the room's layer alone, or with windows the night seen through them
+## behind it, scrolling a little slower; and the room's layer isn't lifted (the picture was placed so
+## its floor is on the floor line).
+func check_indoor_layers(key: String, has_windows: bool) -> void:
+	var art: Node = room(key).get_node_or_null("Art")
+	var layers: Array[Node] = art.find_children("*", "Parallax2D", false, false) if art != null else ([] as Array[Node])
+	var expected: Dictionary = WINDOW_LAYERS if has_windows else ROOM_LAYER
+	var is_right: bool = layers.size() == expected.size()
+	for layer: Node in layers:
+		is_right = is_right and expected.has(layer.name) \
+				and is_equal_approx((layer as Parallax2D).scroll_scale.x, float(expected[layer.name]))
+	check(is_right, "its night painting is the room%s" % (" and the night through its windows" if has_windows else " alone"))
+	var gameplay: Parallax2D = art.get_node_or_null("Gameplay") as Parallax2D if art != null else null
+	check(gameplay != null and is_zero_approx(gameplay.global_position.y - room(key).global_position.y),
+			"...and the room's layer isn't lifted: its floor is on the floor line as painted")
 
 
 ## Drops Rey onto the middle of every ledge in a painted room's layers.json and checks each one holds

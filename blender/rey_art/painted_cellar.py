@@ -4,6 +4,9 @@ the Village Square's hall.
 Every position is in the painting's own pixels (x right, y down). ROOM, at the end, gathers it all
 (painted_room.py says what each part means). It is indoors with no window. Its ladder goes up from
 the floor through the trapdoor in the square's hall; Rey climbs it (the Climb state).
+
+Out of use since 2026-12-06: the Storage Cellar is now cut from its night picture outside Blender
+(docs/visual_plan.md, section 15), so painted_rooms.py no longer lists it.
 """
 from __future__ import annotations
 

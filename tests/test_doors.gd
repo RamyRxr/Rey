@@ -4,7 +4,7 @@ extends "res://tests/game_test.gd"
 
 const HOUSE: String = "main_house"
 const HALL: String = "main_house_hall"
-const AT_THE_DOOR: Vector2 = Vector2(2496.0, 860.0)
+const AT_THE_DOOR: Vector2 = Vector2(2832.0, 860.0)   ## In front of the painted door.
 
 
 func run() -> void:

@@ -105,7 +105,7 @@
     },
     {
       "key": "hidden_room",
-      "number": 4,
+      "number": 10,
       "name": "Storage Cellar",
       "scene_name": "HiddenRoom",
       "file": "10_hidden_room.txt",
@@ -129,7 +129,7 @@
     },
     {
       "key": "farmlands",
-      "number": 5,
+      "number": 4,
       "name": "Farmlands",
       "scene_name": "Farmlands",
       "file": "02_farmlands.txt",
@@ -153,6 +153,40 @@
           "side": "east",
           "from": 14,
           "to": 18,
+          "target": "farmlands_east",
+          "target_position": [
+            56.0,
+            304
+          ]
+        }
+      ]
+    },
+    {
+      "key": "farmlands_east",
+      "number": 5,
+      "name": "Farmlands East",
+      "scene_name": "FarmlandsEast",
+      "file": "02_farmlands_east.txt",
+      "world_x": 89,
+      "world_y": 55,
+      "width": 51,
+      "height": 23,
+      "color": "#5f6a30",
+      "exits": [
+        {
+          "side": "west",
+          "from": 14,
+          "to": 18,
+          "target": "farmlands",
+          "target_position": [
+            552.0,
+            304
+          ]
+        },
+        {
+          "side": "east",
+          "from": 14,
+          "to": 18,
           "target": "main_house",
           "target_position": [
             56.0,
@@ -167,7 +201,7 @@
       "name": "Main House",
       "scene_name": "MainHouse",
       "file": "11_main_house.txt",
-      "world_x": 89,
+      "world_x": 140,
       "world_y": 55,
       "width": 69,
       "height": 23,
@@ -177,9 +211,9 @@
           "side": "west",
           "from": 14,
           "to": 18,
-          "target": "farmlands",
+          "target": "farmlands_east",
           "target_position": [
-            552.0,
+            776.0,
             304
           ]
         },
@@ -197,7 +231,7 @@
       "doors": [
         {
           "rect": [
-            50,
+            57,
             15,
             4,
             4
@@ -205,7 +239,7 @@
           "target": "main_house_hall",
           "target_position": [
             72.0,
-            242
+            247
           ]
         }
       ]
@@ -216,7 +250,7 @@
       "name": "Main House Hall",
       "scene_name": "MainHouseHall",
       "file": "12_main_house_hall.txt",
-      "world_x": 94,
+      "world_x": 145,
       "world_y": 110,
       "width": 46,
       "height": 23,
@@ -224,7 +258,7 @@
       "exits": [
         {
           "side": "bottom",
-          "from": 41,
+          "from": 40,
           "to": 44,
           "target": "vault",
           "target_position": [
@@ -243,7 +277,7 @@
           ],
           "target": "main_house",
           "target_position": [
-            832.0,
+            944.0,
             290
           ]
         }
@@ -255,7 +289,7 @@
       "name": "Vault",
       "scene_name": "Vault",
       "file": "13_vault.txt",
-      "world_x": 105,
+      "world_x": 156,
       "world_y": 133,
       "width": 40,
       "height": 23,
@@ -263,12 +297,12 @@
       "exits": [
         {
           "side": "top",
-          "from": 30,
+          "from": 29,
           "to": 33,
           "target": "main_house_hall",
           "target_position": [
-            600.0,
-            288
+            672.0,
+            336
           ]
         }
       ],
@@ -276,14 +310,14 @@
         {
           "rect": [
             1,
-            12,
+            13,
             5,
             4
           ],
           "target": "secret_room",
           "target_position": [
             593.0,
-            268
+            288
           ],
           "lock": "has_kobo_key"
         }
@@ -295,7 +329,7 @@
       "name": "Secret Room",
       "scene_name": "SecretRoom",
       "file": "16_secret_room.txt",
-      "world_x": 65,
+      "world_x": 116,
       "world_y": 133,
       "width": 40,
       "height": 23,
@@ -305,27 +339,27 @@
         {
           "rect": [
             35,
-            13,
+            14,
             5,
             4
           ],
           "target": "vault",
           "target_position": [
             49.0,
-            252
+            272
           ]
         },
         {
           "rect": [
             3,
-            13,
+            14,
             6,
             4
           ],
           "target": "main_house",
           "target_position": [
             590.0,
-            296
+            254
           ],
           "one_way": true
         }
@@ -333,11 +367,11 @@
     },
     {
       "key": "elderwood_edge",
-      "number": 10,
+      "number": 11,
       "name": "Elderwood Edge",
       "scene_name": "ElderwoodEdge",
       "file": "03_elderwood_edge.txt",
-      "world_x": 158,
+      "world_x": 209,
       "world_y": 54,
       "width": 60,
       "height": 34,

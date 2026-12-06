@@ -3,12 +3,12 @@ extends "res://tests/game_test.gd"
 ## for every length of time, with or without a double jump, Rey must never get back up into the hall.
 
 const VAULT: String = "vault"
-const PAINTING_SCALE: float = 1920.0 / 1659.0   ## The vault's painting px -> room px.
 const FEET_ABOVE: float = 31.0                  ## Put a little above each platform (px).
-## Platform spots in the painting's px.
-const SPOTS: Array[Vector2] = [Vector2(1310, 685), Vector2(1250, 685), Vector2(1380, 685), Vector2(1500, 566),
-		Vector2(1460, 566), Vector2(1590, 566), Vector2(880, 592), Vector2(800, 560), Vector2(700, 446),
-		Vector2(560, 446), Vector2(300, 417), Vector2(440, 464), Vector2(1200, 685), Vector2(1600, 685)]
+## Where he stands (px in the room): the floor under the shaft and beside it, the barrels by the far
+## wall, a crate, a barrel, the wall shelf, the tall shelf's top and the top crate.
+const SPOTS: Array[Vector2] = [Vector2(1516, 816), Vector2(1447, 816), Vector2(1597, 816), Vector2(1389, 816),
+		Vector2(1250, 816), Vector2(1690, 664), Vector2(1736, 664), Vector2(1810, 664), Vector2(1031, 690),
+		Vector2(931, 645), Vector2(810, 508), Vector2(700, 508), Vector2(334, 462), Vector2(510, 538)]
 const STEER_SECONDS: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.9]
 const SETTLE: int = 15        ## Frames to land before each jump...
 const JUMP_FRAMES: int = 110  ## ...and to watch it.
@@ -32,7 +32,7 @@ func run() -> void:
 
 func _escapes(spot: Vector2, direction: float, seconds: float, again: int) -> bool:
 	release_all()
-	put(VAULT, spot * PAINTING_SCALE - Vector2(0.0, FEET_ABOVE))
+	put(VAULT, spot - Vector2(0.0, FEET_ABOVE))
 	await frames(SETTLE)
 	Input.action_press("jump")
 	var steer: String = "move_right" if direction > 0.0 else "move_left"

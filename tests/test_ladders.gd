@@ -4,17 +4,18 @@ extends "res://tests/game_test.gd"
 
 const CELLAR: String = "hidden_room"
 const SQUARE: String = "village_square"
-const LADDER_FOOT: Vector2 = Vector2(689.0, 812.0)
-const BESIDE_LADDER: Vector2 = Vector2(500.0, 812.0)
+const LADDER_FOOT: Vector2 = Vector2(689.0, 860.0)
+const BESIDE_LADDER: Vector2 = Vector2(500.0, 860.0)
 const ON_TRAPDOOR: Vector2 = Vector2(1848.0, 912.0)
 const STILL: float = 2.0   ## At the top he moves less than this (px) over a second.
+const CLIMB_UP: int = 160  ## Frames to climb from the foot to the top (about 860 px, at 380 px/s).
 
 
 func run() -> void:
 	go(CELLAR, LADDER_FOOT)
 	await frames(8)
 	Input.action_press("up")
-	await frames(130)
+	await frames(CLIMB_UP)
 	var highest: float = INF
 	var lowest: float = -INF
 	for _frame: int in 60:

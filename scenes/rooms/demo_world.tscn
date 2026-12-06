@@ -1,19 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/reys_home.tscn" id="1_wdf2q"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/village_lane.tscn" id="2_in82k"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/village_square.tscn" id="3_2cl82"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/hidden_room.tscn" id="4_wtc62"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/farmlands.tscn" id="5_23fum"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/main_house.tscn" id="6_12tom"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/main_house_hall.tscn" id="7_pup0b"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/vault.tscn" id="8_iknja"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/secret_room.tscn" id="9_to6pv"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/elderwood_edge.tscn" id="10_vkcaj"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/reys_home.tscn" id="1_in82k"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/village_lane.tscn" id="2_2cl82"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/village_square.tscn" id="3_wtc62"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/hidden_room.tscn" id="4_23fum"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/farmlands.tscn" id="5_12tom"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/farmlands_east.tscn" id="6_pup0b"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/main_house.tscn" id="7_iknja"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/main_house_hall.tscn" id="8_to6pv"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/vault.tscn" id="9_vkcaj"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/secret_room.tscn" id="10_upqqc"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/elderwood_edge.tscn" id="11_1xgs8"]
 
-[node name="DemoWorld" type="Node2D" unique_id=697617831]
+[node name="DemoWorld" type="Node2D" unique_id=1775616255]
 
-[node name="ReysHome" type="Node2D" parent="." unique_id=1922017760 instance=ExtResource("1_wdf2q")]
+[node name="ReysHome" type="Node2D" parent="." unique_id=1175635707 instance=ExtResource("1_in82k")]
 position = Vector2(-4272, 2736)
 metadata/room_key = "reys_home"
 metadata/size_tiles = Vector2i(41, 23)
@@ -22,7 +23,7 @@ metadata/camera_limits = Rect2i(0, 0, 1968, 1104)
 metadata/is_painted = true
 metadata/joins_as_painted = true
 
-[node name="VillageLane" type="Node2D" parent="." unique_id=576324950 instance=ExtResource("2_in82k")]
+[node name="VillageLane" type="Node2D" parent="." unique_id=1427670748 instance=ExtResource("2_2cl82")]
 position = Vector2(-2304, 2640)
 metadata/room_key = "village_lane"
 metadata/size_tiles = Vector2i(48, 23)
@@ -31,7 +32,7 @@ metadata/camera_limits = Rect2i(0, 0, 2304, 1104)
 metadata/is_painted = true
 metadata/joins_as_painted = true
 
-[node name="VillageSquare" type="Node2D" parent="." unique_id=616867816 instance=ExtResource("3_2cl82")]
+[node name="VillageSquare" type="Node2D" parent="." unique_id=174328259 instance=ExtResource("3_wtc62")]
 position = Vector2(0, 2640)
 metadata/room_key = "village_square"
 metadata/size_tiles = Vector2i(52, 23)
@@ -40,7 +41,7 @@ metadata/camera_limits = Rect2i(0, 0, 2496, 1104)
 metadata/is_painted = true
 metadata/joins_as_painted = true
 
-[node name="HiddenRoom" type="Node2D" parent="." unique_id=43534285 instance=ExtResource("4_wtc62")]
+[node name="HiddenRoom" type="Node2D" parent="." unique_id=2004718449 instance=ExtResource("4_23fum")]
 position = Vector2(1152, 3744)
 metadata/room_key = "hidden_room"
 metadata/size_tiles = Vector2i(40, 23)
@@ -48,7 +49,7 @@ metadata/world_tiles = Vector2i(24, 78)
 metadata/camera_limits = Rect2i(0, 0, 1920, 1104)
 metadata/is_painted = true
 
-[node name="Farmlands" type="Node2D" parent="." unique_id=1026317275 instance=ExtResource("5_23fum")]
+[node name="Farmlands" type="Node2D" parent="." unique_id=1608390385 instance=ExtResource("5_12tom")]
 position = Vector2(2496, 2640)
 metadata/room_key = "farmlands"
 metadata/size_tiles = Vector2i(37, 23)
@@ -57,46 +58,56 @@ metadata/camera_limits = Rect2i(0, 0, 1776, 1104)
 metadata/is_painted = true
 metadata/joins_as_painted = true
 
-[node name="MainHouse" type="Node2D" parent="." unique_id=1736627599 instance=ExtResource("6_12tom")]
+[node name="FarmlandsEast" type="Node2D" parent="." unique_id=1216885733 instance=ExtResource("6_pup0b")]
 position = Vector2(4272, 2640)
+metadata/room_key = "farmlands_east"
+metadata/size_tiles = Vector2i(51, 23)
+metadata/world_tiles = Vector2i(89, 55)
+metadata/camera_limits = Rect2i(0, 0, 2448, 1104)
+metadata/is_painted = true
+metadata/joins_as_painted = true
+
+[node name="MainHouse" type="Node2D" parent="." unique_id=1603236901 instance=ExtResource("7_iknja")]
+position = Vector2(6720, 2640)
 metadata/room_key = "main_house"
 metadata/size_tiles = Vector2i(69, 23)
-metadata/world_tiles = Vector2i(89, 55)
+metadata/world_tiles = Vector2i(140, 55)
 metadata/camera_limits = Rect2i(0, 0, 3312, 1104)
 metadata/is_painted = true
+metadata/joins_as_painted = true
 
-[node name="MainHouseHall" type="Node2D" parent="." unique_id=482763099 instance=ExtResource("7_pup0b")]
-position = Vector2(4512, 5280)
+[node name="MainHouseHall" type="Node2D" parent="." unique_id=873347149 instance=ExtResource("8_to6pv")]
+position = Vector2(6960, 5280)
 metadata/room_key = "main_house_hall"
 metadata/size_tiles = Vector2i(46, 23)
-metadata/world_tiles = Vector2i(94, 110)
+metadata/world_tiles = Vector2i(145, 110)
 metadata/camera_limits = Rect2i(0, 0, 2208, 1104)
 metadata/is_painted = true
 
-[node name="Vault" type="Node2D" parent="." unique_id=478561418 instance=ExtResource("8_iknja")]
-position = Vector2(5040, 6384)
+[node name="Vault" type="Node2D" parent="." unique_id=990029401 instance=ExtResource("9_vkcaj")]
+position = Vector2(7488, 6384)
 metadata/room_key = "vault"
 metadata/size_tiles = Vector2i(40, 23)
-metadata/world_tiles = Vector2i(105, 133)
+metadata/world_tiles = Vector2i(156, 133)
 metadata/camera_limits = Rect2i(0, 0, 1920, 1104)
 metadata/is_painted = true
 
-[node name="SecretRoom" type="Node2D" parent="." unique_id=1942019221 instance=ExtResource("9_to6pv")]
-position = Vector2(3120, 6384)
+[node name="SecretRoom" type="Node2D" parent="." unique_id=1622187824 instance=ExtResource("10_upqqc")]
+position = Vector2(5568, 6384)
 metadata/room_key = "secret_room"
 metadata/size_tiles = Vector2i(40, 23)
-metadata/world_tiles = Vector2i(65, 133)
+metadata/world_tiles = Vector2i(116, 133)
 metadata/camera_limits = Rect2i(0, 0, 1920, 1104)
 metadata/is_painted = true
 
-[node name="ElderwoodEdge" type="Node2D" parent="." unique_id=768723899 instance=ExtResource("10_vkcaj")]
-position = Vector2(7584, 2592)
+[node name="ElderwoodEdge" type="Node2D" parent="." unique_id=1607552663 instance=ExtResource("11_1xgs8")]
+position = Vector2(10032, 2592)
 metadata/room_key = "elderwood_edge"
 metadata/size_tiles = Vector2i(60, 34)
-metadata/world_tiles = Vector2i(158, 54)
+metadata/world_tiles = Vector2i(209, 54)
 metadata/camera_limits = Rect2i(0, 0, 2880, 1632)
 metadata/is_painted = true
 
-[node name="OverviewCamera" type="Camera2D" parent="." unique_id=1799487764]
-position = Vector2(5232, 3744)
+[node name="OverviewCamera" type="Camera2D" parent="." unique_id=1611182491]
+position = Vector2(6456, 3744)
 zoom = Vector2(0.14423077, 0.14423077)

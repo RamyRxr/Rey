@@ -487,8 +487,9 @@ func _build_world(rooms: Array) -> bool:
 
 
 ## Writes LAYOUT_PATH: each room's scene, its place in the world (pixels), its neighbours (the rooms
-## its exits and doors lead to, kept loaded while Rey is in it) and its sides (the rooms beside it,
-## through its west and east exits, which the camera pans into).
+## its exits and doors lead to, kept loaded while Rey is in it), its sides (the rooms beside it,
+## through its west and east exits, which the camera pans into) and, for a night picture, the
+## "joins_as_painted" mark.
 func _save_layout(rooms: Array) -> bool:
 	var layout: Dictionary = {}
 	for room: Dictionary in rooms:
@@ -499,6 +500,8 @@ func _save_layout(rooms: Array) -> bool:
 				"sides": []}
 		if room.has("background_from"):   # It shows that room's far forest: the two don't blend it.
 			layout[key]["background_from"] = str(room["background_from"])
+		if _joins_as_painted(key):   # A night picture: beside an older painting, their backgrounds don't blend.
+			layout[key]["joins_as_painted"] = true
 	for room: Dictionary in rooms:
 		for exit: Dictionary in room["exits"] + room.get("doors", []):
 			for pair: Array in [[str(room["key"]), str(exit["target"])], [str(exit["target"]), str(room["key"])]]:
@@ -517,6 +520,13 @@ func _save_layout(rooms: Array) -> bool:
 		return false
 	file.store_string(JSON.stringify(layout, "\t") + "\n")
 	return true
+
+
+## True if the room's painting goes on in the next room's as painted ("joins_as_painted" in its
+## layers.json: the night pictures).
+func _joins_as_painted(key: String) -> bool:
+	var path: String = _art_folder(key) + ART_MANIFEST
+	return FileAccess.file_exists(path) and bool(_read_json(path).get("joins_as_painted", false))
 
 
 ## A camera that fits the whole world in the game's viewport.

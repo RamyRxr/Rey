@@ -1,4 +1,4 @@
-; 5 Farmlands
+; 4 Farmlands
 ; The farm's west field at night: the vine arch, the corn, the scarecrow and the hay bales; the farmer by his bales, a soldier on the path and a crossbowman on the big bale
 ; size: 37 x 23 tiles (0.93 x 1 screens), world position: x 52, y 55 (tiles)
 ; platforms (the arch's roof, the bush beside it, the hay bales, the scarecrow's arms): "ledges" in assets/art/farmlands/layers.json

@@ -14,7 +14,7 @@ const DUMMY_AHEAD: float = 200.0
 const BOLT_AHEAD: float = 500.0
 const HOUSE: String = "main_house"
 const HALL: String = "main_house_hall"
-const AT_THE_DOOR: Vector2 = Vector2(2496.0, 860.0)
+const AT_THE_DOOR: Vector2 = Vector2(2832.0, 860.0)   ## In front of the painted door.
 const DOOR_FRAMES: int = 56       ## Frames for a door's fade out and back in.
 
 

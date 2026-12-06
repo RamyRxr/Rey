@@ -4,6 +4,10 @@ Every position is in the painting's own pixels (x right, y down). ROOM, at the e
 (painted_room.py says what each part means). It is indoors: the only background is the night seen
 through its four windows, and its lanterns hang in front of its walls. At its right end, stairs go
 down under the floor to a passage, where a trapdoor leads down to the vault.
+
+Out of use since 2026-12-06: the Hall is now cut from its night picture outside Blender
+(docs/visual_plan.md, section 15), so painted_rooms.py no longer lists it. Its cut stays as the
+tests' sample room indoors.
 """
 from __future__ import annotations
 
