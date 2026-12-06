@@ -3,11 +3,16 @@ extends "res://tests/game_test.gd"
 ## they meet (the room on the right fades in as the one on the left fades out), a sky never fades
 ## out, and glows still add light. Village Lane shows its own far forest: Rey's Home, painted anew
 ## at night, no longer lends it its own. (The night paintings have no glows yet: the Main House's are checked.)
+## A night painting meets the next room's as painted: no mirrored strip of its edge lies over the next
+## room's start (it showed as a ghost copy of what stands there); an older painting still blends in.
+## The Farmlands meet the Main House's older painting in a straight cut too, until the farm's second
+## field goes between them (a strip there laid a ghost of the big hay bale over the Main House).
 
 const HOME: String = "reys_home"
 const LANE: String = "village_lane"
 const SQUARE: String = "village_square"
 const HOUSE: String = "main_house"
+const FARM: String = "farmlands"
 
 
 func run() -> void:
@@ -30,10 +35,22 @@ func run() -> void:
 		glows = forest.find_children("Light*", "Sprite2D", false, false)
 	var glow: CanvasItem = glows[0] as CanvasItem if not glows.is_empty() else null
 	check(glow != null and (glow.material as ShaderMaterial).shader.code.contains("blend_add"), "a glow still adds light")
+	check(_strips(HOME) == 0 and _strips(LANE) == 0 and _strips(SQUARE) == 0,
+			"the night paintings meet the next room's as painted: no mirrored strip over its start")
+	check(_strips(HOUSE) > 0, "...while an older painting still blends into the next room's")
+	main.call("_room", FARM)   # Loaded, not entered: only its edge is looked at.
+	check(_strips(FARM) == 0, "the Farmlands meet the older Main House in a straight cut: no ghost of the bale over it")
 	check(is_equal_approx(_band(SQUARE, &"Forest", &"fade_in_to"), square_x + band / 2.0)
 			and is_equal_approx(_band(LANE, &"Forest", &"fade_out_from"), square_x - band / 2.0),
 			"at the Square, the Lane's forest fades out as the Square's fades in")
 	check(_band(LANE, &"Sky", &"fade_out_from") > 1.0e8, "a sky never fades out")
+
+
+## How many mirrored strips a room's paintings carry on past its right edge (-1: no such room or art).
+func _strips(key: String) -> int:
+	var loaded: Node2D = room(key)
+	var art: Node = loaded.get_node_or_null("Art") if loaded != null else null
+	return art.find_children("Seam*", "Sprite2D", true, false).size() if art != null else -1
 
 
 ## The room's first picture in a background layer.

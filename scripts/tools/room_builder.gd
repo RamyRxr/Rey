@@ -306,7 +306,8 @@ func _build_room(room: Dictionary, rows: PackedStringArray, tile_set: TileSet) -
 	return room_root
 
 
-## What only rooms cut from a painting have: their one-way platforms, and the "is_painted" mark.
+## What only rooms cut from a painting have: their one-way platforms, the "is_painted" mark, and the
+## "joins_as_painted" mark if their painting goes on in the next room's as painted (RoomArt.add_right_seam).
 func _add_painted_parts(room_root: Node2D, key: String) -> bool:
 	var manifest: Dictionary = _read_json(_art_folder(key) + ART_MANIFEST)
 	if not bool(manifest.get("painted", false)):
@@ -318,6 +319,8 @@ func _add_painted_parts(room_root: Node2D, key: String) -> bool:
 	if not (manifest.get("ladders", []) as Array).is_empty():
 		room_root.add_child(PAINTED_BUILDER.ladders(manifest))
 	room_root.set_meta("is_painted", true)
+	if bool(manifest.get("joins_as_painted", false)):
+		room_root.set_meta("joins_as_painted", true)
 	return true
 
 

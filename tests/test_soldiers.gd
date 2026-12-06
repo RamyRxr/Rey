@@ -8,6 +8,11 @@ const FARM: String = "farmlands"
 const HOUSE: String = "main_house"
 const HOME: String = "reys_home"
 const FAR: Vector2 = Vector2(300.0, 900.0)   ## Rey's Home: far from the square, which then unloads.
+const BALE_LEFT: float = 1600.0    ## The big hay bale in the Farmlands, from here...
+const BALE_RIGHT: float = 1750.0   ## ...to here (px from the room's left)...
+const BALE_TOP: float = 700.8      ## ...its top this high (px from the room's top),
+const BALE_NEAR: float = 20.0      ## give or take this much (it slopes down at its ends).
+const LANDING: int = 30            ## Frames a soldier may take to land where he stands.
 
 var rey_hits: int = 0
 
@@ -26,8 +31,9 @@ func run() -> void:
 			"the square has 3 sword soldiers and 2 crossbowmen")
 	go(FARM, FAR)
 	await frames(10)
-	check(_count(FARM, SwordSoldier) == 1 and _count(FARM, CrossbowSoldier) == 1 and _count(FARM, WalkerBug) == 3,
-			"the farm has a sword soldier, a crossbowman and 3 bugs")
+	check(_count(FARM, SwordSoldier) == 1 and _count(FARM, CrossbowSoldier) == 1 and _count(FARM, WalkerBug) == 0,
+			"the farm's west field has a sword soldier and a crossbowman (its bugs are in the next field)")
+	await _check_bale_crossbowman()
 	go(HOUSE, Vector2(300.0, 900.0))
 	await frames(10)
 	_check_house()
@@ -35,6 +41,16 @@ func run() -> void:
 	await _crossbow()
 	await _safe_save_point()
 	await _dead_stay_dead()
+
+
+## The farm's crossbowman stands on the big hay bale, above the path.
+func _check_bale_crossbowman() -> void:
+	await frames(LANDING)
+	var bowmen: Array[Enemy] = _all(FARM, CrossbowSoldier)
+	var bowman: Enemy = bowmen[0] if not bowmen.is_empty() else null
+	var at: Vector2 = bowman.global_position - room(FARM).global_position if bowman != null else Vector2.ZERO
+	check(bowman != null and bowman.is_on_floor() and at.x > BALE_LEFT and at.x < BALE_RIGHT
+			and absf(at.y - BALE_TOP) < BALE_NEAR, "the farm's crossbowman stands on the big hay bale (%s)" % at.round())
 
 
 func _check_house() -> void:

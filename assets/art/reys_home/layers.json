@@ -1,6 +1,7 @@
 {
 	"room": "reys_home",
 	"painted": true,
+	"joins_as_painted": true,
 	"pixels_per_tile": 48,
 	"room_tiles": [41, 23],
 	"screen_tiles": [40, 22.5],

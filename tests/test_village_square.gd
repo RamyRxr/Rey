@@ -2,7 +2,7 @@ extends "res://tests/game_test.gd"
 ## The Village Square, painted at night: its painting is in three layers with its path on the floor
 ## line (none is lifted); every platform on it (the stall's barrels and awning, the cottage's chimney
 ## and roof ridge, the crystal's pedestal, the hall's tables and barrels, its balcony, roof, chimney
-## and porch roof, the watchtower's balcony and the arch) holds Rey; the save point is at the painted
+## and porch roof, and the watchtower's balcony) holds Rey; the save point is at the painted
 ## crystal; a double jump takes him from the hall's long table up onto its balcony; and he walks out
 ## both ways, onto Village Lane's floor and the Farmlands'.
 
@@ -20,7 +20,7 @@ const BALCONY_FLOOR: float = 594.0    ## The hall's balcony above it (px from th
 const JUMP_HOLD: int = 24             ## Frames jump is held: about to the top of the jump.
 const LANDING: int = 120              ## Frames he may take to land.
 const WEST_START: float = 300.0       ## Where he walks west out of the room from (px from its left)...
-const EAST_START: float = 2600.0      ## ...and east.
+const EAST_START: float = 2200.0      ## ...and east.
 const SETTLE: int = 30                ## Frames to land.
 const DROP: float = 40.0              ## Rey is put this far (px) over where he stands, and falls onto it.
 const WALK: int = 60 * 6              ## Frames he may take to walk out of the room.

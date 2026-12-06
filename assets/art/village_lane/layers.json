@@ -1,5 +1,5 @@
 {
-	"room": "village_lane", "painted": true, "pixels_per_tile": 48, "room_tiles": [48, 23], "screen_tiles": [40, 22.5],
+	"room": "village_lane", "painted": true, "joins_as_painted": true, "pixels_per_tile": 48, "room_tiles": [48, 23], "screen_tiles": [40, 22.5],
 	"sprites": {},
 	"layers": [
 		{"name": "sky", "scroll": 0.86, "size": [2304, 1104], "color": [{"file": "sky_0.webp", "x": -26.88, "y": -1.68}]},

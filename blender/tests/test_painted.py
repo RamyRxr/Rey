@@ -211,9 +211,7 @@ class ManifestTests(unittest.TestCase):
                     self.assertEqual(motion.LOOP_SECONDS % (prop["seconds"] * rocks), 0.0, prop["sprite"])
 
     def test_a_room_without_smoke_hangs_its_pieces_by_the_river(self) -> None:
-        layers = {prop["sprite"]: prop["layer"] for prop in self.manifests["farmlands"]["props"]}
-        self.assertEqual({layers["hook"], layers["bell"], layers["lantern_tree"],
-                          layers["lamplight_tree"]}, {"river"})
+        self.assertEqual(painted_export._pieces_layer(replace(HOME, smokes=())), ("river", False))
 
     def test_a_room_with_neither_smoke_nor_river_hangs_its_pieces_behind_itself(self) -> None:
         self.assertEqual(painted_export._pieces_layer(replace(HOME, smokes=(), river=None)), ("gameplay", True))

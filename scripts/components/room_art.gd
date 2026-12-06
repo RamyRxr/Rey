@@ -151,7 +151,12 @@ func _place_layers() -> void:
 ## Carries the room's paintings (its layers that move with the gameplay and reach its right edge) on
 ## past that edge, mirrored and fading out, over the room to its right: the two paintings blend there
 ## instead of meeting in a straight line. The world calls it for rooms with a room to their right.
+## A room whose painting goes on in the next room's as painted (the night pictures, cut so the next
+## one shows what this one leaves off: "joins_as_painted" in its layers.json) gets none: a mirrored
+## strip of its edge would lay a ghost copy of whatever stands there over the next room's start.
 func add_right_seam(room_width: float) -> void:
+	if bool(get_parent().get_meta(&"joins_as_painted", false)):
+		return
 	var ground_top: float = _ground_top(room_width)
 	for layer: Parallax2D in _layers():
 		if layer.scroll_scale != Vector2.ONE:

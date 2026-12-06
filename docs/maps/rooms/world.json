@@ -67,7 +67,7 @@
       "file": "01_village_square.txt",
       "world_x": 0,
       "world_y": 55,
-      "width": 60,
+      "width": 52,
       "height": 23,
       "color": "#6f4c30",
       "exits": [
@@ -133,9 +133,9 @@
       "name": "Farmlands",
       "scene_name": "Farmlands",
       "file": "02_farmlands.txt",
-      "world_x": 60,
+      "world_x": 52,
       "world_y": 55,
-      "width": 60,
+      "width": 37,
       "height": 23,
       "color": "#69652c",
       "exits": [
@@ -145,7 +145,7 @@
           "to": 18,
           "target": "village_square",
           "target_position": [
-            920.0,
+            792.0,
             304
           ]
         },
@@ -167,7 +167,7 @@
       "name": "Main House",
       "scene_name": "MainHouse",
       "file": "11_main_house.txt",
-      "world_x": 120,
+      "world_x": 89,
       "world_y": 55,
       "width": 69,
       "height": 23,
@@ -179,7 +179,7 @@
           "to": 18,
           "target": "farmlands",
           "target_position": [
-            920.0,
+            552.0,
             304
           ]
         },
@@ -216,7 +216,7 @@
       "name": "Main House Hall",
       "scene_name": "MainHouseHall",
       "file": "12_main_house_hall.txt",
-      "world_x": 125,
+      "world_x": 94,
       "world_y": 110,
       "width": 46,
       "height": 23,
@@ -255,7 +255,7 @@
       "name": "Vault",
       "scene_name": "Vault",
       "file": "13_vault.txt",
-      "world_x": 136,
+      "world_x": 105,
       "world_y": 133,
       "width": 40,
       "height": 23,
@@ -295,7 +295,7 @@
       "name": "Secret Room",
       "scene_name": "SecretRoom",
       "file": "16_secret_room.txt",
-      "world_x": 96,
+      "world_x": 65,
       "world_y": 133,
       "width": 40,
       "height": 23,
@@ -337,7 +337,7 @@
       "name": "Elderwood Edge",
       "scene_name": "ElderwoodEdge",
       "file": "03_elderwood_edge.txt",
-      "world_x": 189,
+      "world_x": 158,
       "world_y": 54,
       "width": 60,
       "height": 34,
