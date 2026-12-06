@@ -1,12 +1,17 @@
 extends "res://tests/game_test.gd"
-## The save point, thorns, dying and coming back, and the wall slide and wall jump.
+## The save point, thorns, dying and coming back, and the wall slide and wall jump. (No room has
+## thorns now: the test lays a few on the Farmlands East's path, as the grids' "^" would.)
 
 const SQUARE: String = "village_square"
-const EDGE: String = "elderwood_edge"
-const SAFE_GROUND: Vector2 = Vector2(1150.0, 1150.0)   ## In the Elderwood Edge, on the ground by its thorn pit...
-const THORNS: Vector2 = Vector2(1440.0, 1300.0)        ## ...and in the pit, above the thorns.
-const BY_THE_WALL: Vector2 = Vector2(2728.0, 408.0)    ## In the air, by the Elderwood Edge's right wall.
-const COMING_BACK: int = 160                           ## Frames to fade, come back and fade in.
+const FIELD: String = "farmlands_east"
+const SECRET: String = "secret_room"
+const SAFE_GROUND: Vector2 = Vector2(1560.0, 912.0)   ## On the Farmlands East's path, between two bushes...
+const THORN_CELLS: Array[Vector2i] = [Vector2i(35, 18), Vector2i(36, 18), Vector2i(37, 18)]   ## ...thorns on it (tiles)...
+const THORNS: Vector2 = Vector2(36.5 * TILE, 760.0)   ## ...and over them, in the air, no bush between.
+const BY_THE_WALL: Vector2 = Vector2(1800.0, 300.0)   ## In the air, by the Secret Room's east wall.
+const DROP: float = 40.0                              ## Rey is put this far (px) over where he stands.
+const HAZARD_KIND: String = "hazard"                  ## The thorns' tile kind (room_builder.gd's "^").
+const COMING_BACK: int = 160                          ## Frames to fade, come back and fade in.
 
 
 func run() -> void:
@@ -21,20 +26,21 @@ func run() -> void:
 
 
 func _thorns() -> void:
-	go(EDGE, SAFE_GROUND)
+	go(FIELD, SAFE_GROUND - Vector2(0.0, DROP))
+	_lay_thorns(FIELD)
 	await frames(35)
 	var health: int = rey.health.health
-	put(EDGE, THORNS)
+	put(FIELD, THORNS)
 	await frames(60)
 	check(rey.health.health == health - 1, "thorns take a mask (%d -> %d)" % [health, rey.health.health])
-	check(current() == EDGE and spot(EDGE).distance_to(SAFE_GROUND) < 200.0,
-			"...and put him back on the ground he stood on (%s, at %s)" % [current(), spot(EDGE).round()])
+	check(current() == FIELD and spot(FIELD).distance_to(SAFE_GROUND) < 200.0,
+			"...and put him back on the ground he stood on (%s, at %s)" % [current(), spot(FIELD).round()])
 
 
 func _dying() -> void:
 	await frames(int(rey.invincible_time * 60.0))   # Until he can be hurt again.
 	rey.health.take_damage(rey.health.health - 1)
-	put(EDGE, THORNS)
+	put(FIELD, THORNS)
 	await frames(60)
 	check(state() == &"Death", "thorns with 1 mask left kill him (%s)" % state())
 	await frames(COMING_BACK)
@@ -44,7 +50,7 @@ func _dying() -> void:
 
 func _wall_jump() -> void:
 	game.set("has_wall_jump", true)
-	go(EDGE, BY_THE_WALL)
+	go(SECRET, BY_THE_WALL)
 	Input.action_press("move_right")
 	var has_slid: bool = false
 	var slide_speed: float = 0.0
@@ -59,3 +65,17 @@ func _wall_jump() -> void:
 	await tap("jump", 4)
 	await frames(6)
 	check(rey.velocity.x < 0.0 and state() == &"Jump", "jump kicks him off it, away and up (%s, %s)" % [rey.velocity.round(), state()])
+
+
+## Lays thorns in the room's terrain at THORN_CELLS: the tile whose kind is the thorns'.
+func _lay_thorns(key: String) -> void:
+	var terrain: TileMapLayer = room(key).get_node("Terrain") as TileMapLayer
+	var source_id: int = terrain.tile_set.get_source_id(0)
+	var source: TileSetAtlasSource = terrain.tile_set.get_source(source_id) as TileSetAtlasSource
+	for index: int in source.get_tiles_count():
+		var coords: Vector2i = source.get_tile_id(index)
+		if str(source.get_tile_data(coords, 0).get_custom_data("kind")) == HAZARD_KIND:
+			for cell: Vector2i in THORN_CELLS:
+				terrain.set_cell(cell, source_id, coords)
+			return
+	check(false, "the rooms' tiles have thorns (a tile of kind %s)" % HAZARD_KIND)

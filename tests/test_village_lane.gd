@@ -3,15 +3,22 @@ extends "res://tests/game_test.gd"
 ## (none is lifted); every platform on it (the rock step, the lamp post, the cottage's chimney and
 ## roof, the well, the cart, the watchtower's base and balcony, the bucket, the bench, the barrels,
 ## the big tree's lookout, the log pile, the round house's chimney and roof) holds Rey; the rock step
-## stops him at the Lane's west end; a double jump takes him from the watchtower's balcony onto the
-## lookout, where the lore tablet is; and walking east he gets onto the Village Square's floor.
+## stops him at the Lane's west end; walking in from Rey's Home, he walks on the path (under the Home's
+## bush, carried on into the Lane) up to the bank's face, a tile in, where the rock step starts; a
+## double jump takes him from the watchtower's balcony onto the lookout, where the lore tablet is; and
+## walking east he gets onto the Village Square's floor.
 
 const LANE: String = "village_lane"
 const SQUARE: String = "village_square"
+const HOME: String = "reys_home"
 const FLOOR_LINE: float = 912.0       ## The middle of the painted path (px from the room's top).
 const SQUARE_FLOOR: float = 912.0     ## Village Square's floor line.
 const STEP_FACE: float = 192.0        ## The rock step's face (px from the room's left): it stops Rey's middle
 const WALL_MARGIN: float = 4.0        ## half his width from it, give or take this much (px).
+const BANK_FACE: float = 48.0         ## The bank's west face, a tile in: the rock step starts there.
+const HOME_FLOOR: float = 816.0       ## Rey's Home's floor line (px from its top)...
+const FROM_HOME_END: float = 200.0    ## ...where he walks east from, this far (px) from its east end...
+const TO_THE_BANK: int = 120          ## ...for this many frames (he reaches the bank sooner).
 const BALCONY: Vector2 = Vector2(1150.0, 494.8)   ## On the watchtower's balcony, near its right end (px).
 const LOOKOUT_LEFT: float = 1548.0    ## The lookout's deck from here...
 const LOOKOUT_RIGHT: float = 1853.0   ## ...to here (px from the room's left)...
@@ -40,6 +47,7 @@ func run() -> void:
 	var stop: Vector2 = spot(LANE)
 	check(rey.is_on_floor() and absf(stop.x - (STEP_FACE + REY_HALF_WIDTH)) < WALL_MARGIN,
 			"the rock step at the west end stops him (at %s)" % stop.round())
+	await _up_to_the_bank()
 	await _onto_the_lookout()
 	_check_tablet()
 	put(LANE, Vector2(EAST_START, FLOOR_LINE - DROP))
@@ -47,6 +55,19 @@ func run() -> void:
 	await frames(SETTLE)
 	check(current() == SQUARE and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
 			"walking east, he gets onto the Village Square's floor")
+
+
+## Walking east from Rey's Home without jumping, he walks on along the path, under the Home's bush
+## carried on into the Lane, until the rock step stops him where the bank's face is painted, a tile in.
+func _up_to_the_bank() -> void:
+	var home_width: float = float((room(HOME).get_meta("size_tiles", Vector2i.ZERO) as Vector2i).x) * TILE
+	go(HOME, Vector2(home_width - FROM_HOME_END, HOME_FLOOR - DROP))
+	await frames(SETTLE)
+	await hold("move_right", func() -> bool: return false, TO_THE_BANK)
+	var right_side: float = spot(LANE).x + REY_HALF_WIDTH
+	check(rey.is_on_floor() and absf(right_side - BANK_FACE) < WALL_MARGIN and absf(spot(LANE).y - FLOOR_LINE) < NEAR,
+			"walking in from Rey's Home, he walks on the path up to the bank's face, a tile in (his right side at %d px, feet at %d)"
+			% [roundi(right_side), roundi(spot(LANE).y)])
 
 
 ## From the watchtower's balcony, running right with a jump and a second one at its top, he lands

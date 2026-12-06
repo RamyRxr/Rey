@@ -1,7 +1,7 @@
 class_name PlayerCamera
 extends Camera2D
 ## Follows Rey, looking a little ahead the way he runs, and up or down when he stands still holding
-## up or down. Shakes on hits. Kept inside the room he is in (set_limits).
+## up or down. Shakes on hits. Kept inside the room he is in (set_limits), looking and shaking too.
 
 @export var look_ahead: float = 120.0      ## How far ahead of him it looks when he runs (px).
 @export var look_vertical: float = 260.0   ## How far up or down it looks (px)...
@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 	var lean: Vector2 = offset.lerp(_target, minf(1.0, look_speed * delta))
 	_shake = maxf(0.0, _shake - shake_fade * delta)
 	var jitter: Vector2 = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_px * _shake * _shake
-	offset = lean + jitter
+	_set_offset_inside(lean + jitter)
 
 
 ## Its limits move there smoothly when gliding (into a room above, below or a little higher, it slides
@@ -53,6 +53,28 @@ func set_limits(limits: Rect2i, is_glide: bool) -> void:
 func view_rect() -> Rect2:
 	var size: Vector2 = get_viewport_rect().size / zoom
 	return Rect2(get_screen_center_position() - size / 2.0, size)
+
+
+## Sets the offset (looking ahead, up or down, and shaking), cut back where it would take the view
+## past the limits: Godot keeps the camera itself inside them but not its offset, which showed the
+## empty grey past a room's walls. Setting the offset moves the view at once, from a step further on
+## in the camera's smoothing, so the view is measured after setting it.
+func _set_offset_inside(wanted: Vector2) -> void:
+	offset = wanted
+	var base: Vector2 = get_screen_center_position() - wanted   # Where it looks with no offset, inside the limits.
+	var half: Vector2 = get_viewport_rect().size / zoom / 2.0
+	var low: Vector2 = Vector2(float(limit_left), float(limit_top)) + half
+	var high: Vector2 = Vector2(float(limit_right), float(limit_bottom)) - half
+	var centre: Vector2 = base + wanted
+	var kept: Vector2 = Vector2(_between(centre.x, base.x, low.x, high.x), _between(centre.y, base.y, low.y, high.y)) - base
+	if not kept.is_equal_approx(wanted):
+		offset = kept
+
+
+## A view's centre on one axis kept between low and high. Where the limits are narrower than the view
+## (no room between them), the camera's own place stands: no offset.
+func _between(centre: float, base: float, low: float, high: float) -> float:
+	return base if high < low else clampf(centre, low, high)
 
 
 func _ease_limit(limit: int, goal: float, delta: float) -> int:

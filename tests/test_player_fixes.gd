@@ -3,10 +3,10 @@ extends "res://tests/game_test.gd"
 ## the air dash coming back on landing mid-strike, and a fatal hit at the save point.
 
 const SQUARE: String = "village_square"
-const EDGE: String = "elderwood_edge"
+const SECRET: String = "secret_room"
 const SQUARE_FLOOR: Vector2 = Vector2(1500.0, 912.0)
-const BY_THE_WALL: Vector2 = Vector2(2728.0, 408.0)   ## In the air, by the Elderwood Edge's right wall.
-const OPEN_GROUND: Vector2 = Vector2(1078.0, 1108.0)
+const BY_THE_WALL: Vector2 = Vector2(1800.0, 300.0)   ## In the air, by the Secret Room's east wall.
+const OPEN_GROUND: Vector2 = Vector2(1000.0, 864.0)   ## On the Secret Room's floor, the room clear above it.
 const HIT_FROM: Vector2 = Vector2(80.0, -72.0)        ## A hit comes from this far right of his feet.
 const DASH_OFF_WALL: float = -150.0                   ## Dashing off a wall takes him at least this far (px).
 
@@ -35,7 +35,7 @@ func _dash_off_wall() -> void:
 	game.set("has_wall_jump", true)
 	rey.health.refill()
 	await frames(40)
-	go(EDGE, BY_THE_WALL)
+	go(SECRET, BY_THE_WALL)
 	Input.action_press("move_right")
 	await frames(38)
 	var was_sliding: bool = state() == &"WallSlide"
@@ -48,7 +48,7 @@ func _dash_off_wall() -> void:
 
 
 func _air_dash_back_on_landing() -> void:
-	put(EDGE, OPEN_GROUND)
+	put(SECRET, OPEN_GROUND)
 	await frames(30)
 	Input.action_press("jump")
 	await frames(8)

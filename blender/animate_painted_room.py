@@ -1,7 +1,7 @@
 """Builds a painted room as an animated Blender scene, from assets/art/<room>/.
 
 Run from the project folder, after build_painted_room.py:
-    blender -b --factory-startup --python blender/animate_painted_room.py -- --room elderwood_edge [--video] [--still]
+    blender -b --factory-startup --python blender/animate_painted_room.py -- --room <room> [--video] [--still]
 
 It saves blender/build/<room>.blend: open it in Blender, look through the camera (Numpad 0), switch
 to the Rendered view and press Space to play. --video also renders the loop, with the camera

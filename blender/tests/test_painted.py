@@ -32,8 +32,6 @@ def view_of(room: PaintedRoom) -> RoomView:
     return RoomView(float(grid.width), float(grid.height))
 
 
-# Where a painting ends above the room's bottom, its dark earth is mirrored this far (px) to fill it.
-MIRRORED_PX = {"elderwood_edge": 30}
 KNOWN_MOTIONS = {"spin", "pendulum", "bob", "flicker"}
 
 
@@ -108,7 +106,7 @@ class PlacementTests(unittest.TestCase):
             grid = load_room(PROJECT / "docs" / "maps" / "rooms", room.key)
             place = Placement.for_room(room, view_of(room))
             self.assertAlmostEqual(place.tiles(1000.0, room.path_y)[1], room.ground_row, delta=0.02)
-            column = 3 if room.key == "elderwood_edge" else grid.width // 2  # Its path steps down from the left.
+            column = grid.width // 2
             # Ground there, open above it (where a soldier or a save point may stand).
             self.assertEqual((grid.rows[room.ground_row][column], grid.is_ground(column, room.ground_row - 1)),
                              ("#", False), room.key)
@@ -119,7 +117,7 @@ class PlacementTests(unittest.TestCase):
             place = Placement.for_room(room, view)
             shown = room.size[1] * place.scale - place.top
             self.assertGreaterEqual(place.top, 0.0, room.key)
-            self.assertGreaterEqual(shown, view.height * 48.0 - MIRRORED_PX.get(room.key, 1), room.key)
+            self.assertGreaterEqual(shown, view.height * 48.0 - 1, room.key)
 
     def test_a_layer_lines_up_when_the_camera_is_in_mid_room(self) -> None:
         place = Placement.for_room(HOME, VIEW)
@@ -214,10 +212,6 @@ class ManifestTests(unittest.TestCase):
 
     def test_a_room_with_neither_smoke_nor_river_hangs_its_pieces_behind_itself(self) -> None:
         self.assertEqual(painted_export._pieces_layer(replace(HOME, smokes=(), river=None)), ("gameplay", True))
-        props = self.manifests["elderwood_edge"]["props"]
-        self.assertTrue(all(prop["behind"] and prop["layer"] == "gameplay" for prop in props))
-        # Each is moved behind the last: the lantern has to come before its light.
-        self.assertEqual([prop["sprite"] for prop in props], ["lantern", "lamplight"])
 
     def test_indoors_the_pieces_hang_in_front_of_the_room(self) -> None:
         self.assertEqual(painted_export._pieces_layer(replace(HOME, indoors=True)), ("gameplay", False))
@@ -229,17 +223,6 @@ class ManifestTests(unittest.TestCase):
         colors = {emitter.get("color") for emitter in emitters}
         self.assertIn(painted_export.DUST, colors)
         self.assertNotIn("#CFEFA0", colors)  # The fireflies' colour.
-
-    def test_waterfalls_scroll_with_the_forest_and_slide_inside_themselves(self) -> None:
-        layers = {layer["name"]: layer for layer in self.manifests["elderwood_edge"]["layers"]}
-        for name in ("fall", "fall_1"):
-            move = layers[name]["motion"]
-            self.assertEqual((move["kind"], layers[name]["scroll"]), ("fall", FOREST_SCROLL))
-            self.assertLess(move["top"], move["bottom"])
-        edge = ROOMS["elderwood_edge"]
-        place = Placement.for_room(edge, view_of(edge))
-        top = place.point(0.0, edge.falls[0].top_y)[1] + place.shift(FOREST_SCROLL)[1]
-        self.assertAlmostEqual(layers["fall"]["motion"]["top"], top, places=1)
 
     def test_waterfalls_start_over_within_the_loop(self) -> None:
         shader = (PROJECT / "assets" / "shaders" / "painted_fall.gdshader").read_text(encoding="utf-8")

@@ -20,14 +20,6 @@ const EDGE_UNDER_Z: int = -40   ## The layers that move with the gameplay (in fr
 								## the top and bottom under every room's own art: a room above or below covers
 								## it with its own (drawn over it, the Main House Hall's floor showed across the
 								## Vault's ceiling).
-const SEAM_WIDTH: float = 240.0   ## How far (px) a painting carries on past its edge into the next room...
-const SEAM_INSET: float = 18.0    ## ...mirrored, leaving out its last this many px: a painting's edge is
-								  ## often dark, and mirrored it would make a dark stripe.
-const SEAM_BACK_Z: int = -2       ## The carried-on strips are drawn over the next room's layers: behind Rey...
-const SEAM_FRONT_Z: int = 60      ## ...or, for layers in front of him, in front of the next room's.
-const SEAM_GROUND_Z: int = 59     ## Below the ground line (where the room's front layers start), the
-								  ## strips of its other layers are drawn over the next room's front layers too.
-const SEAM_SHADER: Shader = preload("res://assets/shaders/seam_fade.gdshader")
 const BACKGROUND_SHADER: Shader = preload("res://assets/shaders/room_background.gdshader")
 const BACKGROUND_GLOW_SHADER: Shader = preload("res://assets/shaders/room_background_add.gdshader")
 const HAIRLINE: float = 1.0   ## px: a "band" this narrow is a clean cut.
@@ -37,11 +29,6 @@ const SKY_LAYER: StringName = &"Sky"   ## The farthest background, which never f
 const FOREST_LAYER: StringName = &"Forest"   ## The far forest, which a room can share with the one beside it.
 const GLOW_INTENSITY: float = 1.1
 const GLOW_THRESHOLD: float = 1.0  ## Only what is brighter than white blooms: the boosted glow images.
-## How far (px) a room's painting is drawn above its floor. These paintings put the floor line on the
-## far edge of their path, so Rey seemed to float behind it; lifted, his feet land on its middle. Only
-## the layers that move with the gameplay are lifted: the floor, ledges, doors and enemies stay where
-## they are, and so do the far backgrounds, which line up with the next room's.
-const PATH_LIFT: Dictionary = {&"elderwood_edge": 7.0}   ## (The night rooms' are in their pictures.)
 
 func _ready() -> void:
 	_place_layers()
@@ -67,11 +54,8 @@ func set_background_alpha(alpha: float) -> void:
 ## lined up, so the same on both sides) is cut cleanly at the edge instead: each room draws it in
 ## its own stretch only, so it is never drawn twice (which would thicken its mist) nor over the
 ## other room's sails and lights.
-## Beside a room painted apart from it (cuts_left, cuts_right: a night picture beside an older
-## painting), all of them, the sky too, are cut cleanly at the edge: blended, the older painting's
-## paler forest showed as a box over the night.
 func set_background_bands(band: float, has_left: bool, has_right: bool, shares_left: bool = false,
-		shares_right: bool = false, cuts_left: bool = false, cuts_right: bool = false) -> void:
+		shares_right: bool = false) -> void:
 	var left: float = global_position.x
 	var right: float = left + float((get_parent().get_meta("size_tiles", Vector2i.ZERO) as Vector2i).x) * TILE_SIZE
 	for layer: Parallax2D in _layers():
@@ -80,11 +64,11 @@ func set_background_bands(band: float, has_left: bool, has_right: bool, shares_l
 		var is_forest: bool = layer.name == FOREST_LAYER
 		var settings: Dictionary = WHOLE.duplicate()
 		if has_left:
-			var width: float = HAIRLINE if cuts_left or (shares_left and is_forest) else band
+			var width: float = HAIRLINE if shares_left and is_forest else band
 			settings[&"fade_in_from"] = left - width / 2.0
 			settings[&"fade_in_to"] = left + width / 2.0
-		if has_right and (layer.name != SKY_LAYER or cuts_right):
-			var width: float = HAIRLINE if cuts_right or (shares_right and is_forest) else band
+		if has_right and layer.name != SKY_LAYER:
+			var width: float = HAIRLINE if shares_right and is_forest else band
 			settings[&"fade_out_from"] = right - width / 2.0
 			settings[&"fade_out_to"] = right + width / 2.0
 		for item: Node in layer.find_children("*", "CanvasItem", true, false):
@@ -145,95 +129,16 @@ static func make_glow() -> WorldEnvironment:
 
 
 ## A Parallax2D sits at scroll_offset + camera_top_left * (1 - scroll), relative to this node. This
-## offset puts each image's corner on the room's corner when the camera's top-left is there (the
-## layers that move with the gameplay, the room's PATH_LIFT higher).
+## offset puts each image's corner on the room's corner when the camera's top-left is there.
 func _place_layers() -> void:
-	var lift: float = _lift()
 	for layer: Parallax2D in _layers():
 		layer.scroll_offset = -global_position * (Vector2.ONE - layer.scroll_scale)
-		if layer.scroll_scale == Vector2.ONE:
-			layer.scroll_offset.y -= lift
-
-
-## How far (px) this room's layers that move with the gameplay are drawn above its floor (PATH_LIFT).
-func _lift() -> float:
-	return float(PATH_LIFT.get(StringName(str(get_parent().get_meta(&"room_key", ""))), 0.0))
-
-
-## Carries the room's paintings (its layers that move with the gameplay and reach its right edge) on
-## past that edge, mirrored and fading out, over the room to its right: the two paintings blend there
-## instead of meeting in a straight line. The world calls it for rooms with a room to their right.
-## A room whose painting goes on in the next room's as painted (the night pictures, cut so the next
-## one shows what this one leaves off: "joins_as_painted" in its layers.json) gets none: a mirrored
-## strip of its edge would lay a ghost copy of whatever stands there over the next room's start.
-func add_right_seam(room_width: float) -> void:
-	if bool(get_parent().get_meta(&"joins_as_painted", false)):
-		return
-	var ground_top: float = _ground_top(room_width)
-	for layer: Parallax2D in _layers():
-		if layer.scroll_scale != Vector2.ONE:
-			continue
-		for child: Node in layer.get_children():
-			var picture: Sprite2D = child as Sprite2D
-			if picture == null or picture.texture == null or picture.region_enabled or picture.material is CanvasItemMaterial:
-				continue
-			var size: Vector2 = picture.texture.get_size()
-			var right: float = picture.position.x + size.x * picture.scale.x
-			if picture.position.x > EDGE_TOLERANCE or right < room_width - EDGE_TOLERANCE:
-				continue   # Only a picture of the whole room (not a lamp's glow near its edge).
-			if layer.z_index >= 0:
-				layer.add_child(_seam_strip(picture, 0.0, size.y, SEAM_FRONT_Z))
-				continue
-			# Behind Rey above the ground line; below it, over the next room's ground in front, which
-			# would otherwise start in a straight line where this room's ground is see-through.
-			var ground_row: float = clampf((ground_top - picture.position.y) / picture.scale.y, 0.0, size.y)
-			for part: Array in [[0.0, ground_row, SEAM_BACK_Z], [ground_row, size.y, SEAM_GROUND_Z]]:
-				if float(part[1]) > float(part[0]):
-					layer.add_child(_seam_strip(picture, float(part[0]), float(part[1]), int(part[2])))
-
-
-## Where the room's front layers that rise from below start (its ground line, px from its top).
-func _ground_top(room_width: float) -> float:
-	var top: float = INF
-	for layer: Parallax2D in _layers():
-		if layer.z_index < 0 or layer.scroll_scale != Vector2.ONE:
-			continue
-		for child: Node in layer.get_children():
-			var picture: Sprite2D = child as Sprite2D
-			if picture == null or picture.texture == null or picture.region_enabled:
-				continue
-			var right: float = picture.position.x + picture.texture.get_size().x * picture.scale.x
-			if picture.position.y > EDGE_TOLERANCE and picture.position.x <= EDGE_TOLERANCE \
-					and right >= room_width - EDGE_TOLERANCE:
-				top = minf(top, picture.position.y)
-	return top
-
-
-## A strip of a picture's rows from first_row to end_row (texture px), mirrored past its right edge.
-func _seam_strip(picture: Sprite2D, first_row: float, end_row: float, z: int) -> Sprite2D:
-	var size: Vector2 = picture.texture.get_size()
-	var skipped: float = SEAM_INSET / picture.scale.x
-	var columns: float = minf(SEAM_WIDTH / picture.scale.x, size.x - skipped)
-	var from_x: float = size.x - skipped   # The strip mirrors the painting from here leftwards...
-	var strip: Sprite2D = _copy(picture, Rect2(from_x - columns, first_row, columns, end_row - first_row))
-	strip.name = "Seam"
-	strip.scale = Vector2(-picture.scale.x, picture.scale.y)   # ...from the room's right edge on.
-	strip.position = Vector2(picture.position.x + (size.x + columns) * picture.scale.x,
-			picture.position.y + first_row * picture.scale.y)
-	strip.z_as_relative = false
-	strip.z_index = z
-	var fade: ShaderMaterial = ShaderMaterial.new()
-	fade.shader = SEAM_SHADER
-	fade.set_shader_parameter("width", columns)
-	strip.material = fade
-	return strip
 
 
 ## Mirrored edges, so a layer never ends in mid-view: every picture is carried on a little above
 ## and below, and each background's picture a whole width to each side.
 func _add_edges() -> void:
 	var room_size: Vector2 = Vector2(get_parent().get_meta("size_tiles", Vector2i.ZERO) as Vector2i) * TILE_SIZE
-	var lift: float = _lift()
 	for layer: Parallax2D in _layers():
 		var pictures: Array[Sprite2D] = []
 		for child: Node in layer.get_children():
@@ -255,13 +160,12 @@ func _add_edges() -> void:
 				layer.add_child(copy)
 				copies.append(copy)
 			for each: Sprite2D in copies:
-				_add_vertical_edges(layer, each, room_size.y, lift if layer.scroll_scale == Vector2.ONE else 0.0)
+				_add_vertical_edges(layer, each, room_size.y)
 
 
 ## Mirrored strips above and below a picture that reaches the room's top or bottom edge. A layer that
-## moves with the gameplay draws them under every room's own art (EDGE_UNDER_Z), but for the rows its
-## lift leaves bare at the room's bottom: inside the room, those stay with their layer.
-func _add_vertical_edges(layer: Parallax2D, picture: Sprite2D, room_height: float, lift: float) -> void:
+## moves with the gameplay draws them under every room's own art (EDGE_UNDER_Z).
+func _add_vertical_edges(layer: Parallax2D, picture: Sprite2D, room_height: float) -> void:
 	var size: Vector2 = picture.texture.get_size() if not picture.region_enabled else picture.region_rect.size
 	var bottom: float = picture.position.y + size.y * picture.scale.y
 	for is_top: bool in [true, false]:
@@ -272,8 +176,6 @@ func _add_vertical_edges(layer: Parallax2D, picture: Sprite2D, room_height: floa
 		if layer.scroll_scale == Vector2.ONE:
 			strip.z_as_relative = false
 			strip.z_index = EDGE_UNDER_Z
-			if not is_top and lift > 0.0:
-				layer.add_child(_mirrored_rows(picture, size, lift, false))
 		layer.add_child(strip)
 
 

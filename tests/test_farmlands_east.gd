@@ -4,7 +4,12 @@ extends "res://tests/game_test.gd"
 ## mushrooms up the great tree, a rock and two bushes) holds Rey; the mushrooms make a stair up the
 ## tree: jumping from cap to cap, he gets from the path to the highest; its three moss beetles start on the path,
 ## far enough apart, each with all of its reach inside the room; and he walks out both ways, onto the
-## Farmlands' floor and the Main House's.
+## Farmlands' floor and the Main House's. Its painting is whole up to the Main House: the two pictures
+## split one great tree between them (a lamp post either side), so along the join, all down the trunk,
+## both rooms' paintings are solid (first cut off before its lamp post, the room had lost half of the tree).
+## The mushroom tree's foot (its roots and the moss, plants and rocks between them) is all in the
+## painting's front layer, with the trunk: half of it in the far layer, it came apart from the tree
+## as the layers slid.
 
 const FIELD: String = "farmlands_east"
 const FARM: String = "farmlands"
@@ -30,6 +35,10 @@ const SETTLE: int = 30                ## Frames to land.
 const DROP: float = 40.0              ## Rey is put this far (px) over where he stands, and falls onto it.
 const WALK: int = 60 * 6              ## Frames he may take to walk out of the room.
 const NEAR: float = 1.5               ## px: feet this close to a line stand on it.
+const TRUNK_ROWS: Vector2i = Vector2i(300, 700)     ## Down the great tree's trunk at the join (px from the top),
+const SOLID_SHARE: float = 0.9                      ## ...this share of each painting's edge must be solid.
+const TREE_FOOT: Rect2i = Rect2i(820, 750, 380, 125)  ## The mushroom tree's foot, between its roots (px)...
+const FOOT_SHARE: float = 0.98                       ## ...this share of it solid in the front layer.
 
 
 func run() -> void:
@@ -37,11 +46,39 @@ func run() -> void:
 	await frames(SETTLE)
 	check(rey.is_on_floor() and absf(spot(FIELD).y - FLOOR_LINE) < NEAR, "Rey stands on the middle of the Farmlands East's path")
 	check_night_layers(FIELD)
+	_check_tree_across_join()
+	_check_tree_foot()
 	await check_ledges(FIELD, "every platform on the painting holds him")
 	await _up_the_mushrooms()
 	_check_bugs()
 	await _walk_out(WEST_START, "move_left", FARM, "walking west, he gets onto the Farmlands' floor")
 	await _walk_out(EAST_START, "move_right", HOUSE, "walking east, he gets onto the Main House's floor")
+
+
+## The great tree carries on across the join: down its trunk, the Farmlands East's painting is solid
+## along its east edge and the Main House's along its west edge.
+func _check_tree_across_join() -> void:
+	var field: float = _solid_share(FIELD, true)
+	var house: float = _solid_share(HOUSE, false)
+	check(field >= SOLID_SHARE and house >= SOLID_SHARE,
+			"its painting runs whole to the Main House's: the great tree carries on across the join (solid %d%% | %d%%)"
+			% [roundi(field * 100.0), roundi(house * 100.0)])
+
+
+## The mushroom tree's foot is solid in the painting's front layer, the layer the trunk is in.
+func _check_tree_foot() -> void:
+	var share: float = solid_share(FIELD, TREE_FOOT)
+	check(share >= FOOT_SHARE, "the mushroom tree's foot is in the front layer with its trunk, so it never comes apart (solid %d%%)"
+			% roundi(share * 100.0))
+
+
+## How much of a room's painting is solid down the trunk's rows, along its east (or west) edge: 0 to 1.
+func _solid_share(key: String, is_east: bool) -> float:
+	var image: Image = painting(key)
+	if image == null:
+		return 0.0
+	var column: int = image.get_width() - 1 if is_east else 0
+	return solid_share(key, Rect2i(column, TRUNK_ROWS.x, 1, TRUNK_ROWS.y - TRUNK_ROWS.x))
 
 
 ## From the path under the lowest mushroom, jumping (steered left to the next cap above him), he gets

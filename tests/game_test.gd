@@ -158,6 +158,8 @@ const REY_HALF_WIDTH: float = 48.0     ## Half Rey's body width (px): on a slope
 const NIGHT_LAYERS: Dictionary = {&"Sky": 0.86, &"Forest": 0.92, &"Gameplay": 1.0}   ## Night painting: layer, scroll.
 const WINDOW_LAYERS: Dictionary = {&"Sky": 0.86, &"Gameplay": 1.0}   ## Indoors: the night through the windows, the room.
 const ROOM_LAYER: Dictionary = {&"Gameplay": 1.0}                    ## Indoors without a window: the room alone.
+const PAINTING: String = "Art/Gameplay/Gameplay0"   ## A painted room's layer in front, as big as the room...
+const SOLID_ALPHA: float = 0.5         ## ...where a pixel more opaque than this is solid.
 
 
 ## A night painting's three layers scroll as painted, and the one with the path is drawn where it is
@@ -242,6 +244,34 @@ func _highest_under(points: Array[Vector2], x: float) -> float:
 		for at: float in ([left, right] if left <= right else []):
 			top = minf(top, lerpf(from.y, to.y, (at - from.x) / (to.x - from.x)))
 	return top
+
+
+## The image of a painted room's layer in front (null if it has none).
+func painting(key: String) -> Image:
+	var picture: Sprite2D = room(key).get_node_or_null(PAINTING) as Sprite2D
+	if picture == null or picture.texture == null:
+		return null
+	var image: Image = picture.texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	if image.is_compressed():
+		image.decompress()
+	return image
+
+
+## How much of a stretch (px, from the room's top-left) of a painted room's layer in front is solid:
+## 0 to 1. The part of the stretch outside the painting counts as not solid.
+func solid_share(key: String, area: Rect2i) -> float:
+	var image: Image = painting(key)
+	if image == null or area.get_area() == 0:
+		return 0.0
+	var inside: Rect2i = area.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	var solid: int = 0
+	for row: int in range(inside.position.y, inside.end.y):
+		for column: int in range(inside.position.x, inside.end.x):
+			if image.get_pixel(column, row).a > SOLID_ALPHA:
+				solid += 1
+	return float(solid) / float(area.get_area())
 
 
 ## Holds an action until is_done says so, or for at most limit frames, then lets it go. With

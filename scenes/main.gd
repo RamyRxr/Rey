@@ -201,11 +201,8 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 		elif other.position.x >= rect.end.x - 1.0:
 			sides["right"] = side
 	if art != null:
-		if sides["right"] != "":
-			art.add_right_seam(rect.size.x)   # Its painting blends into the next room's.
 		art.set_background_bands(BACKGROUND_BAND, sides["left"] != "", sides["right"] != "",
-				_share_forest(key, sides["left"]), _share_forest(key, sides["right"]),
-				_is_painted_apart(key, sides["left"]), _is_painted_apart(key, sides["right"]))
+				_share_forest(key, sides["left"]), _share_forest(key, sides["right"]))
 	return room
 
 
@@ -289,15 +286,6 @@ func _share_forest(key: String, other: String) -> bool:
 	if other == "" or not _layout.has(other):
 		return false
 	return str(_layout[key].get("background_from", "")) == other or str(_layout[other].get("background_from", "")) == key
-
-
-## True if the room beside it is painted apart from it: one is a night picture that goes on in the
-## next room's as painted ("joins_as_painted"), the other an older painting. Their backgrounds meet
-## in a clean cut instead of blending (the older one's paler forest showed as a box over the night).
-func _is_painted_apart(key: String, other: String) -> bool:
-	if other == "" or not _layout.has(other):
-		return false
-	return bool(_layout[key]["joins_as_painted"]) != bool(_layout[other]["joins_as_painted"])
 
 
 ## The enemies Rey has killed, which stay dead until he dies.
@@ -407,8 +395,7 @@ func _read_layout() -> Dictionary:
 		var rect: Array = room["rect"]
 		layout[key] = {"scene": str(room["scene"]), "neighbours": room["neighbours"], "sides": room.get("sides", []),
 				"rect": Rect2(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3])),
-				"background_from": str(room.get("background_from", "")),
-				"joins_as_painted": bool(room.get("joins_as_painted", false))}
+				"background_from": str(room.get("background_from", ""))}
 	return layout
 
 

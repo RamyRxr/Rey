@@ -1,11 +1,11 @@
 extends "res://tests/game_test.gd"
 ## The whole way through the demo's map can be walked: holding right from Rey's start, jumping only
 ## when he is blocked, he goes through every room side by side (Rey's Home, Village Lane, Village
-## Square, Farmlands, Farmlands East, Main House with Kobo beaten, Elderwood Edge) to the end, never
-## falling out of the world nor getting stuck.
+## Square, Farmlands, Farmlands East, Main House with Kobo beaten) to the end, never falling out of
+## the world nor getting stuck.
 
 const ROUTE: PackedStringArray = ["reys_home", "village_lane", "village_square", "farmlands", "farmlands_east",
-		"main_house", "elderwood_edge"]
+		"main_house"]
 const LONGEST: int = 60 * 90       ## Frames he may take (it takes about 2000).
 const BLOCKED: int = 12            ## Frames without moving across before he jumps...
 const JUMP_HELD: int = 28          ## ...holding jump this long.

@@ -1,5 +1,5 @@
 {
-	"room": "main_house", "painted": true, "joins_as_painted": true, "pixels_per_tile": 48, "room_tiles": [69, 23], "screen_tiles": [40, 22.5],
+	"room": "main_house", "painted": true, "pixels_per_tile": 48, "room_tiles": [69, 23], "screen_tiles": [40, 22.5],
 	"sprites": {},
 	"layers": [
 		{"name": "sky", "scroll": 0.86, "size": [3312, 1104], "color": [{"file": "sky_0.webp", "x": -97.44, "y": -1.68}]},

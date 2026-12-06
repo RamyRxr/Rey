@@ -1,6 +1,6 @@
 ; 8 Vault
 ; The cellar under the main house: Rey drops in through the trapdoor and the ladder is broken, so the only way on is the secret door (Kobo's key); the shaft from the hall's trapdoor is columns 29-33, over the painted hatch
-; size: 40 x 23 tiles (1 x 1.02 screens), world position: x 156, y 133 (tiles)
+; size: 40 x 23 tiles (1 x 1.02 screens), world position: x 162, y 133 (tiles)
 ; platforms (the tall shelf and one of its shelves, the crates, sacks, table, wall shelf, a barrel, a crate, the barrels by the far wall): "ledges" in assets/art/vault/layers.json; none reaches back up to the trapdoor
 ; the secret door is at columns 1-5, rows 13-16, on the left wall: it leads to the secret room (world.json, "doors")
 ; tile legend: docs/GDD.md, section 12

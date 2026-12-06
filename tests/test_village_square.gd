@@ -4,7 +4,9 @@ extends "res://tests/game_test.gd"
 ## and roof ridge, the crystal's pedestal, the hall's tables and barrels, its balcony, roof, chimney
 ## and porch roof, and the watchtower's balcony) holds Rey; the save point is at the painted
 ## crystal; a double jump takes him from the hall's long table up onto its balcony; and he walks out
-## both ways, onto Village Lane's floor and the Farmlands'.
+## both ways, onto Village Lane's floor and the Farmlands'. Nothing hangs in its sky at its west edge:
+## the picture's branches there, from a tree off its edge that no room shows, hung from nothing at the
+## join with the Lane, so they were taken out of the painting.
 
 const SQUARE: String = "village_square"
 const LANE: String = "village_lane"
@@ -25,6 +27,8 @@ const SETTLE: int = 30                ## Frames to land.
 const DROP: float = 40.0              ## Rey is put this far (px) over where he stands, and falls onto it.
 const WALK: int = 60 * 6              ## Frames he may take to walk out of the room.
 const NEAR: float = 1.5               ## px: feet this close to a line stand on it.
+const WEST_SKY: Rect2i = Rect2i(0, 0, 560, 380)   ## The sky at its top-left, where the branches hung (px)...
+const CLEAR_SHARE: float = 0.01                  ## ...at most this share of it solid in the painting's front layer.
 
 
 func run() -> void:
@@ -32,11 +36,22 @@ func run() -> void:
 	await frames(SETTLE)
 	check(rey.is_on_floor() and absf(spot(SQUARE).y - FLOOR_LINE) < NEAR, "Rey stands on the middle of the Square's path")
 	check_night_layers(SQUARE)
+	_check_west_sky()
 	await check_ledges(SQUARE, "every platform on the painting holds him")
 	_check_save_point()
 	await _onto_the_balcony()
 	await _walk_out(WEST_START, "move_left", LANE, "walking west, he gets onto Village Lane's floor")
 	await _walk_out(EAST_START, "move_right", FARM, "walking east, he gets onto the Farmlands' floor")
+
+
+## The sky at its top-left is clear in the painting's front layer: no branches hang there.
+func _check_west_sky() -> void:
+	if painting(SQUARE) == null:
+		check(false, "the Square has a painting in front, to look at its sky")
+		return
+	var share: float = solid_share(SQUARE, WEST_SKY)
+	check(share <= CLEAR_SHARE, "no branches hang in its sky at its west edge, from a tree no room shows (solid %d%%)"
+			% roundi(share * 100.0))
 
 
 ## The save point's marker stands on the path where the crystal is painted.

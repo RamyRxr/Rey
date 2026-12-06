@@ -1,7 +1,7 @@
 """Cuts the painting of a room into moving layers for Godot.
 
 Run from the project folder:
-    blender -b --factory-startup --python blender/build_painted_room.py -- --room elderwood_edge
+    blender -b --factory-startup --python blender/build_painted_room.py -- --room <room>
 
 It reads blender/paintings/<room>.png and writes the layers, the moving sprites, the motion maps and
 layers.json into assets/art/<room>/, which scripts/tools/room_builder.gd turns into the room.

@@ -73,309 +73,294 @@ custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_7afuj")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dct7q"]
-size = Vector2(48, 240)
+size = Vector2(48, 912)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_n4qd3"]
-size = Vector2(48, 240)
-
-[node name="MainHouse" type="Node2D" unique_id=1603236901]
+[node name="MainHouse" type="Node2D" unique_id=107558911]
 metadata/room_key = "main_house"
 metadata/size_tiles = Vector2i(69, 23)
-metadata/world_tiles = Vector2i(140, 55)
+metadata/world_tiles = Vector2i(146, 55)
 metadata/camera_limits = Rect2i(0, 0, 3312, 1104)
 metadata/is_painted = true
-metadata/joins_as_painted = true
 
-[node name="Art" type="Node2D" parent="." unique_id=1016252469]
+[node name="Art" type="Node2D" parent="." unique_id=1853219855]
 script = ExtResource("1_pw3u0")
 
-[node name="Sky" type="Parallax2D" parent="Art" unique_id=395798952]
+[node name="Sky" type="Parallax2D" parent="Art" unique_id=785001852]
 z_index = -30
 scroll_scale = Vector2(0.86, 0.86)
 
-[node name="Sky0" type="Sprite2D" parent="Art/Sky" unique_id=1937272202]
+[node name="Sky0" type="Sprite2D" parent="Art/Sky" unique_id=564032975]
 position = Vector2(-97.44, -1.68)
 texture = ExtResource("2_wbniv")
 centered = false
 
-[node name="Forest" type="Parallax2D" parent="Art" unique_id=1404708314]
+[node name="Forest" type="Parallax2D" parent="Art" unique_id=1120068138]
 z_index = -29
 scroll_scale = Vector2(0.92, 0.92)
 
-[node name="Forest0" type="Sprite2D" parent="Art/Forest" unique_id=2119786594]
+[node name="Forest0" type="Sprite2D" parent="Art/Forest" unique_id=588325776]
 position = Vector2(-55.68, -0.96)
 texture = ExtResource("3_lf4n2")
 centered = false
 
-[node name="Gameplay" type="Parallax2D" parent="Art" unique_id=879545927]
+[node name="Gameplay" type="Parallax2D" parent="Art" unique_id=1790901053]
 z_index = -28
 
-[node name="Gameplay0" type="Sprite2D" parent="Art/Gameplay" unique_id=1523439391]
+[node name="Gameplay0" type="Sprite2D" parent="Art/Gameplay" unique_id=1848157244]
 texture = ExtResource("4_ui7oj")
 centered = false
 
-[node name="Terrain" type="TileMapLayer" parent="." unique_id=731104984]
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=1753481984]
 visible = false
 modulate = Color(1, 1, 1, 0.4)
-tile_map_data = PackedByteArray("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")
+tile_map_data = PackedByteArray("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")
 tile_set = SubResource("TileSet_1gonv")
 
-[node name="Ledges" type="StaticBody2D" parent="." unique_id=392238124]
+[node name="Ledges" type="StaticBody2D" parent="." unique_id=716738784]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Ledge0" type="CollisionPolygon2D" parent="Ledges" unique_id=188922426]
+[node name="Ledge0" type="CollisionPolygon2D" parent="Ledges" unique_id=922072340]
 polygon = PackedVector2Array(283.2, 669.6, 312, 672, 312, 686, 283.2, 683.6)
 one_way_collision = true
 
-[node name="Ledge1" type="CollisionPolygon2D" parent="Ledges" unique_id=1143319479]
+[node name="Ledge1" type="CollisionPolygon2D" parent="Ledges" unique_id=1755559693]
 polygon = PackedVector2Array(312, 672, 338.40002, 691.19995, 338.40002, 705.19995, 312, 686)
 one_way_collision = true
 
-[node name="Ledge2" type="CollisionPolygon2D" parent="Ledges" unique_id=180539223]
+[node name="Ledge2" type="CollisionPolygon2D" parent="Ledges" unique_id=210789379]
 polygon = PackedVector2Array(338.40002, 691.19995, 374.40002, 696, 374.40002, 710, 338.40002, 705.19995)
 one_way_collision = true
 
-[node name="Ledge3" type="CollisionPolygon2D" parent="Ledges" unique_id=263357503]
+[node name="Ledge3" type="CollisionPolygon2D" parent="Ledges" unique_id=1149761195]
 polygon = PackedVector2Array(374.40002, 696, 393.59998, 712.80005, 393.59998, 726.80005, 374.40002, 710)
 one_way_collision = true
 
-[node name="Ledge4" type="CollisionPolygon2D" parent="Ledges" unique_id=1806752126]
+[node name="Ledge4" type="CollisionPolygon2D" parent="Ledges" unique_id=2029557768]
 polygon = PackedVector2Array(206.40001, 509.76, 379.2, 501.59998, 379.2, 515.6, 206.40001, 523.76)
 one_way_collision = true
 
-[node name="Ledge5" type="CollisionPolygon2D" parent="Ledges" unique_id=625937188]
+[node name="Ledge5" type="CollisionPolygon2D" parent="Ledges" unique_id=1734545917]
 polygon = PackedVector2Array(638.4, 544.80005, 672, 535.19995, 672, 549.19995, 638.4, 558.80005)
 one_way_collision = true
 
-[node name="Ledge6" type="CollisionPolygon2D" parent="Ledges" unique_id=596828667]
+[node name="Ledge6" type="CollisionPolygon2D" parent="Ledges" unique_id=1470510435]
 polygon = PackedVector2Array(672, 535.19995, 720, 523.19995, 720, 537.19995, 672, 549.19995)
 one_way_collision = true
 
-[node name="Ledge7" type="CollisionPolygon2D" parent="Ledges" unique_id=557343484]
+[node name="Ledge7" type="CollisionPolygon2D" parent="Ledges" unique_id=1048870915]
 polygon = PackedVector2Array(720, 523.19995, 768, 520.80005, 768, 534.80005, 720, 537.19995)
 one_way_collision = true
 
-[node name="Ledge8" type="CollisionPolygon2D" parent="Ledges" unique_id=1638498568]
+[node name="Ledge8" type="CollisionPolygon2D" parent="Ledges" unique_id=1973807079]
 polygon = PackedVector2Array(768, 520.80005, 816, 524.64, 816, 538.64, 768, 534.80005)
 one_way_collision = true
 
-[node name="Ledge9" type="CollisionPolygon2D" parent="Ledges" unique_id=1686084068]
+[node name="Ledge9" type="CollisionPolygon2D" parent="Ledges" unique_id=311895774]
 polygon = PackedVector2Array(816, 524.64, 840, 532.80005, 840, 546.80005, 816, 538.64)
 one_way_collision = true
 
-[node name="Ledge10" type="CollisionPolygon2D" parent="Ledges" unique_id=690968226]
+[node name="Ledge10" type="CollisionPolygon2D" parent="Ledges" unique_id=1298652807]
 polygon = PackedVector2Array(840, 532.80005, 864, 549.6, 864, 563.6, 840, 546.80005)
 one_way_collision = true
 
-[node name="Ledge11" type="CollisionPolygon2D" parent="Ledges" unique_id=1348049862]
+[node name="Ledge11" type="CollisionPolygon2D" parent="Ledges" unique_id=297946172]
 polygon = PackedVector2Array(864, 549.6, 888, 564, 888, 578, 864, 563.6)
 one_way_collision = true
 
-[node name="Ledge12" type="CollisionPolygon2D" parent="Ledges" unique_id=669232991]
+[node name="Ledge12" type="CollisionPolygon2D" parent="Ledges" unique_id=1587458158]
 polygon = PackedVector2Array(888, 564, 926.39996, 557.76, 926.39996, 571.76, 888, 578)
 one_way_collision = true
 
-[node name="Ledge13" type="CollisionPolygon2D" parent="Ledges" unique_id=298792721]
+[node name="Ledge13" type="CollisionPolygon2D" parent="Ledges" unique_id=1182530347]
 polygon = PackedVector2Array(955.19995, 741.6, 984, 720, 984, 734, 955.19995, 755.6)
 one_way_collision = true
 
-[node name="Ledge14" type="CollisionPolygon2D" parent="Ledges" unique_id=126912397]
+[node name="Ledge14" type="CollisionPolygon2D" parent="Ledges" unique_id=2066104372]
 polygon = PackedVector2Array(984, 720, 1008, 700.80005, 1008, 714.80005, 984, 734)
 one_way_collision = true
 
-[node name="Ledge15" type="CollisionPolygon2D" parent="Ledges" unique_id=453604368]
+[node name="Ledge15" type="CollisionPolygon2D" parent="Ledges" unique_id=544363046]
 polygon = PackedVector2Array(1008, 700.80005, 1032, 690.24, 1032, 704.24, 1008, 714.80005)
 one_way_collision = true
 
-[node name="Ledge16" type="CollisionPolygon2D" parent="Ledges" unique_id=1334327811]
+[node name="Ledge16" type="CollisionPolygon2D" parent="Ledges" unique_id=115104042]
 polygon = PackedVector2Array(1032, 690.24, 1056, 692.16003, 1056, 706.16003, 1032, 704.24)
 one_way_collision = true
 
-[node name="Ledge17" type="CollisionPolygon2D" parent="Ledges" unique_id=1594702830]
+[node name="Ledge17" type="CollisionPolygon2D" parent="Ledges" unique_id=405359185]
 polygon = PackedVector2Array(1056, 692.16003, 1084.8, 710.4, 1084.8, 724.4, 1056, 706.16003)
 one_way_collision = true
 
-[node name="Ledge18" type="CollisionPolygon2D" parent="Ledges" unique_id=739961722]
+[node name="Ledge18" type="CollisionPolygon2D" parent="Ledges" unique_id=277871054]
 polygon = PackedVector2Array(1137.6001, 739.19995, 1200, 748.80005, 1200, 762.80005, 1137.6001, 753.19995)
 one_way_collision = true
 
-[node name="Ledge19" type="CollisionPolygon2D" parent="Ledges" unique_id=416979708]
+[node name="Ledge19" type="CollisionPolygon2D" parent="Ledges" unique_id=1578952475]
 polygon = PackedVector2Array(1200, 748.80005, 1272, 768, 1272, 782, 1200, 762.80005)
 one_way_collision = true
 
-[node name="Ledge20" type="CollisionPolygon2D" parent="Ledges" unique_id=489138247]
+[node name="Ledge20" type="CollisionPolygon2D" parent="Ledges" unique_id=1015943614]
 polygon = PackedVector2Array(1272, 768, 1344, 783.83997, 1344, 797.83997, 1272, 782)
 one_way_collision = true
 
-[node name="Ledge21" type="CollisionPolygon2D" parent="Ledges" unique_id=266225381]
+[node name="Ledge21" type="CollisionPolygon2D" parent="Ledges" unique_id=795344655]
 polygon = PackedVector2Array(1344, 783.83997, 1392, 811.19995, 1392, 825.19995, 1344, 797.83997)
 one_way_collision = true
 
-[node name="Ledge22" type="CollisionPolygon2D" parent="Ledges" unique_id=160290095]
+[node name="Ledge22" type="CollisionPolygon2D" parent="Ledges" unique_id=1609488462]
 polygon = PackedVector2Array(1593.6001, 777.60004, 1876.7999, 777.60004, 1876.7999, 791.60004, 1593.6001, 791.60004)
 one_way_collision = true
 
-[node name="Ledge23" type="CollisionPolygon2D" parent="Ledges" unique_id=1299427544]
+[node name="Ledge23" type="CollisionPolygon2D" parent="Ledges" unique_id=1340075473]
 polygon = PackedVector2Array(1603.2001, 544.80005, 1632, 541.44, 1632, 555.44, 1603.2001, 558.80005)
 one_way_collision = true
 
-[node name="Ledge24" type="CollisionPolygon2D" parent="Ledges" unique_id=1034269743]
+[node name="Ledge24" type="CollisionPolygon2D" parent="Ledges" unique_id=205299430]
 polygon = PackedVector2Array(1632, 541.44, 1680, 552, 1680, 566, 1632, 555.44)
 one_way_collision = true
 
-[node name="Ledge25" type="CollisionPolygon2D" parent="Ledges" unique_id=415427177]
+[node name="Ledge25" type="CollisionPolygon2D" parent="Ledges" unique_id=691474925]
 polygon = PackedVector2Array(1680, 552, 1728, 556.80005, 1728, 570.80005, 1680, 566)
 one_way_collision = true
 
-[node name="Ledge26" type="CollisionPolygon2D" parent="Ledges" unique_id=1545079694]
+[node name="Ledge26" type="CollisionPolygon2D" parent="Ledges" unique_id=1819929031]
 polygon = PackedVector2Array(1728, 556.80005, 1776, 559.68, 1776, 573.68, 1728, 570.80005)
 one_way_collision = true
 
-[node name="Ledge27" type="CollisionPolygon2D" parent="Ledges" unique_id=741499488]
+[node name="Ledge27" type="CollisionPolygon2D" parent="Ledges" unique_id=948046502]
 polygon = PackedVector2Array(1776, 559.68, 1824, 561.12, 1824, 575.12, 1776, 573.68)
 one_way_collision = true
 
-[node name="Ledge28" type="CollisionPolygon2D" parent="Ledges" unique_id=1477619204]
+[node name="Ledge28" type="CollisionPolygon2D" parent="Ledges" unique_id=257083483]
 polygon = PackedVector2Array(1824, 561.12, 1857.6001, 558.24, 1857.6001, 572.24, 1824, 575.12)
 one_way_collision = true
 
-[node name="Ledge29" type="CollisionPolygon2D" parent="Ledges" unique_id=734698217]
+[node name="Ledge29" type="CollisionPolygon2D" parent="Ledges" unique_id=776335883]
 polygon = PackedVector2Array(1891.2001, 806.39996, 2030.3999, 801.60004, 2030.3999, 815.60004, 1891.2001, 820.39996)
 one_way_collision = true
 
-[node name="Ledge30" type="CollisionPolygon2D" parent="Ledges" unique_id=365886778]
+[node name="Ledge30" type="CollisionPolygon2D" parent="Ledges" unique_id=1254824083]
 polygon = PackedVector2Array(2193.6, 643.19995, 2232, 637.44, 2232, 651.44, 2193.6, 657.19995)
 one_way_collision = true
 
-[node name="Ledge31" type="CollisionPolygon2D" parent="Ledges" unique_id=2048113348]
+[node name="Ledge31" type="CollisionPolygon2D" parent="Ledges" unique_id=507922498]
 polygon = PackedVector2Array(2232, 637.44, 2280, 641.76, 2280, 655.76, 2232, 651.44)
 one_way_collision = true
 
-[node name="Ledge32" type="CollisionPolygon2D" parent="Ledges" unique_id=1448672150]
+[node name="Ledge32" type="CollisionPolygon2D" parent="Ledges" unique_id=1836364562]
 polygon = PackedVector2Array(2280, 641.76, 2308.7998, 652.80005, 2308.7998, 666.80005, 2280, 655.76)
 one_way_collision = true
 
-[node name="Ledge33" type="CollisionPolygon2D" parent="Ledges" unique_id=1724569314]
+[node name="Ledge33" type="CollisionPolygon2D" parent="Ledges" unique_id=1023659112]
 polygon = PackedVector2Array(2272.7998, 808.80005, 2414.4, 806.39996, 2414.4, 820.39996, 2272.7998, 822.80005)
 one_way_collision = true
 
-[node name="Ledge34" type="CollisionPolygon2D" parent="Ledges" unique_id=1844174907]
+[node name="Ledge34" type="CollisionPolygon2D" parent="Ledges" unique_id=1324527513]
 polygon = PackedVector2Array(2284.7998, 556.80005, 3129.5999, 556.80005, 3129.5999, 570.80005, 2284.7998, 570.80005)
 one_way_collision = true
 
-[node name="Ledge35" type="CollisionPolygon2D" parent="Ledges" unique_id=90925550]
+[node name="Ledge35" type="CollisionPolygon2D" parent="Ledges" unique_id=217449678]
 polygon = PackedVector2Array(2457.6, 297.59998, 2496, 311.04, 2496, 325.04, 2457.6, 311.59998)
 one_way_collision = true
 
-[node name="Ledge36" type="CollisionPolygon2D" parent="Ledges" unique_id=335848406]
+[node name="Ledge36" type="CollisionPolygon2D" parent="Ledges" unique_id=1731233207]
 polygon = PackedVector2Array(2496, 311.04, 2544, 329.28, 2544, 343.28, 2496, 325.04)
 one_way_collision = true
 
-[node name="Ledge37" type="CollisionPolygon2D" parent="Ledges" unique_id=311082427]
+[node name="Ledge37" type="CollisionPolygon2D" parent="Ledges" unique_id=409921894]
 polygon = PackedVector2Array(2544, 329.28, 2592, 332.63998, 2592, 346.63998, 2544, 343.28)
 one_way_collision = true
 
-[node name="Ledge38" type="CollisionPolygon2D" parent="Ledges" unique_id=1744104120]
+[node name="Ledge38" type="CollisionPolygon2D" parent="Ledges" unique_id=943824780]
 polygon = PackedVector2Array(2592, 332.63998, 2640, 324.96, 2640, 338.96, 2592, 346.63998)
 one_way_collision = true
 
-[node name="Ledge39" type="CollisionPolygon2D" parent="Ledges" unique_id=244250291]
+[node name="Ledge39" type="CollisionPolygon2D" parent="Ledges" unique_id=1628890644]
 polygon = PackedVector2Array(2640, 324.96, 2688, 311.04, 2688, 325.04, 2640, 338.96)
 one_way_collision = true
 
-[node name="Ledge40" type="CollisionPolygon2D" parent="Ledges" unique_id=1409422736]
+[node name="Ledge40" type="CollisionPolygon2D" parent="Ledges" unique_id=370603712]
 polygon = PackedVector2Array(2688, 311.04, 2736, 294.24, 2736, 308.24, 2688, 325.04)
 one_way_collision = true
 
-[node name="Ledge41" type="CollisionPolygon2D" parent="Ledges" unique_id=203764610]
+[node name="Ledge41" type="CollisionPolygon2D" parent="Ledges" unique_id=1560860825]
 polygon = PackedVector2Array(2736, 294.24, 2784, 276, 2784, 290, 2736, 308.24)
 one_way_collision = true
 
-[node name="Ledge42" type="CollisionPolygon2D" parent="Ledges" unique_id=338899356]
+[node name="Ledge42" type="CollisionPolygon2D" parent="Ledges" unique_id=1113213968]
 polygon = PackedVector2Array(2784, 276, 2832, 250.08, 2832, 264.08002, 2784, 290)
 one_way_collision = true
 
-[node name="Ledge43" type="CollisionPolygon2D" parent="Ledges" unique_id=1179763578]
+[node name="Ledge43" type="CollisionPolygon2D" parent="Ledges" unique_id=1855608541]
 polygon = PackedVector2Array(2832, 250.08, 2856, 237.59999, 2856, 251.59999, 2832, 264.08002)
 one_way_collision = true
 
-[node name="Ledge44" type="CollisionPolygon2D" parent="Ledges" unique_id=1688593837]
+[node name="Ledge44" type="CollisionPolygon2D" parent="Ledges" unique_id=3102679]
 polygon = PackedVector2Array(2601.6, 242.40001, 2671.2002, 242.40001, 2671.2002, 256.40002, 2601.6, 256.40002)
 one_way_collision = true
 
-[node name="Ledge45" type="CollisionPolygon2D" parent="Ledges" unique_id=1930240237]
+[node name="Ledge45" type="CollisionPolygon2D" parent="Ledges" unique_id=1169371684]
 polygon = PackedVector2Array(2743.2002, 201.59999, 2832, 199.20001, 2832, 213.20001, 2743.2002, 215.59999)
 one_way_collision = true
 
-[node name="Ledge46" type="CollisionPolygon2D" parent="Ledges" unique_id=1841249332]
+[node name="Ledge46" type="CollisionPolygon2D" parent="Ledges" unique_id=666278653]
 polygon = PackedVector2Array(2923.2002, 276, 2990.4, 276, 2990.4, 290, 2923.2002, 290)
 one_way_collision = true
 
-[node name="Ledge47" type="CollisionPolygon2D" parent="Ledges" unique_id=1721749578]
+[node name="Ledge47" type="CollisionPolygon2D" parent="Ledges" unique_id=1354882153]
 polygon = PackedVector2Array(3060, 509.76, 3124.7998, 509.76, 3124.7998, 523.76, 3060, 523.76)
 one_way_collision = true
 
-[node name="Ledge48" type="CollisionPolygon2D" parent="Ledges" unique_id=13968891]
+[node name="Ledge48" type="CollisionPolygon2D" parent="Ledges" unique_id=302152988]
 polygon = PackedVector2Array(3100.7998, 669.6, 3120, 658.56, 3120, 672.56, 3100.7998, 683.6)
 one_way_collision = true
 
-[node name="Ledge49" type="CollisionPolygon2D" parent="Ledges" unique_id=1486609961]
+[node name="Ledge49" type="CollisionPolygon2D" parent="Ledges" unique_id=2007036615]
 polygon = PackedVector2Array(3120, 658.56, 3168, 680.16003, 3168, 694.16003, 3120, 672.56)
 one_way_collision = true
 
-[node name="Ledge50" type="CollisionPolygon2D" parent="Ledges" unique_id=947125146]
+[node name="Ledge50" type="CollisionPolygon2D" parent="Ledges" unique_id=940359284]
 polygon = PackedVector2Array(3168, 680.16003, 3216, 703.19995, 3216, 717.19995, 3168, 694.16003)
 one_way_collision = true
 
-[node name="Ledge51" type="CollisionPolygon2D" parent="Ledges" unique_id=1130008591]
+[node name="Ledge51" type="CollisionPolygon2D" parent="Ledges" unique_id=1074178807]
 polygon = PackedVector2Array(3216, 703.19995, 3252, 714.24, 3252, 728.24, 3216, 717.19995)
 one_way_collision = true
 
-[node name="Markers" type="Node2D" parent="." unique_id=1445393066]
+[node name="Markers" type="Node2D" parent="." unique_id=1555079141]
 
-[node name="AttackOnly" type="Node2D" parent="." unique_id=1132196307]
+[node name="AttackOnly" type="Node2D" parent="." unique_id=403012582]
 
-[node name="FireWall" type="TileMapLayer" parent="AttackOnly" unique_id=1918672602]
+[node name="FireWall" type="TileMapLayer" parent="AttackOnly" unique_id=227253551]
 enabled = false
 tile_set = SubResource("TileSet_1gonv")
 
-[node name="Kobo" type="Marker2D" parent="AttackOnly" unique_id=2055276805]
+[node name="Kobo" type="Marker2D" parent="AttackOnly" unique_id=1581603381]
 position = Vector2(1464, 912)
 
-[node name="WalkerSoldier1" type="Marker2D" parent="AttackOnly" unique_id=477629348]
+[node name="WalkerSoldier1" type="Marker2D" parent="AttackOnly" unique_id=1890318830]
 position = Vector2(2808, 912)
 
-[node name="WalkerSoldier2" type="Marker2D" parent="AttackOnly" unique_id=2020174246]
+[node name="WalkerSoldier2" type="Marker2D" parent="AttackOnly" unique_id=1862066568]
 position = Vector2(3096, 912)
 
-[node name="Exits" type="Node2D" parent="." unique_id=956098109]
+[node name="Exits" type="Node2D" parent="." unique_id=1093015771]
 
-[node name="ExitToFarmlandsEast" type="Area2D" parent="Exits" unique_id=1582341586]
+[node name="ExitToFarmlandsEast" type="Area2D" parent="Exits" unique_id=189313449]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
 metadata/target_scene = "res://scenes/rooms/farmlands_east.tscn"
-metadata/target_position = Vector2(2328, 912)
+metadata/target_position = Vector2(2616, 912)
 
-[node name="Shape" type="CollisionShape2D" parent="Exits/ExitToFarmlandsEast" unique_id=1832063181]
-position = Vector2(24, 792)
+[node name="Shape" type="CollisionShape2D" parent="Exits/ExitToFarmlandsEast" unique_id=1718993604]
+position = Vector2(24, 456)
 shape = SubResource("RectangleShape2D_dct7q")
 
-[node name="ExitToElderwoodEdge" type="Area2D" parent="Exits" unique_id=627877593]
-collision_layer = 0
-collision_mask = 4
-monitorable = false
-metadata/target_scene = "res://scenes/rooms/elderwood_edge.tscn"
-metadata/target_position = Vector2(168, 960)
+[node name="Doors" type="Node2D" parent="." unique_id=942468454]
 
-[node name="Shape" type="CollisionShape2D" parent="Exits/ExitToElderwoodEdge" unique_id=513928726]
-position = Vector2(3288, 792)
-shape = SubResource("RectangleShape2D_n4qd3")
-
-[node name="Doors" type="Node2D" parent="." unique_id=572750134]
-
-[node name="DoorToMainHouseHall" type="Marker2D" parent="Doors" unique_id=1686448115]
+[node name="DoorToMainHouseHall" type="Marker2D" parent="Doors" unique_id=1196415699]
 position = Vector2(2832, 816)
 metadata/rect = Rect2(2736, 720, 192, 192)
 metadata/target = "main_house_hall"

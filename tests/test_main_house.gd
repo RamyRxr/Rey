@@ -5,15 +5,14 @@ extends "res://tests/game_test.gd"
 ## balcony, the roof and its chimneys, the porch roof) holds Rey; from the barrels by the shed a jump
 ## takes him onto the shed's roof, and another onto the balcony that runs across the house; Kobo waits
 ## on the path by the well, his arena running from the lamp post past the shed and ending before the
-## house's door; and Rey walks out both ways, onto the Farmlands East's floor and the Elderwood Edge's.
-## (Kobo is beaten first, so he doesn't wake and get in the way.)
+## house's door; Rey walks out west onto the Farmlands East's floor; and the map ends here: walking
+## east, even jumping, he stops at the wall at the room's east edge. (Kobo is beaten first, so he
+## doesn't wake and get in the way.)
 
 const HOUSE: String = "main_house"
 const FIELD: String = "farmlands_east"
-const EDGE: String = "elderwood_edge"
 const FLOOR_LINE: float = 912.0       ## The middle of the painted path (px from the room's top)...
-const FIELD_FLOOR: float = 912.0      ## ...the Farmlands East's floor line...
-const EDGE_FLOOR: float = 960.0       ## ...and the Elderwood Edge's (a tile lower in its room: it sits a tile higher).
+const FIELD_FLOOR: float = 912.0      ## ...and the Farmlands East's floor line.
 const START: float = 1200.0           ## Where he stands on the path first (px from the room's left).
 const ON_BARRELS: Vector2 = Vector2(49.5 * TILE, 16.8 * TILE)   ## On the two barrels by the shed.
 const SHED_OVER: float = 47.0 * TILE  ## Over the shed's roof he lets the stick go...
@@ -29,7 +28,7 @@ const DOOR_LEFT: float = 57.0 * TILE        ## ...and the house's door starts he
 const JUMP_HOLD: int = 24             ## Frames jump is held: about to the top of the jump.
 const LANDING: int = 120              ## Frames he may take to land.
 const WEST_START: float = 400.0       ## Where he walks west out of the room from (px from its left)...
-const EAST_START: float = 3000.0      ## ...and east.
+const EAST_START: float = 2950.0      ## ...and east, to the wall.
 const SETTLE: int = 30                ## Frames to land.
 const DROP: float = 40.0              ## Rey is put this far (px) over where he stands, and falls onto it.
 const WALK: int = 60 * 6              ## Frames he may take to walk out of the room.
@@ -47,7 +46,7 @@ func run() -> void:
 	await _up_to_the_balcony()
 	_check_arena()
 	await _walk_out(WEST_START, "move_left", FIELD, FIELD_FLOOR, "walking west, he gets onto the Farmlands East's floor")
-	await _walk_out(EAST_START, "move_right", EDGE, EDGE_FLOOR, "walking east, he gets onto the Elderwood Edge's floor")
+	await _east_wall()
 
 
 ## From the barrels by the shed, a jump steered left takes him onto the shed's roof; from there, a
@@ -101,3 +100,17 @@ func _walk_out(from_x: float, action: String, into: String, floor_line: float, w
 	await hold(action, func() -> bool: return current() == into, WALK, true)
 	await frames(SETTLE)
 	check(current() == into and rey.is_on_floor() and absf(spot(into).y - floor_line) < NEAR, what)
+
+
+## The map ends at the Main House: walking east along its path, jumping when stopped, he gets to the
+## wall at the room's east edge and stays in the room.
+func _east_wall() -> void:
+	go(HOUSE, Vector2(EAST_START, FLOOR_LINE - DROP))
+	await frames(SETTLE)
+	await hold("move_right", func() -> bool: return current() != HOUSE, WALK, true)
+	await frames(SETTLE)
+	var width: float = float((room(HOUSE).get_meta("size_tiles", Vector2i.ZERO) as Vector2i).x) * TILE
+	var wall_face: float = width - TILE   # Its last column is the wall.
+	check(current() == HOUSE and absf(spot(HOUSE).x + REY_HALF_WIDTH - wall_face) < NEAR,
+			"walking east, the map ends: he stops at the wall at the room's east edge (his right side at %d, the wall at %d)"
+			% [spot(HOUSE).x + REY_HALF_WIDTH, wall_face])

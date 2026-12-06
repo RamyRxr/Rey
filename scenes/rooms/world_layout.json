@@ -1,21 +1,5 @@
 {
-	"elderwood_edge": {
-		"neighbours": [
-			"main_house"
-		],
-		"rect": [
-			10032.0,
-			2592.0,
-			2880.0,
-			1632.0
-		],
-		"scene": "res://scenes/rooms/elderwood_edge.tscn",
-		"sides": [
-			"main_house"
-		]
-	},
 	"farmlands": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"village_square",
 			"farmlands_east"
@@ -33,7 +17,6 @@
 		]
 	},
 	"farmlands_east": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"farmlands",
 			"main_house"
@@ -41,7 +24,7 @@
 		"rect": [
 			4272.0,
 			2640.0,
-			2448.0,
+			2736.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/farmlands_east.tscn",
@@ -64,23 +47,20 @@
 		"sides": []
 	},
 	"main_house": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"farmlands_east",
-			"elderwood_edge",
 			"main_house_hall",
 			"secret_room"
 		],
 		"rect": [
-			6720.0,
+			7008.0,
 			2640.0,
 			3312.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/main_house.tscn",
 		"sides": [
-			"farmlands_east",
-			"elderwood_edge"
+			"farmlands_east"
 		]
 	},
 	"main_house_hall": {
@@ -89,7 +69,7 @@
 			"vault"
 		],
 		"rect": [
-			6960.0,
+			7248.0,
 			5280.0,
 			2208.0,
 			1104.0
@@ -98,7 +78,6 @@
 		"sides": []
 	},
 	"reys_home": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"village_lane"
 		],
@@ -119,7 +98,7 @@
 			"main_house"
 		],
 		"rect": [
-			5568.0,
+			5856.0,
 			6384.0,
 			1920.0,
 			1104.0
@@ -133,7 +112,7 @@
 			"secret_room"
 		],
 		"rect": [
-			7488.0,
+			7776.0,
 			6384.0,
 			1920.0,
 			1104.0
@@ -142,7 +121,6 @@
 		"sides": []
 	},
 	"village_lane": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"reys_home",
 			"village_square"
@@ -160,7 +138,6 @@
 		]
 	},
 	"village_square": {
-		"joins_as_painted": true,
 		"neighbours": [
 			"village_lane",
 			"farmlands",
