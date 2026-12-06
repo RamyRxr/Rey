@@ -2,7 +2,10 @@ extends "res://tests/game_test.gd"
 ## Village Lane, painted at night: its painting is in three layers with its path on the floor line
 ## (none is lifted); every platform on it (the rock step, the lamp post, the cottage's chimney and
 ## roof, the well, the cart, the watchtower's base and balcony, the bucket, the bench, the barrels,
-## the big tree's lookout, the log pile, the round house's chimney and roof) holds Rey; the rock step
+## the big tree's lookout, the log pile, the round house's chimney and roof) holds Rey; the bush by
+## the big tree's trunk, the lit hole in its leaves over the lookout, and the lookout's east end and
+## brace are in the room's layer, so they stay with the tree as the layers behind it slide (the bush
+## came away from the trunk, and the hole's glow drifted off the door); the rock step
 ## stops him at the Lane's west end; walking in from Rey's Home, he walks on the path (under the Home's
 ## bush, carried on into the Lane) up to the bank's face, a tile in, where the rock step starts; a
 ## double jump takes him from the watchtower's balcony onto the lookout, where the lore tablet is; and
@@ -34,6 +37,12 @@ const SETTLE: int = 30                ## Frames to land.
 const DROP: float = 40.0              ## Rey is put this far (px) over where he stands, and falls onto it.
 const WALK: int = 60 * 6              ## Frames he may take to walk out of the room.
 const NEAR: float = 1.5               ## px: feet this close to a line stand on it.
+const TREE_PARTS: Dictionary = {      ## Parts of the big tree (px from the room's top-left) in the room's layer...
+	"the bush by the big tree's trunk": Rect2i(1786, 571, 91, 208),
+	"the lit hole in its leaves over the lookout": Rect2i(1639, 247, 78, 60),
+	"the lookout's east end, with the brace under it": Rect2i(1816, 404, 26, 8),
+}
+const IN_FRONT: float = 0.95          ## ...each solid there at least this much.
 
 
 func run() -> void:
@@ -41,6 +50,7 @@ func run() -> void:
 	await frames(SETTLE)
 	check(rey.is_on_floor() and absf(spot(LANE).y - FLOOR_LINE) < NEAR, "Rey stands on the middle of the Lane's path")
 	check_night_layers(LANE)
+	_check_tree_parts()
 	await check_ledges(LANE, "every platform on the painting holds him")
 	put(LANE, Vector2(WEST_START, FLOOR_LINE - DROP))
 	await hold("move_left", func() -> bool: return false, STEP_WALK)
@@ -55,6 +65,14 @@ func run() -> void:
 	await frames(SETTLE)
 	check(current() == SQUARE and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
 			"walking east, he gets onto the Village Square's floor")
+
+
+## The big tree's bush, the lit hole in its leaves and the lookout's east end are in the room's layer.
+func _check_tree_parts() -> void:
+	for part: String in TREE_PARTS:
+		var share: float = solid_share(LANE, TREE_PARTS[part])
+		check(share >= IN_FRONT, "%s is in the room's layer, so it stays with the tree (%.2f of it solid)"
+				% [part, share])
 
 
 ## Walking east from Rey's Home without jumping, he walks on along the path, under the Home's bush

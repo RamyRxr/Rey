@@ -5,7 +5,8 @@ extends "res://tests/game_test.gd"
 ## their ground, a strip of it either side, under the path: each side is tinted toward the other near
 ## the join, and the two are blended right at it. Between Rey's Home and Village Lane, the Home's bush
 ## also carries on into the Lane, over the start of the Lane's bank, which was cut off straight with
-## a block of bushes on it.
+## a block of bushes on it. Every one of these paintings also keeps its colours on its soft edges, as
+## painted: they were darkened, the more see-through the darker, so each outline had a dark rim.
 
 const ROOMS: Array[String] = ["reys_home", "village_lane", "village_square", "farmlands", "farmlands_east",
 		"main_house"]                              ## The outdoor rooms, west to east.
@@ -13,6 +14,10 @@ const TOUCH_DIFF: float = 0.012                   ## Touching columns differ by 
 const GROUND_ROWS: Vector2i = Vector2i(930, 1104) ## ...and the ground under the path (px from the eastern room's top),
 const STRIP: int = 48                             ## a strip this wide either side,
 const GROUND_DIFF: float = 0.012                  ## by at most this in any colour.
+const EDGE_STRIDE: int = 4                        ## Soft edges: every this many px across and down are looked at,
+const FAINT_EDGE: Vector2 = Vector2(0.05, 0.25)   ## where a pixel this see-through (alpha) is a faint edge
+const STRONG_EDGE: Vector2 = Vector2(0.75, 0.95)  ## and one this opaque a strong edge.
+const EDGE_LIGHT: float = 0.6                     ## Faint edges are at least this light, as a share of strong ones.
 
 
 func run() -> void:
@@ -20,6 +25,8 @@ func run() -> void:
 		main.call("_room", key)   # Loaded, not entered: only their paintings are looked at.
 	for index: int in range(ROOMS.size() - 1):
 		_check_join(ROOMS[index], ROOMS[index + 1])
+	for key: String in ROOMS:
+		_check_edges(key)
 
 
 func _check_join(west: String, east: String) -> void:
@@ -34,6 +41,29 @@ func _check_join(west: String, east: String) -> void:
 	check(touch <= TOUCH_DIFF and ground <= GROUND_DIFF,
 			"%s runs on into %s with no line (touching columns differ by %.3f, the ground by %.3f)"
 			% [west, east, touch, ground])
+
+
+## The painting's faint edges are about as light as its strong ones, on average: darkened, they were
+## a fifth as light.
+func _check_edges(key: String) -> void:
+	var image: Image = painting(key)
+	if image == null:
+		check(false, "%s has a painting in front" % key)
+		return
+	var faint: Vector2 = Vector2.ZERO    # Lightness summed, pixels counted.
+	var strong: Vector2 = Vector2.ZERO
+	for row: int in range(0, image.get_height(), EDGE_STRIDE):
+		for column: int in range(0, image.get_width(), EDGE_STRIDE):
+			var pixel: Color = image.get_pixel(column, row)
+			if pixel.a > FAINT_EDGE.x and pixel.a < FAINT_EDGE.y:
+				faint += Vector2(pixel.get_luminance(), 1.0)
+			elif pixel.a > STRONG_EDGE.x and pixel.a < STRONG_EDGE.y:
+				strong += Vector2(pixel.get_luminance(), 1.0)
+	var strong_light: float = strong.x / maxf(strong.y, 1.0)
+	var share: float = (faint.x / maxf(faint.y, 1.0)) / maxf(strong_light, 1.0e-4)
+	check(faint.y > 0.0 and strong.y > 0.0 and share >= EDGE_LIGHT,
+			"%s's painting keeps its colours on its soft edges (faint edges %.2f as light as strong ones)"
+			% [key, share])
 
 
 ## How much the west painting's last column and the east one's first differ, on average over the rows
