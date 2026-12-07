@@ -1,7 +1,9 @@
 extends "res://tests/game_test.gd"
-## Which of his drawings Rey shows: his idle breathes in and back out, his second strike swings
-## without turning him round, his jump goes from pushing off through a drawing for each speed up or
-## down (never back) to landing, and his climb moves only while he does, backwards going down.
+## Which of his drawings Rey shows, and how big: his frames are drawn twice his size in the game and
+## shown at half, so he stands 160 px tall with his feet on his origin; his idle breathes in and back
+## out, his second strike has its own drawings, his jump goes from pushing off through a drawing for
+## each speed up or down (never back) to landing, and his climb moves only while he does, backwards
+## going down.
 
 const LANE: String = "village_lane"
 const START: Vector2 = Vector2(600.0, 900.0)
@@ -9,12 +11,17 @@ const CELLAR: String = "hidden_room"
 const LADDER_FOOT: Vector2 = Vector2(689.0, 812.0)
 const JUMP_DRAWINGS: int = 6
 const CLIMB_DRAWINGS: int = 4
+const SHOWN: float = 0.5        ## His frames are shown at this share of their size...
+const HEIGHT: float = 160.0     ## ...so that standing he is this tall (px, with his hair)...
+const NEAR: float = 3.0         ## ...give or take this much, and his feet this close to his origin.
+const STRIKE_DRAWINGS: int = 4
 
 var sprite: AnimatedSprite2D
 
 
 func run() -> void:
 	sprite = (rey.look.get("_body") as SpriteMotion).sprite
+	_size()
 	_breathing()
 	_second_strike()
 	go(LANE, START)
@@ -31,15 +38,25 @@ func _breathing() -> void:
 			"his idle breathes in over four drawings and back out over the same ones")
 
 
-## Strike 2's sheet drew its two middle drawings facing the other way, so it borrows strike 1's
-## slash for them until a new sheet comes.
+## Standing, the drawn part of his idle frame is HEIGHT tall once shrunk, its lowest pixel on his feet.
+func _size() -> void:
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(&"idle", 0)
+	var image: Image = Image.load_from_file(ProjectSettings.globalize_path(texture.resource_path))
+	var drawn: Rect2i = image.get_used_rect()
+	var feet: float = (float(drawn.end.y) - image.get_height() / 2.0 + sprite.offset.y) * sprite.scale.y
+	check(sprite.scale.is_equal_approx(Vector2.ONE * SHOWN), "his frames are shown at half their size (%s)" % sprite.scale)
+	check(absf(drawn.size.y * sprite.scale.y - HEIGHT) < NEAR and absf(feet) < NEAR,
+			"...so he stands %d px tall, his feet %.1f px from his origin" % [roundi(drawn.size.y * sprite.scale.y), feet])
+
+
+## Strike 2 has its own four drawings now (its first sheet drew two of them turned round).
 func _second_strike() -> void:
 	var drawings: SpriteFrames = sprite.sprite_frames
-	var is_borrowed: bool = true
-	for drawing: int in [1, 2]:
-		is_borrowed = is_borrowed and drawings.get_frame_texture(&"strike_2", drawing) \
-				== drawings.get_frame_texture(&"strike_1", drawing)
-	check(is_borrowed, "strike 2 swings with strike 1's slash, never the drawings that turn him round")
+	var is_own: bool = drawings.get_frame_count(&"strike_2") == STRIKE_DRAWINGS
+	for drawing: int in STRIKE_DRAWINGS:
+		is_own = is_own and drawings.get_frame_texture(&"strike_2", drawing) \
+				!= drawings.get_frame_texture(&"strike_1", drawing)
+	check(is_own, "strike 2 swings with its own four drawings")
 
 
 func _jumping() -> void:

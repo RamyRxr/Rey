@@ -1,7 +1,7 @@
 extends "res://tests/game_test.gd"
 ## The ways between the rooms under the village: the vault's secret door both ways (with Kobo's key),
 ## the secret room's way up the well into the Main House (he comes out on the well's rim), and the
-## storage cellar's ladder.
+## storage cellar's ladder up out of the square's open trapdoor (no key needed), onto its floor.
 
 const VAULT: String = "vault"
 const SECRET: String = "secret_room"
@@ -10,6 +10,10 @@ const BY_SECRET_DOOR: Vector2 = Vector2(150.0, 760.0)
 const BY_THE_WELL: Vector2 = Vector2(300.0, 810.0)
 const LADDER_FOOT: Vector2 = Vector2(689.0, 860.0)
 const CLIMBED: float = 100.0   ## Climbing for half a second takes him at least this high (px).
+const CLIMB_OUT: int = 150     ## Frames more to the ladder's top, up in the square.
+const LAND: int = 60           ## Frames to land after jumping off it.
+const SQUARE: String = "village_square"
+const SQUARE_FLOOR: float = 912.0     ## The square's floor line.
 const HOUSE: String = "main_house"
 const WELL_RIM: float = 16.2 * TILE   ## The top of the Main House's well, its stone rim (px from the room's top)...
 const WELL_LEFT: float = 33.2 * TILE  ## ...from here...
@@ -46,9 +50,11 @@ func _ladder() -> void:
 	await frames(30)
 	check(state() == &"Climb" and spot(CELLAR).y < LADDER_FOOT.y - CLIMBED, "up at the cellar's ladder climbs it (%s, y %d)"
 			% [state(), spot(CELLAR).y])
-	await frames(60)
+	await frames(CLIMB_OUT)
 	Input.action_release("up")
-	check(current() == CELLAR and state() == &"Climb", "at its top, the shut trapdoor keeps him in the cellar (%s)" % current())
+	check(current() == SQUARE and state() == &"Climb",
+			"without the key, up it into the square, out of its open trapdoor (%s, %s)" % [current(), state()])
 	await tap("jump")
-	await frames(28)
-	check(state() != &"Climb", "jumping off the ladder lets go of it (%s)" % state())
+	await frames(LAND)
+	check(state() != &"Climb" and current() == SQUARE and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
+			"jumping off the ladder's top, he lands on the square's floor (%s, %s)" % [current(), state()])

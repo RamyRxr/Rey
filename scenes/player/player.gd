@@ -319,11 +319,23 @@ func ladder_x() -> float:
 	return NAN if not ladder.has_area() else ladder.get_center().x
 
 
-## Up (or down, standing on it) on a ladder starts climbing it.
+## Up on a ladder starts climbing it, unless he is at its top already (standing on the floor over a
+## ladder that comes up out of a trapdoor: there is nowhere to climb up to); down starts it too, once
+## he is off the floor (down on a ladder's top drops him through it, onto the ladder).
 func wants_climb() -> bool:
-	if _ladder_lock_timer > 0.0 or Input.is_action_pressed("attack") or is_nan(ladder_x()):
+	if _ladder_lock_timer > 0.0 or Input.is_action_pressed("attack"):
 		return false
-	return Input.is_action_pressed("up") or (Input.is_action_pressed("down") and not is_on_floor())
+	var ladder: Rect2 = ladder_rect()
+	if not ladder.has_area():
+		return false
+	if Input.is_action_pressed("down") and not is_on_floor():
+		return true
+	return Input.is_action_pressed("up") and not is_at_ladder_top(ladder)
+
+
+## At the ladder's top: his middle is up to it, so up climbs no further.
+func is_at_ladder_top(ladder: Rect2) -> bool:
+	return global_position.y + LADDER_REACH.y <= ladder.position.y + LADDER_TOP_MARGIN
 
 
 func set_climbing(is_climbing: bool) -> void:

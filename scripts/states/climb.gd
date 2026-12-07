@@ -21,9 +21,8 @@ func physics_update(_delta: float) -> void:
 		settle()
 		return
 	var vertical: float = Input.get_axis("up", "down")
-	var middle: float = player.global_position.y + Player.LADDER_REACH.y
-	if vertical < 0.0 and middle <= ladder.position.y + Player.LADDER_TOP_MARGIN:
-		vertical = 0.0   # At the top.
+	if vertical < 0.0 and player.is_at_ladder_top(ladder):
+		vertical = 0.0
 	player.velocity = Vector2((ladder.get_center().x - player.global_position.x) * player.climb_pull,
 			vertical * player.climb_speed)
 	if Input.is_action_just_pressed("jump"):

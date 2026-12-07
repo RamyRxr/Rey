@@ -163,6 +163,33 @@ class PropTest(unittest.TestCase):
         self.assertTrue(kept[25, 38])
         self.assertFalse(kept[25, 52])
 
+    def test_a_ladder_he_climbs_in_front_of_goes_rails_and_rungs(self) -> None:
+        image = blank(100, 70)
+        for left in (40, 60):             # Two rails: grey with an outline, shaded darker lower down...
+            image[:, left:left + 6] = INK
+            image[:, left + 1:left + 5] = 0.4
+            image[60:, left + 1:left + 5] = 0.24
+        for rung in (8, 28, 48, 68, 88):  # ...thick rungs between them...
+            image[rung:rung + 6, 46:60] = INK
+            image[rung + 1:rung + 5, 46:60] = 0.4
+        figure(image, 20, 15, 60, 34)     # ...and him in front, hiding most of the near rail.
+        image[45:51, 26:34] = (0.47, 0.45, 0.43)   # The wraps on his arm: a grey a little warm...
+        image[38:42, 41:45] = 0.4         # ...and a fleck of them as grey as the rail, over its columns.
+        mask = np.zeros((100, 70), bool)
+        mask[:, 40:46] = mask[:, 60:66] = True
+        for rung in (8, 28, 48, 68, 88):
+            mask[rung:rung + 6, 46:60] = True
+        mask[20:80, 15:49] = True
+        kept = without_props(image, mask, np.full(3, GREY, np.float32))
+        self.assertTrue(kept[40, 30])
+        self.assertTrue(kept[47, 30])     # His wraps stay...
+        self.assertTrue(kept[40, 43])     # ...even a grey fleck where the rail is behind him.
+        self.assertFalse(kept[10, 42])    # The near rail goes above him...
+        self.assertFalse(kept[90, 42])    # ...and below him, where it is shaded.
+        self.assertFalse(kept[50, 62])    # The far rail goes...
+        self.assertFalse(kept[31, 53])    # ...and so do the rungs between them,
+        self.assertFalse(kept[71, 53])    # even those he doesn't touch.
+
     def test_a_pose_with_no_wall_or_ladder_in_it_is_an_error(self) -> None:
         image = blank(60, 40)
         figure(image, 10, 10, 40, 20)

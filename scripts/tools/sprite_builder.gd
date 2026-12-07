@@ -7,8 +7,10 @@ extends SceneTree
 ## [/codeblock]
 ## For every assets/art/characters/<name>/frames.json it writes <name>_frames.tres beside it. Every
 ## frame shares one canvas with the character's feet at the same point; the resource's "offset"
-## meta is how far to shift a centred AnimatedSprite2D so that point is at its origin. Running it
-## again replaces those files. It exits with code 1 if anything fails.
+## meta is how far to shift a centred AnimatedSprite2D so that point is at its origin, and its "scale"
+## meta how much to shrink it (frames drawn bigger than the game shows them stay sharp on big
+## screens). SpriteMotion.hold() uses both. Running it again replaces those files. It exits with code
+## 1 if anything fails.
 
 const CHARACTERS_DIR: String = "res://assets/art/characters/"
 const MANIFEST: String = "frames.json"
@@ -51,6 +53,7 @@ func _build(folder: String, key: String) -> bool:
 	var canvas: Array = data["canvas"]
 	var feet: Array = data["feet"]
 	frames.set_meta(&"offset", Vector2(0.0, float(canvas[1]) / 2.0 - float(feet[1])))
+	frames.set_meta(&"scale", float(data.get("scale", 1.0)))
 	var target: String = folder + key + "_frames.tres"
 	if ResourceSaver.save(frames, target) != OK:
 		push_error("Could not save " + target)

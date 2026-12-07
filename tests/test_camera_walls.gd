@@ -11,7 +11,7 @@ const STARTS: Dictionary = {
 	"secret_room": Vector2(1000.0, 864.0),
 	"vault": Vector2(1100.0, 816.0),
 	"main_house_hall": Vector2(700.0, 816.0),
-	"reys_home": Vector2(900.0, 816.0),
+	"reys_home": Vector2(1000.0, 912.0),
 	"main_house": Vector2(2950.0, 912.0),
 }
 const BOTH_WALLS: Array[String] = ["move_left", "move_right"]

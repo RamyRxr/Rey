@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmetxyisod80a"
-path="res://.godot/imported/strike_down.png-46d3cc346f193ea1e595e851cd62b546.ctex"
+uid="uid://cd7iy7gmqnjjt"
+path="res://.godot/imported/bounce_1.png-1b39e7238f3462119eefcb1bc0811a70.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/rey/strike_down.png"
-dest_files=["res://.godot/imported/strike_down.png-46d3cc346f193ea1e595e851cd62b546.ctex"]
+source_file="res://assets/art/characters/rey/bounce_1.png"
+dest_files=["res://.godot/imported/bounce_1.png-1b39e7238f3462119eefcb1bc0811a70.ctex"]
 
 [params]
 

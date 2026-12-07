@@ -148,7 +148,6 @@ func _ready() -> void:
 	_attack.set_on(false)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = _frames()
-	_sprite.offset = _sprite.sprite_frames.get_meta(&"offset", Vector2.ZERO) as Vector2
 	_motion = SpriteMotion.new()
 	add_child(_motion)
 	_motion.hold(_sprite, self)

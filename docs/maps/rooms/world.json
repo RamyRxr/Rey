@@ -7,16 +7,16 @@
       "name": "Rey's Home",
       "scene_name": "ReysHome",
       "file": "00_reys_home.txt",
-      "world_x": -89,
-      "world_y": 57,
-      "width": 41,
+      "world_x": -94,
+      "world_y": 55,
+      "width": 46,
       "height": 23,
       "color": "#5a4632",
       "exits": [
         {
           "side": "east",
           "from": 0,
-          "to": 16,
+          "to": 18,
           "target": "village_lane",
           "target_position": [
             40.0,
@@ -39,12 +39,12 @@
       "exits": [
         {
           "side": "west",
-          "from": 2,
+          "from": 0,
           "to": 18,
           "target": "reys_home",
           "target_position": [
-            616.0,
-            272
+            696.0,
+            304
           ]
         },
         {

@@ -190,3 +190,4 @@ animations = [{
 "speed": 6.0
 }]
 metadata/offset = Vector2(0, -183)
+metadata/scale = 1.0

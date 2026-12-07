@@ -5,7 +5,9 @@ Run from the project folder with Blender's own Python (it needs no Blender scene
 
 It reads the sheets from blender/characters/ and writes one PNG per pose and frames.json into
 assets/art/characters/<character>/, which only it fills: any other PNG there is deleted (with its
-Godot import file). Then scripts/tools/sprite_builder.gd builds the animations:
+Godot import file). A character with more detail (Rey's 2) has its frames that many times its size in
+the game, and frames.json says how much the game shrinks them (its scale). Then
+scripts/tools/sprite_builder.gd builds the animations:
     godot --headless --path . --import
     godot --headless --path . --script res://scripts/tools/sprite_builder.gd
 """
@@ -55,7 +57,7 @@ def build(character: Character) -> tuple[Frames, tuple[tuple[str, Array], ...]]:
         cut.append((sheet, cut_sheet(image, sheet, character.torso)))
         log.info("Cut %d poses from %s", len(sheet.poses), sheet.file)
     used = {pose for animation in character.animations for pose, _beats in animation.frames}
-    placed, alone = in_game(cut, character.standing, character.height, used)
+    placed, alone = in_game(cut, character.standing, character.height * character.detail, used)
     return on_canvas(placed, MARGIN), tuple(alone)
 
 
@@ -84,10 +86,12 @@ def write(character: Character, frames: Frames, folder: Path) -> None:
             raise ValueError(f"{animation.name} uses poses that aren't drawn: {missing}")
         animations.append({"name": animation.name, "fps": animation.fps, "loops": animation.loops,
                            "frames": [[f"{pose}.png", beats] for pose, beats in animation.frames]})
-    data = {"canvas": list(frames.size), "feet": list(frames.feet), "animations": animations}
+    data = {"canvas": list(frames.size), "feet": list(frames.feet), "scale": 1.0 / character.detail,
+            "animations": animations}
     (folder / "frames.json").write_text(json.dumps(data, indent=1) + "\n")
+    shown = folder.relative_to(PROJECT) if folder.is_relative_to(PROJECT) else folder
     log.info("Wrote %d frames (%d x %d) and %d animations to %s", len(frames.images), *frames.size,
-             len(animations), folder.relative_to(PROJECT))
+             len(animations), shown)
 
 
 if __name__ == "__main__":

@@ -125,7 +125,6 @@ func _ready() -> void:
 	add_child(_body)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = FRAMES
-	_sprite.offset = FRAMES.get_meta(&"offset", Vector2.ZERO) as Vector2
 	_body.hold(_sprite, self)
 	_contact = HitboxComponent.hurting_rey(BODY_HIT)
 	_contact.position.y = -BODY_HIT.y / 2.0

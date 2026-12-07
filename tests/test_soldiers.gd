@@ -1,7 +1,7 @@
 extends "res://tests/game_test.gd"
 ## Kobo's soldiers: where they stand, the sword soldier's charge, slash and shield, the crossbow
 ## soldier's bolt (which Rey's strike breaks), touching them, the dead staying dead until Rey dies,
-## and the save point being safe from them.
+## and the save point being safe from them. Their drawings, and Kobo's, are placed as their frames say.
 
 const SQUARE: String = "village_square"
 const FARM: String = "farmlands"
@@ -51,6 +51,16 @@ func _check_bale_crossbowman() -> void:
 	var at: Vector2 = bowman.global_position - room(FARM).global_position if bowman != null else Vector2.ZERO
 	check(bowman != null and bowman.is_on_floor() and at.x > BALE_LEFT and at.x < BALE_RIGHT
 			and absf(at.y - BALE_TOP) < BALE_NEAR, "the farm's crossbowman stands on the big hay bale (%s)" % at.round())
+	_check_drawing_placed(bowman, "a crossbowman")
+
+
+## A drawing is placed as its frames say (SpriteMotion.hold()): its feet at the origin, at its size.
+func _check_drawing_placed(character: Node2D, what: String) -> void:
+	var sprite: AnimatedSprite2D = character.get("_sprite") as AnimatedSprite2D if character != null else null
+	var frames: SpriteFrames = sprite.sprite_frames if sprite != null else null
+	check(frames != null and sprite.offset == frames.get_meta(&"offset", Vector2.ZERO)
+			and sprite.scale == Vector2.ONE * float(frames.get_meta(&"scale", 1.0)),
+			"%s's drawing is placed as its frames say" % what)
 
 
 func _check_house() -> void:
@@ -60,6 +70,7 @@ func _check_house() -> void:
 	check(soldiers.size() == 2 and soldiers.all(func(soldier: Enemy) -> bool:
 			return soldier.global_position.x - soldier.leash > wall),
 			"the house's 2 soldiers stand (and stay) outside Kobo's arena")
+	_check_drawing_placed(kobo, "Kobo")
 
 
 func _sword() -> void:

@@ -71,7 +71,7 @@ custom_data_layer_0/type = 4
 sources/0 = SubResource("TileSetAtlasSource_7afuj")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_rrk6i"]
-size = Vector2(115.200005, 1007.52)
+size = Vector2(115.200005, 1137.6001)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wyghu"]
 size = Vector2(192, 48)
@@ -163,7 +163,7 @@ collision_mask = 0
 monitoring = false
 
 [node name="Shape" type="CollisionShape2D" parent="Ladders/Ladder0" unique_id=341508002]
-position = Vector2(700.32, 360.24)
+position = Vector2(700.32, 295.20007)
 shape = SubResource("RectangleShape2D_rrk6i")
 
 [node name="Markers" type="Node2D" parent="." unique_id=3647108]

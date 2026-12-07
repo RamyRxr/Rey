@@ -1,18 +1,18 @@
 extends "res://tests/game_test.gd"
 ## Rey's Home, painted at night: Rey starts in front of his door with his feet on the middle of the
-## painted path (its pictures are drawn where they are: none is lifted), every platform on the
-## painting (barrels, the swing's seat, the oak's branches) holds him, the dock ends in a wall at
-## the lake, and walking east (jumping onto the rock step at the start of Village Lane) he gets onto
-## the Lane's floor, then back onto his own path.
+## painted path (the picture is drawn big enough that its top meets Village Lane's: the two rooms
+## stand at the same height), every platform on the painting (barrels, the swing's seat, the oak's
+## branches) holds him, the dock ends in a wall at the lake, and walking east (jumping onto the rock
+## step at the start of Village Lane) he gets onto the Lane's floor, then back onto his own path.
 
 const HOME: String = "reys_home"
 const LANE: String = "village_lane"
-const DOOR_LEFT: float = 865.0      ## Where his door is painted (px from the room's left)...
-const DOOR_RIGHT: float = 927.0     ## ...to here.
-const FLOOR_LINE: float = 816.0     ## The middle of the painted path (px from the room's top).
+const DOOR_LEFT: float = 970.0      ## Where his door is painted (px from the room's left)...
+const DOOR_RIGHT: float = 1040.0    ## ...to here.
+const FLOOR_LINE: float = 912.0     ## The middle of the painted path (px from the room's top).
 const LANE_FLOOR: float = 912.0     ## Village Lane's floor line.
 const PAST_THE_STEP: float = 300.0  ## Rey's middle this far into the Lane (px) is past its rock step.
-const DOCK_END: float = 336.0       ## The wall at the end of the dock (px from the room's left): it stops
+const DOCK_END: float = 384.0       ## The wall at the end of the dock (px from the room's left): it stops
 const WALL_MARGIN: float = 4.0      ## Rey's middle half his width from it, give or take this much (px).
 const SETTLE: int = 30              ## Frames to land.
 const DOCK_WALK: int = 120          ## Frames walking left: enough to reach the dock's end from his door.

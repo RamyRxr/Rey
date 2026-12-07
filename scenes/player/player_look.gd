@@ -60,7 +60,6 @@ func _ready() -> void:
 	add_child(_body)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = FRAMES
-	_sprite.offset = FRAMES.get_meta(&"offset", Vector2.ZERO) as Vector2
 	_body.hold(_sprite, _player)
 	_body.trail_glow = DASH_TRAIL
 	_sprite.play(&"idle")

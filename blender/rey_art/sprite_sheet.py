@@ -24,10 +24,16 @@ EDGE_CONTRAST = 0.35          # How far from the background a pixel must be to b
 SMALLEST_PART = 40            # Smaller loose bits are specks, px.
 SMALLEST_HOLE = 30            # Background seen through a gap in the figure, at least this big (px):
                               # smaller patches of its colour are highlights.
-PROP_SATURATION = 0.10        # Props (walls, ladders) are a flat mid grey: less saturated than this...
-PROP_LIGHT = (0.28, 0.66)     # ...and this light (the character's darks and lights are outside it)...
+PROP_SATURATION = 0.03        # Props (walls, ladders) are a flat mid grey: less saturated than this (the
+                              # character's own greys, like the wraps on Rey's arms, are a little warm)...
+PROP_LIGHT = (0.2, 0.66)      # ...and this light (the character's darks and lights are outside it)...
 PROP_SPAN = 0.5               # ...in long bars: grey for this share of the pose's height down a column (or
                               # of its width along a row). The character's own greys are never that long.
+PROP_HIDDEN = 0.25            # A rail he climbs in front of is grey down at least this share of the pose,
+                              # and from its top to its bottom (PROP_SPAN at least) no background breaks it.
+PROP_RUNG = 0.35              # Between two rails, a row grey across this share of the gap is a rung's.
+PROP_SMALLEST = 0.05          # A prop's piece is at least this share of its biggest: smaller grey bits in
+                              # its columns are the character's (a fleck of his wraps over a rail).
 PROP_JOIN = 1                 # Grey touching a prop's through a line this thin (px) is the character's.
 PROPS_DRAWN_AT = 300          # The next three are for poses this tall (px, with the prop); they scale.
 PROP_LINE = 3                 # A prop's outlines are this thin, px: thinner than the character's parts.
@@ -108,14 +114,16 @@ def background_colour(sheet: Array) -> Array:
     return np.median(edge[:, :3], axis=0).astype(np.float32)
 
 
-def background_mask(sheet: Array) -> Array:
+def background_mask(sheet: Array, has_holes: bool = True) -> Array:
     """The sheet's plain background: pixels of its edge colour (not a light shirt), joined to its edge or
-    seen through a gap in a figure (between an arm and the body, inside a ring)."""
+    (has_holes) seen through a gap in a figure (between an arm and the body, inside a ring). Without
+    holes, a pale part a figure encloses (a gem's cream) stays the figure's."""
     near = np.abs(sheet[..., :3] - background_colour(sheet)).max(axis=2) < BACKGROUND_TOLERANCE
     border = np.zeros_like(near)
     border[0] = border[-1] = True
     border[:, 0] = border[:, -1] = True
-    return touching(near, border) | without_small_regions(near, SMALLEST_HOLE)
+    outside = touching(near, border)
+    return outside | without_small_regions(near, SMALLEST_HOLE) if has_holes else outside
 
 
 def cell_masks(figures: Array, rows: int, columns: int, finds_cells: bool = False) -> list[Array]:
@@ -201,17 +209,46 @@ def without_props(image: Array, mask: Array, background: Array) -> Array:
 
 def long_bars(grey: Array, mask: Array) -> Array:
     """The grey parts lying mostly in long grey columns or rows of the mask (PROP_SPAN): a wall, or a
-    ladder's rails, even where its bolts or the character cut them up."""
+    ladder's rails, even where its bolts or the character cut them up or he hides some of them, with
+    the rungs between two rails."""
     rows = np.flatnonzero(mask.any(axis=1))
     columns = np.flatnonzero(mask.any(axis=0))
-    down = grey.sum(axis=0) >= PROP_SPAN * (rows[-1] - rows[0] + 1)
+    down = rail_columns(grey, mask, rows[-1] - rows[0] + 1)
     across = grey.sum(axis=1) >= PROP_SPAN * (columns[-1] - columns[0] + 1)
     labels = region_labels(erode(grey, PROP_JOIN))
     sizes = np.bincount(labels.ravel())
-    inside = np.bincount(labels[down[None, :] | across[:, None]], minlength=sizes.size)
+    bars = down[None, :] | across[:, None] | rungs(grey, down)
+    inside = np.bincount(labels[bars], minlength=sizes.size)
     is_bar = 2 * inside >= sizes
     is_bar[0] = False
+    if is_bar.any():
+        is_bar &= sizes >= PROP_SMALLEST * sizes[is_bar].max()
     return dilate(is_bar[labels], PROP_JOIN) & grey
+
+
+def rail_columns(grey: Array, mask: Array, height: int) -> Array:
+    """The columns a long grey bar runs down: grey for PROP_SPAN of the pose's height, or for PROP_HIDDEN
+    of it where the character hides the rest (from its top to its bottom, no background breaks it)."""
+    count = grey.sum(axis=0)
+    down = np.arange(grey.shape[0])[:, None]
+    top = np.where(grey, down, grey.shape[0]).min(axis=0)
+    bottom = np.where(grey, down, -1).max(axis=0)
+    unbroken = ((down >= top) & (down <= bottom) & ~mask).sum(axis=0) == 0
+    hidden = (count >= PROP_HIDDEN * height) & (bottom - top + 1 >= PROP_SPAN * height) & unbroken
+    return (count >= PROP_SPAN * height) | hidden
+
+
+def rungs(grey: Array, down: Array) -> Array:
+    """Where a ladder's rungs are: in each gap between two rails' columns, the rows grey across
+    PROP_RUNG of it at least (a hand on a rung hides some of it)."""
+    where = np.zeros(grey.shape, bool)
+    columns = np.flatnonzero(down)
+    rails = np.split(columns, np.flatnonzero(np.diff(columns) > 1) + 1)
+    for before, after in zip(rails, rails[1:]):
+        start, end = before[-1] + 1, after[0]
+        rows = grey[:, start:end].sum(axis=1) >= PROP_RUNG * (end - start)
+        where[rows, start:end] = True
+    return where
 
 
 def with_glow(image: Array, mask: Array, rgba: Array, colour: Array, others: Array) -> tuple[Array, Array]:

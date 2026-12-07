@@ -46,10 +46,14 @@ var _since_ghost: float = 0.0
 var _glow: ShaderMaterial
 
 
-## Puts the drawing in this node; owner is the character it belongs to.
+## Puts the drawing in this node, placed as its frames say (scripts/tools/sprite_builder.gd): its feet
+## at this node's origin, and shrunk to its size in the game. owner is the character it belongs to.
 func hold(drawing: AnimatedSprite2D, owner_character: Node2D) -> void:
 	sprite = drawing
 	character = owner_character
+	if drawing.sprite_frames != null:
+		drawing.offset = drawing.sprite_frames.get_meta(&"offset", Vector2.ZERO) as Vector2
+		drawing.scale = Vector2.ONE * float(drawing.sprite_frames.get_meta(&"scale", 1.0))
 	add_child(drawing)
 
 

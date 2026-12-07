@@ -28,6 +28,8 @@ class Character:
     standing: str                       # The pose whose height is the character's height...
     height: float                       # ...in the game, px.
     animations: tuple[Animation, ...]
+    detail: float = 1.0                 # Its frames are this many times its size in the game, which shows
+                                        # them that much smaller: sharp on screens bigger than 1080p.
 
 
 def _single(name: str, pose: str = "") -> Animation:
@@ -51,49 +53,41 @@ def _strike(name: str, beats: tuple[float, float, float, float]) -> Animation:
 AIR = {"is_grounded": False}
 ON_PROPS = {"is_grounded": False, "has_props": True}
 
-# Rey's full sheet (prompts/characters/rey/8_all_moves.md) draws all his moves in one picture, its lower
-# rows smaller. Each move's size against his idle was measured by matching his idle head at many sizes
-# in each of its frames (his heal, also by his standing height): the size of the row's other move where
-# a wall or ladder hides his face. Its down strike and its "getting hit" came out wrong: those stay the
-# older sheets' drawings (rey_move.png, rey_combat.png), drawn bigger. Its push off the wall came out
-# wrong too: his kick off a wall shows only its leap. Its second strike slashes behind him: its two slash
-# drawings are turned round, into a backhand that hits in front. His heal's glow fades out as drawn.
-REY_FULL = Sheet("rey_full.png", 8, 8, (
-    *_poses("run", 8),
-    Pose("jump_1", size=0.93), *(Pose(f"jump_{step}", size=0.93, **AIR) for step in range(2, 8)),
-    Pose("jump_8", size=0.93),
-    *_poses("idle", 4), *_poses("dash", 4, 0.97, **AIR),
-    *_poses("strike_1", 4, 0.92),
-    *(Pose(f"strike_2_{step}", size=0.91, is_mirrored=step in (2, 3)) for step in range(1, 5)),
-    *_poses("strike_3", 4, 0.88), *_poses("strike_up", 4, 0.86),
-    *_poses("strike_down", 4, 0.86, **AIR), *_poses("wall_slide", 2, 0.78, **ON_PROPS),
-    Pose("wall_push", size=0.78, **ON_PROPS), Pose("wall_leap", size=0.78, **AIR),
-    *_poses("climb", 4, 0.77, **ON_PROPS), *_poses("heal", 4, 0.77, has_glow=True),
-    *_poses("hurt", 4, 0.77), *_poses("death", 4, 0.77),
-), finds_cells=True)
-
+# Rey's pictures (prompts/characters/rey/big/, 2026-12-06) draw him big: 8 poses (2 rows of 4) or, for
+# his wide moves, 4 (2 rows of 2) to a picture, each picture at its own size. A picture's size against
+# his idle was measured by matching his idle head, at many sizes and tilts, in each of its poses (the
+# middle value of its poses). His heal's glow fades out as drawn; the ladder and walls drawn with his
+# climb and wall poses are cut away.
 REY = Character(
     key="rey",
     sheets=(
-        REY_FULL,
-        Sheet("rey_move.png", 3, 6, (
-            Pose("idle"), Pose("idle_breath"),
-            Pose("old_run_1"), Pose("old_run_2"), Pose("old_run_3"), Pose("old_run_4"), Pose("old_run_5"),
-            Pose("old_run_6"),
-            Pose("jump_takeoff"), Pose("jump_rise", **AIR), Pose("jump_top", **AIR), Pose("fall", **AIR),
-            Pose("land"), Pose("dash", **AIR), Pose("wall_slide", **ON_PROPS),
-            Pose("wall_kick", **AIR), Pose("climb", **ON_PROPS), Pose("look_up"),
-        ), standing="idle"),
-        Sheet("rey_combat.png", 3, 5, (
-            Pose("ready"), Pose("strike_1_windup"), Pose("strike_1"), Pose("strike_2_windup"), Pose("strike_2"),
-            Pose("strike_3_windup"), Pose("strike_3"), Pose("strike_up", **AIR), Pose("strike_down", **AIR),
-            Pose("bounce", **AIR),
-            Pose("heal_start"), Pose("heal_glow"), Pose("hurt", **AIR), Pose("death_fall"), Pose("death"),
-        ), standing="idle"),
+        Sheet("rey_idle_heal.png", 2, 4, (
+            *_poses("idle", 4), *_poses("heal", 3, has_glow=True), Pose("look_up"),
+        ), finds_cells=True),
+        Sheet("rey_run.png", 2, 4, _poses("run", 8, 0.93), finds_cells=True),
+        Sheet("rey_jump.png", 2, 4, (
+            Pose("jump_1", size=1.02), *(Pose(f"jump_{step}", size=1.02, **AIR) for step in range(2, 8)),
+            Pose("jump_8", size=1.02),
+        ), finds_cells=True),
+        Sheet("rey_climb_wall.png", 2, 4, (
+            *_poses("climb", 4, 1.03, **ON_PROPS), *_poses("wall_slide", 2, 1.03, **ON_PROPS),
+            Pose("wall_push", size=1.03, **ON_PROPS), Pose("wall_leap", size=1.03, **AIR),
+        ), finds_cells=True),
+        Sheet("rey_up_strike_hurt.png", 2, 4, (*_poses("strike_up", 4, 0.97), *_poses("hurt", 4, 0.97)),
+              finds_cells=True),
+        Sheet("rey_down_strike.png", 2, 2, (
+            *_poses("strike_down", 2, 1.29, **AIR), *_poses("bounce", 2, 1.29, **AIR),
+        ), finds_cells=True),
+        Sheet("rey_death.png", 2, 2, _poses("death", 4, 1.14), finds_cells=True),
+        Sheet("rey_dash.png", 2, 2, _poses("dash", 4, 1.21, **AIR), finds_cells=True),
+        Sheet("rey_strike_1.png", 2, 2, _poses("strike_1", 4, 1.30), finds_cells=True),
+        Sheet("rey_strike_2.png", 2, 2, _poses("strike_2", 4, 1.36), finds_cells=True),
+        Sheet("rey_strike_3.png", 2, 2, _poses("strike_3", 4, 1.38), finds_cells=True),
     ),
-    torso=(0.81, 0.77, 0.71),   # His cream tunic.
+    torso=(0.73, 0.70, 0.67),   # His tunic (a little darker in his idle's picture than in the others).
     standing="idle_1",
     height=160.0,               # A little over his 144 px body, for his hair.
+    detail=2.0,
     animations=(
         # One slow breath, in and back out.
         Animation("idle", tuple((f"idle_{step}", 1.0) for step in (1, 2, 3, 4, 3, 2)), 2.5, loops=True),
@@ -104,14 +98,18 @@ REY = Character(
         Animation("jump", tuple((f"jump_{step}", 1.0) for step in range(2, 8)), 1.0),
         _single("land", "jump_8"),
         _in_order("dash", "dash", 4, 20.0),   # As long as his dash: 0.2 s.
-        _in_order("wall_slide", "wall_slide", 2, 4.0, loops=True), _single("wall_kick", "wall_leap"),
+        _in_order("wall_slide", "wall_slide", 2, 4.0, loops=True),
+        Animation("wall_kick", (("wall_push", 1.0), ("wall_leap", 3.0)), 20.0),   # Pushing off, then leaping.
         _in_order("climb", "climb", 4, 8.0, loops=True), _single("look_up"),
         # A strike hits 0.03 s after it starts: its wind-up only flashes, and its slash holds.
         _strike("strike_1", (1.0, 1.0, 3.0, 2.0)), _strike("strike_2", (1.0, 1.0, 3.0, 2.0)),
         _strike("strike_3", (1.0, 1.0, 5.0, 3.0)), _strike("strike_up", (1.0, 1.0, 3.0, 2.0)),
-        _single("strike_down"), _single("bounce"),
+        Animation("strike_down", (("strike_down_1", 1.0), ("strike_down_2", 4.0)), 25.0),
+        # Until they are drawn, a dagger throw shows strike 3's thrust and a parry strike 1's wind-up.
+        Animation("throw", (("strike_3_2", 1.0), ("strike_3_3", 2.0)), 20.0), _single("parry", "strike_1_1"),
+        Animation("bounce", (("bounce_1", 1.0), ("bounce_2", 1.0)), 6.0),   # Springing up, then rising.
         Animation("heal", (("heal_1", 1.0), ("heal_2", 1.0), ("heal_3", 1.0)), 5.0),   # Glowing while held.
-        _single("hurt"),
+        _in_order("hurt", "hurt", 4, 16.0),    # Flinching, knocked back, recovering: 0.25 s, as he is hurt.
         _in_order("death", "death", 4, 8.0),   # Falling as he fades.
     ),
 )

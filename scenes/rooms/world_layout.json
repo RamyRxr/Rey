@@ -82,9 +82,9 @@
 			"village_lane"
 		],
 		"rect": [
-			-4272.0,
-			2736.0,
-			1968.0,
+			-4512.0,
+			2640.0,
+			2208.0,
 			1104.0
 		],
 		"scene": "res://scenes/rooms/reys_home.tscn",

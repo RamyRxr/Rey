@@ -1,12 +1,13 @@
 {
  "canvas": [
-  382,
-  197
+  508,
+  408
  ],
  "feet": [
-  191,
-  174
+  254,
+  372
  ],
+ "scale": 0.5,
  "animations": [
   {
    "name": "idle",
@@ -171,12 +172,16 @@
   },
   {
    "name": "wall_kick",
-   "fps": 1.0,
+   "fps": 20.0,
    "loops": false,
    "frames": [
     [
-     "wall_leap.png",
+     "wall_push.png",
      1.0
+    ],
+    [
+     "wall_leap.png",
+     3.0
     ]
    ]
   },
@@ -247,11 +252,11 @@
      1.0
     ],
     [
-     "strike_1_2.png",
+     "strike_2_2.png",
      1.0
     ],
     [
-     "strike_1_3.png",
+     "strike_2_3.png",
      3.0
     ],
     [
@@ -284,6 +289,44 @@
    ]
   },
   {
+   "name": "strike_up",
+   "fps": 25.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_up_1.png",
+     1.0
+    ],
+    [
+     "strike_up_2.png",
+     1.0
+    ],
+    [
+     "strike_up_3.png",
+     3.0
+    ],
+    [
+     "strike_up_4.png",
+     2.0
+    ]
+   ]
+  },
+  {
+   "name": "strike_down",
+   "fps": 25.0,
+   "loops": false,
+   "frames": [
+    [
+     "strike_down_1.png",
+     1.0
+    ],
+    [
+     "strike_down_2.png",
+     4.0
+    ]
+   ]
+  },
+  {
    "name": "throw",
    "fps": 20.0,
    "loops": false,
@@ -310,46 +353,16 @@
    ]
   },
   {
-   "name": "strike_up",
-   "fps": 25.0,
-   "loops": false,
-   "frames": [
-    [
-     "strike_up_1.png",
-     1.0
-    ],
-    [
-     "strike_up_2.png",
-     1.0
-    ],
-    [
-     "strike_up_3.png",
-     3.0
-    ],
-    [
-     "strike_up_4.png",
-     2.0
-    ]
-   ]
-  },
-  {
-   "name": "strike_down",
-   "fps": 1.0,
-   "loops": false,
-   "frames": [
-    [
-     "strike_down.png",
-     1.0
-    ]
-   ]
-  },
-  {
    "name": "bounce",
-   "fps": 1.0,
+   "fps": 6.0,
    "loops": false,
    "frames": [
     [
-     "bounce.png",
+     "bounce_1.png",
+     1.0
+    ],
+    [
+     "bounce_2.png",
      1.0
     ]
    ]
@@ -375,11 +388,23 @@
   },
   {
    "name": "hurt",
-   "fps": 1.0,
+   "fps": 16.0,
    "loops": false,
    "frames": [
     [
-     "hurt.png",
+     "hurt_1.png",
+     1.0
+    ],
+    [
+     "hurt_2.png",
+     1.0
+    ],
+    [
+     "hurt_3.png",
+     1.0
+    ],
+    [
+     "hurt_4.png",
      1.0
     ]
    ]

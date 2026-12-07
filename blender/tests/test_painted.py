@@ -274,11 +274,13 @@ class WorldTests(unittest.TestCase):
             text = (self.folder / room["file"]).read_text(encoding="utf-8")
             self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
 
-    def test_the_cellar_ladder_ends_under_the_square_s_trapdoor(self) -> None:
+    def test_the_cellar_ladder_comes_up_out_of_the_square_s_open_trapdoor(self) -> None:
         manifest = json.loads((ART_DIR / "hidden_room" / "layers.json").read_text(encoding="utf-8"))
         top = self.rooms["hidden_room"]["world_y"] + manifest["ladders"][0][1]
-        trapdoor_bottom = self.rooms["village_square"]["world_y"] + 20   # Its D tiles are row 19.
-        self.assertAlmostEqual(top, trapdoor_bottom, delta=0.1)
+        floor = self.rooms["village_square"]["world_y"] + 19   # The square's floor line, over the trapdoor.
+        # Rey's middle is 1.5 tiles over his feet, and his climb stops it a quarter of a tile under the
+        # ladder's top: there, his feet are on the square's floor.
+        self.assertAlmostEqual(floor - top, 1.75, delta=0.1)
 
     def test_doors_lead_into_a_room_that_has_a_door_back(self) -> None:
         for room in self.rooms.values():

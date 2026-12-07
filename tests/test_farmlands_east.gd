@@ -9,7 +9,9 @@ extends "res://tests/game_test.gd"
 ## both rooms' paintings are solid (first cut off before its lamp post, the room had lost half of the tree).
 ## The mushroom tree's foot (its roots and the moss, plants and rocks between them) is all in the
 ## painting's front layer, with the trunk: half of it in the far layer, it came apart from the tree
-## as the layers slid.
+## as the layers slid. The painting is flat (no depth): its front layer is the whole picture, solid
+## but for a strip at each end, so nothing behind it shows and the trees look as painted wherever the
+## camera is (as the layers slid, the sky and forest seen through the leaves changed).
 
 const FIELD: String = "farmlands_east"
 const FARM: String = "farmlands"
@@ -39,6 +41,9 @@ const TRUNK_ROWS: Vector2i = Vector2i(300, 700)     ## Down the great tree's tru
 const SOLID_SHARE: float = 0.9                      ## ...this share of each painting's edge must be solid.
 const TREE_FOOT: Rect2i = Rect2i(820, 750, 380, 125)  ## The mushroom tree's foot, between its roots (px)...
 const FOOT_SHARE: float = 0.98                       ## ...this share of it solid in the front layer.
+const FLAT_EDGE: int = 200       ## The painting is solid all over but its first and last this many px,
+const FLAT_STEP: int = 4         ## ...looked at every this many px across and down...
+const FLAT_ALPHA: float = 0.99   ## ...each spot at least this opaque.
 
 
 func run() -> void:
@@ -48,6 +53,7 @@ func run() -> void:
 	check_night_layers(FIELD)
 	_check_tree_across_join()
 	_check_tree_foot()
+	_check_flat()
 	await check_ledges(FIELD, "every platform on the painting holds him")
 	await _up_the_mushrooms()
 	_check_bugs()
@@ -70,6 +76,23 @@ func _check_tree_foot() -> void:
 	var share: float = solid_share(FIELD, TREE_FOOT)
 	check(share >= FOOT_SHARE, "the mushroom tree's foot is in the front layer with its trunk, so it never comes apart (solid %d%%)"
 			% roundi(share * 100.0))
+
+
+## The painting is flat: its front layer is solid all over but for a strip at each end, where its sky
+## fades in from the room's edge (the layers behind show there, and blend into the next room's).
+func _check_flat() -> void:
+	var image: Image = painting(FIELD)
+	var looked: int = 0
+	var see_through: int = 0
+	if image != null:
+		for row: int in range(0, image.get_height(), FLAT_STEP):
+			for column: int in range(FLAT_EDGE, image.get_width() - FLAT_EDGE, FLAT_STEP):
+				looked += 1
+				if image.get_pixel(column, row).a < FLAT_ALPHA:
+					see_through += 1
+	check(looked > 0 and see_through == 0,
+			"its painting is flat: solid but for its two end strips, so the trees look as painted from anywhere (%d of %d spots see-through)"
+			% [see_through, looked])
 
 
 ## How much of a room's painting is solid down the trunk's rows, along its east (or west) edge: 0 to 1.

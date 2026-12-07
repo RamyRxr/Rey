@@ -14,11 +14,11 @@
 [node name="DemoWorld" type="Node2D" unique_id=1959236689]
 
 [node name="ReysHome" type="Node2D" parent="." unique_id=649675257 instance=ExtResource("1_wdf2q")]
-position = Vector2(-4272, 2736)
+position = Vector2(-4512, 2640)
 metadata/room_key = "reys_home"
-metadata/size_tiles = Vector2i(41, 23)
-metadata/world_tiles = Vector2i(-89, 57)
-metadata/camera_limits = Rect2i(0, 0, 1968, 1104)
+metadata/size_tiles = Vector2i(46, 23)
+metadata/world_tiles = Vector2i(-94, 55)
+metadata/camera_limits = Rect2i(0, 0, 2208, 1104)
 metadata/is_painted = true
 
 [node name="VillageLane" type="Node2D" parent="." unique_id=1286239975 instance=ExtResource("2_in82k")]
