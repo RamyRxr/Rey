@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3elet484cam6"
-path="res://.godot/imported/idle_3.png-5a955d16eaa476a26280a665be42e60b.ctex"
+uid="uid://dheeuv72cq35i"
+path="res://.godot/imported/kobo_key.png-fa8a97214639a33afc16d2cd867bf34b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/rey/idle_3.png"
-dest_files=["res://.godot/imported/idle_3.png-5a955d16eaa476a26280a665be42e60b.ctex"]
+source_file="res://assets/art/pickups/kobo_key.png"
+dest_files=["res://.godot/imported/kobo_key.png-fa8a97214639a33afc16d2cd867bf34b.ctex"]
 
 [params]
 

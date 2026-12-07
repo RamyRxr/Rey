@@ -1,25 +1,41 @@
 extends "res://tests/game_test.gd"
-## Climbing the storage cellar's ladder: he stops still at its top (up in the square, out of its open
-## trapdoor, his feet on the square's floor line), and jumps off it even with up held, onto the square's
-## floor; over the trapdoor he walks on the square's floor, and down there takes him onto the ladder and
-## down into the cellar; and by the ladder he dashes rather than climbs.
+## Climbing the storage cellar's ladder, which is only in the cellar now: holding up, he stops still at
+## its top, under the square's trapdoor, and jump there lets go even with up held; a fresh press of up
+## at its top takes him out of the trapdoor (a door, with a fade), standing on the square's floor
+## beside it. Standing on the open trapdoor, up does nothing (no ladder comes up out of it), and down
+## takes him back through it, holding the ladder's top, from where he climbs down to the cellar's
+## floor. Through the trapdoor either way, he is in the right state from his first frame there:
+## standing on the square's floor, or holding the ladder even with down held. By the ladder he
+## dashes rather than climbs.
 
 const CELLAR: String = "hidden_room"
 const SQUARE: String = "village_square"
 const LADDER_FOOT: Vector2 = Vector2(689.0, 860.0)
 const BESIDE_LADDER: Vector2 = Vector2(500.0, 860.0)
+const LADDER_TOP: Vector2 = Vector2(700.3, 228.0)   ## His feet holding the ladder's top, in the cellar.
 const ON_TRAPDOOR: Vector2 = Vector2(1848.0, 912.0)
+const BESIDE_TRAPDOOR: Vector2 = Vector2(2016.0, 912.0)   ## Where he comes out, on the square's floor.
 const SQUARE_FLOOR: float = 912.0   ## The square's floor line, across its open trapdoor.
+const CELLAR_FLOOR: float = 864.0
 const STILL: float = 2.0     ## At the top he moves less than this (px) over a second.
-const CLIMB_UP: int = 180    ## Frames to climb from the foot to the top (about 1050 px, at 380 px/s).
-const TOP_NEAR: float = 4.0  ## px: at the top, his feet are this close to the square's floor line.
-const LAND: int = 60         ## Frames to land after jumping off the ladder.
-const ONTO_LADDER: int = 12  ## Frames down is held over the trapdoor before he is on the ladder...
-const CLIMB_DOWN: int = 90   ## ...and then until he is in the cellar.
+const CLIMB_UP: int = 130    ## Frames to climb from the foot to the top (about 640 px, at 380 px/s).
+const CLIMB_DOWN: int = 130  ## ...and back down.
+const THROUGH: int = 40      ## Frames for a door's fade, out and in.
+const AFTER: int = 20        ## Frames to watch him after a door's fade.
+const TOP_NEAR: float = 7.0  ## px: his feet this close to where they are at the top (a frame's climb).
 const NEAR: float = 1.5      ## px: feet this close to a line stand on it.
 
 
 func run() -> void:
+	await _up_and_still()
+	await _out_at_the_top()
+	await _down_through_the_trapdoor()
+	await _held_down_through()
+	await _dash_beats_climbing()
+
+
+## Holding up, he climbs to the ladder's top and holds still there, in the cellar; jump lets go.
+func _up_and_still() -> void:
 	go(CELLAR, LADDER_FOOT)
 	await frames(8)
 	Input.action_press("up")
@@ -32,38 +48,67 @@ func run() -> void:
 		lowest = maxf(lowest, rey.global_position.y)
 	check(state() == &"Climb" and lowest - highest < STILL, "holding up at the ladder's top, he stays still (%s, moved %d px)"
 			% [state(), lowest - highest])
-	check(current() == SQUARE and absf(spot(SQUARE).y - SQUARE_FLOOR) < TOP_NEAR,
-			"its top is in the square, out of the open trapdoor: his feet are on the square's floor line (%s at %s)"
-			% [current(), spot(SQUARE).round() if current() == SQUARE else Vector2.ZERO])
+	check(current() == CELLAR and spot(CELLAR).distance_to(LADDER_TOP) < TOP_NEAR,
+			"its top is in the cellar, under the trapdoor: holding up doesn't take him out (%s at %s)"
+			% [current(), spot(CELLAR).round()])
 	await tap("jump")
 	await frames(3)
-	check(state() != &"Climb", "jump with up held lets go of the ladder (%s)" % state())
-	await frames(LAND)
 	Input.action_release("up")
-	check(current() == SQUARE and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
-			"...and he lands on the square's floor, even with a tap of jump (%s)" % state())
-	await _down_through_the_trapdoor()
-	await _dash_beats_climbing()
+	check(state() != &"Climb" and current() == CELLAR, "jump with up held lets go of the ladder (%s)" % state())
+	await frames(60)
 
 
-## The square's trapdoor is open from the start (no key): he stands on the floor line over it, and
-## down there takes him onto the ladder, and on down into the storage cellar.
+## At the top, a fresh press of up takes him out of the square's trapdoor, beside it.
+func _out_at_the_top() -> void:
+	go(CELLAR, LADDER_FOOT)
+	await frames(8)
+	Input.action_press("up")
+	await frames(CLIMB_UP)
+	Input.action_release("up")
+	await frames(2)
+	await tap("up")
+	var seen: Array[StringName] = await states_in(SQUARE, THROUGH + AFTER)
+	check(current() == SQUARE and state() == &"Idle" and rey.is_on_floor()
+			and spot(SQUARE).distance_to(BESIDE_TRAPDOOR) < TOP_NEAR,
+			"at its top, up takes him out of the square's trapdoor, standing beside it (%s, %s at %s)"
+			% [current(), state(), spot(SQUARE).round() if current() == SQUARE else Vector2.ZERO])
+	check(seen == [&"Idle"], "...standing from his first frame there, never falling (%s)" % [seen])
+
+
+## The square's trapdoor is open from the start (no key): he stands on the floor line over it; up
+## there does nothing, and down takes him through it, holding the ladder's top.
 func _down_through_the_trapdoor() -> void:
-	game.set("has_kobo_key", false)
 	go(SQUARE, ON_TRAPDOOR)
 	await frames(18)
 	check(state() == &"Idle" and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
 			"over the square's open trapdoor he stands on its floor line (%s)" % state())
-	Input.action_press("up")
-	await frames(ONTO_LADDER)
-	Input.action_release("up")
-	check(state() == &"Idle", "up there doesn't take hold of the ladder's top: there is nowhere to climb (%s)" % state())
+	await tap("up")
+	await frames(THROUGH)
+	check(current() == SQUARE and state() == &"Idle", "up there does nothing: no ladder comes up out of it (%s, %s)"
+			% [current(), state()])
+	await tap("down")
+	await frames(THROUGH)
+	check(current() == CELLAR and state() == &"Climb" and spot(CELLAR).distance_to(LADDER_TOP) < TOP_NEAR,
+			"down there takes him through it, holding the cellar ladder's top (%s, %s at %s)"
+			% [current(), state(), spot(CELLAR).round() if current() == CELLAR else Vector2.ZERO])
 	Input.action_press("down")
-	await frames(ONTO_LADDER)
-	check(state() == &"Climb", "down there takes him onto the ladder (%s)" % state())
 	await frames(CLIMB_DOWN)
 	Input.action_release("down")
-	check(current() == CELLAR, "...and holding down, down it into the storage cellar (%s)" % current())
+	check(state() != &"Climb" and rey.is_on_floor() and absf(spot(CELLAR).y - CELLAR_FLOOR) < NEAR,
+			"...and holding down, he climbs down it onto the cellar's floor (%s)" % state())
+
+
+## Holding down through the trapdoor, he holds the ladder from his first frame in the cellar, and
+## climbs on down it: the square's floor he stood on isn't under him there.
+func _held_down_through() -> void:
+	go(SQUARE, ON_TRAPDOOR)
+	await frames(18)
+	Input.action_press("down")
+	var seen: Array[StringName] = await states_in(CELLAR, THROUGH + AFTER)
+	Input.action_release("down")
+	check(seen == [&"Climb"], "holding down through the trapdoor, he holds the ladder from his first frame (%s)"
+			% [seen])
+	await frames(CLIMB_DOWN)
 
 
 func _dash_beats_climbing() -> void:

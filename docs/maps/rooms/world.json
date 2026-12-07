@@ -101,6 +101,23 @@
             64
           ]
         }
+      ],
+      "doors": [
+        {
+          "rect": [
+            37,
+            16,
+            4,
+            4
+          ],
+          "target": "hidden_room",
+          "target_position": [
+            233.4,
+            76.0
+          ],
+          "press": "down",
+          "onto_ladder": true
+        }
       ]
     },
     {
@@ -124,6 +141,22 @@
             624.0,
             304
           ]
+        }
+      ],
+      "doors": [
+        {
+          "rect": [
+            13,
+            0,
+            4,
+            4
+          ],
+          "target": "village_square",
+          "target_position": [
+            672.0,
+            304
+          ],
+          "from_ladder": true
         }
       ]
     },
@@ -309,7 +342,7 @@
             593.0,
             288
           ],
-          "lock": "has_kobo_key"
+          "lock": "has_secret_key"
         }
       ]
     },
@@ -341,17 +374,18 @@
         },
         {
           "rect": [
-            3,
-            14,
-            6,
+            4,
+            2,
+            4,
             4
           ],
           "target": "main_house",
           "target_position": [
             590.0,
-            254
+            259.2
           ],
-          "one_way": true
+          "one_way": true,
+          "from_ladder": true
         }
       ]
     }

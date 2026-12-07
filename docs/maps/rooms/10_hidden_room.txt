@@ -1,7 +1,8 @@
 ; 10 Storage Cellar
 ; Under the Village Square, through the open trapdoor in front of its hall: food, loot and a few enemies
 ; size: 40 x 23 tiles (1 x 1.02 screens), world position: x 24, y 78 (tiles)
-; platforms (the tall shelf and two of its shelves, crates, barrels, the table, the long shelf across the back): "ledges" in assets/art/hidden_room/layers.json; the ladder up the shaft (columns 13-16) to the square's trapdoor: "ladders" there
+; platforms (the tall shelf and two of its shelves, crates, barrels, the table, the long shelf across the back): "ledges" in assets/art/hidden_room/layers.json; the ladder up the shaft (columns 13-16): "ladders" there
+; doors: the ladder's top (columns 13-16, rows 0-3): up there, while climbing, takes Rey out of the square's trapdoor
 ; tile legend: docs/GDD.md, section 12
 #############....#######################
 #############....#######################

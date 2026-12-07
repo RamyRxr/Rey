@@ -2,8 +2,9 @@ extends "res://tests/game_test.gd"
 ## The Storage Cellar at night, under the Village Square: its painting is the room alone (it has no
 ## window), its floor on the floor line; Rey stands on the middle of its painted floor; every
 ## platform on it (the tall shelf and two of its shelves, the crates, the barrels, the table, the long
-## shelf across the back) holds him; and the ladder lies over the painted one, from the floor up the
-## shaft under the square's trapdoor, which opens over the painted hatch.
+## shelf across the back) holds him; the ladder lies over the painted one, from the floor up into the
+## shaft under the square's trapdoor (no higher: the square shows no ladder), which opens over the
+## painted hatch; and the way out, up into the square, is at the ladder's top, while he climbs.
 
 const CELLAR: String = "hidden_room"
 const FLOOR_LINE: float = 864.0       ## The middle of the painted floor (px from the room's top).
@@ -13,6 +14,8 @@ const RAILS_RIGHT: float = 758.0      ## ...to here (px from the room's left)...
 const HATCH_LEFT: float = 652.0       ## ...and the lit hatch over it from here...
 const HATCH_RIGHT: float = 757.0      ## ...to here.
 const LADDER: String = "Ladders/Ladder0/Shape"
+const WAY_OUT: String = "Doors/DoorToVillageSquare"
+const SHAFT_FOOT: float = 192.0       ## The shaft up to the trapdoor opens into the room here (px).
 const SHAFT: String = "Exits/ExitToVillageSquare/Shape"
 const NEAR_RAILS: float = 2.0         ## px: the ladder's sides this close to the rails lie on them.
 const SETTLE: int = 30                ## Frames to land.
@@ -28,8 +31,13 @@ func run() -> void:
 	await check_ledges(CELLAR, "every platform on the painting holds him")
 	var ladder: Rect2 = _box(LADDER)
 	check(absf(ladder.position.x - RAILS_LEFT) < NEAR_RAILS and absf(ladder.end.x - RAILS_RIGHT) < NEAR_RAILS
-			and is_equal_approx(ladder.end.y, FLOOR_LINE) and ladder.position.y < 0.0,
-			"the ladder lies over the painted one, from the floor up out of the room (%s)" % ladder)
+			and is_equal_approx(ladder.end.y, FLOOR_LINE) and ladder.position.y > 0.0 and ladder.position.y < SHAFT_FOOT,
+			"the ladder lies over the painted one, from the floor up into the shaft, and no higher (%s)" % ladder)
+	var way_out: Node = room(CELLAR).get_node_or_null(WAY_OUT)
+	var area: Rect2 = way_out.get_meta("rect", Rect2()) as Rect2 if way_out != null else Rect2()
+	var held_top: Vector2 = Vector2(ladder.get_center().x, ladder.position.y + Player.LADDER_TOP_MARGIN)
+	check(area.has_point(held_top) and bool(way_out.get_meta("from_ladder", false)),
+			"the way out into the square is at the ladder's top, while he climbs (%s)" % area)
 	var shaft: Rect2 = _box(SHAFT)
 	check(shaft.position.x <= HATCH_LEFT and shaft.end.x >= HATCH_RIGHT,
 			"the shaft up to the square's trapdoor opens over the painted hatch (%s)" % shaft)

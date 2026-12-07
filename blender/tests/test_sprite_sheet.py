@@ -14,7 +14,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from rey_art.sprite_sheet import (Pose, Sheet, anchors, background_mask, cell_masks, cut_sheet,  # noqa: E402
-                                  in_game, on_canvas, scaled, soft_cut, with_glow, without_props)
+                                  in_game, ladder_middle, on_canvas, scaled, soft_cut, steady_shift, still_parts,
+                                  with_glow, without_chain, without_props)
 
 GREY = 0.85
 INK = 0.05
@@ -200,6 +201,57 @@ class PropTest(unittest.TestCase):
             without_props(image, mask, np.full(3, GREY, np.float32))
 
 
+class ChainTest(unittest.TestCase):
+    @staticmethod
+    def chain_with_him() -> tuple[np.ndarray, np.ndarray]:
+        """A grey chain down through a 120 px tall pose (columns 36 to 43), and him on it (rows 40 to 79)."""
+        image = blank(120, 80)
+        image[:, 36:44] = INK             # The chain's outline...
+        image[:, 37:43] = 0.4             # ...round its grey links.
+        figure(image, 40, 20, 40, 40)
+        image[44:50, 38:42] = (0.9, 0.7, 0.6)   # His hand on it.
+        mask = np.zeros((120, 80), bool)
+        mask[:, 36:44] = True
+        mask[40:80, 20:60] = True
+        return image, mask
+
+    def test_the_chain_goes_above_and_below_him_and_he_stays(self) -> None:
+        image, mask = self.chain_with_him()
+        kept, middle = without_chain(image, mask)
+        self.assertFalse(kept[10, 40])    # Above him...
+        self.assertFalse(kept[110, 40])   # ...and below him, the chain goes.
+        self.assertTrue(kept[60, 40])     # Over him it is his.
+        self.assertTrue(kept[41, 25])
+        self.assertTrue(kept[79, 55])
+        self.assertEqual(middle, 40.0)
+
+    def test_his_hand_up_the_chain_is_his(self) -> None:
+        image, mask = self.chain_with_him()
+        image[30:36, 37:43] = (0.9, 0.7, 0.6)   # His other hand, up the chain, inside its columns.
+        kept, _middle = without_chain(image, mask)
+        self.assertTrue(kept[32, 40])
+        self.assertFalse(kept[20, 40])
+
+    def test_a_pose_with_no_chain_is_an_error(self) -> None:
+        image = blank(60, 60)
+        figure(image, 10, 10, 40, 40)
+        mask = np.zeros((60, 60), bool)
+        mask[10:50, 10:50] = True
+        with self.assertRaises(ValueError):
+            without_chain(image, mask)
+
+    def test_a_ladder_s_middle_is_halfway_between_its_outer_rails(self) -> None:
+        image = blank(100, 70)
+        for left in (20, 50):             # Two rails, grey with an outline...
+            image[:, left:left + 6] = INK
+            image[:, left + 1:left + 5] = 0.4
+        figure(image, 30, 25, 40, 30)     # ...and him in front of the right one.
+        mask = np.zeros((100, 70), bool)
+        mask[:, 20:26] = mask[:, 50:56] = True
+        mask[30:70, 25:55] = True
+        self.assertEqual(ladder_middle(image, mask), 38.0)
+
+
 class GlowTest(unittest.TestCase):
     def test_a_glow_round_him_fades_out_as_drawn_and_he_stays_solid(self) -> None:
         image = blank(60, 60)
@@ -284,6 +336,24 @@ class CutSheetTest(unittest.TestCase):
         self.assertAlmostEqual(float(point[2]), 40.0)               # ...but his feet are still his lowest point.
 
 
+class FromBehindTest(unittest.TestCase):
+    def test_a_pose_seen_from_behind_on_a_chain_is_placed_by_the_chain_s_middle(self) -> None:
+        sheet = blank(140, 100)
+        image, _mask = ChainTest.chain_with_him()
+        sheet[10:130, 10:90] = image
+        (_pose, cut, point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (
+            Pose("chain", is_grounded=False, has_chain=True, is_from_behind=True),)), TUNIC)
+        self.assertEqual(cut.shape[:2], (40, 40))       # Only he is left: the chain goes above and below him.
+        self.assertAlmostEqual(float(point[0]), 20.0)   # The chain's middle (40 in his drawing), less his left (20)...
+        self.assertAlmostEqual(float(point[1]), 19.5)   # ...and his own middle down.
+
+    def test_a_pose_seen_from_behind_with_nothing_to_climb_is_an_error(self) -> None:
+        sheet = blank(60, 40)
+        figure(sheet, 10, 10, 40, 20)
+        with self.assertRaises(ValueError):
+            cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("climb", is_from_behind=True),)), TUNIC)
+
+
 class MirrorTest(unittest.TestCase):
     def test_a_pose_drawn_facing_left_is_turned_to_face_right(self) -> None:
         sheet = blank(60, 40)
@@ -363,6 +433,39 @@ class GameSizeTest(unittest.TestCase):
         twice.append(twice[0])
         with self.assertRaises(ValueError):
             in_game(twice, "stand", 80.0, {"stand"})
+
+
+class SteadyTest(unittest.TestCase):
+    @staticmethod
+    def idle(shift: int, cloak: int) -> np.ndarray:
+        """A 60 x 40 pose: a still body (a tunic and a belt) drawn shift px across, and a blue cloak cloak px
+        wide behind it."""
+        image = np.zeros((60, 40, 4), np.float32)
+        image[10:50, 12 + shift:24 + shift] = (*TUNIC, 1.0)
+        image[28:32, 12 + shift:24 + shift] = (0.5, 0.3, 0.1, 1.0)
+        image[15:45, 12 + shift - cloak:12 + shift] = (0.14, 0.27, 0.43, 1.0)
+        return image
+
+    def test_its_still_parts_are_all_but_its_cloak_and_its_darks(self) -> None:
+        image = self.idle(0, 6)
+        image[10:13, 12:24] = (0.05, 0.06, 0.1, 1.0)   # Dark hair on top.
+        still = still_parts(image)
+        self.assertTrue(still[20, 15])
+        self.assertFalse(still[20, 8])    # The cloak...
+        self.assertFalse(still[11, 15])   # ...and the hair move.
+
+    def test_a_steady_pose_moves_to_line_its_body_up_whatever_its_cloak_does(self) -> None:
+        self.assertEqual(steady_shift(self.idle(3, 10), (20.0, 50.0), self.idle(0, 4), (20.0, 50.0)), (-3, 0))
+
+    def test_in_the_game_steady_poses_line_up_with_the_first(self) -> None:
+        point = np.array([18.0, 30.0, 50.0], np.float32)
+        cut = [(Pose("stand"), self.idle(0, 4), point), (Pose("breeze_1", is_steady=True), self.idle(0, 4), point),
+               (Pose("breeze_2", is_steady=True), self.idle(3, 10), point)]
+        sheets = [(Sheet("idle.png", 1, 3, tuple(pose for pose, _image, _point in cut)), cut)]
+        placed, _alone = in_game(sheets, "stand", 50.0, {"breeze_1", "breeze_2"})
+        stands = {name: anchor for name, _image, anchor in placed}
+        self.assertEqual(stands["breeze_1"], (18.0, 50.0))
+        self.assertEqual(stands["breeze_2"], (21.0, 50.0))   # Its body drawn 3 px right: it stands 3 px right.
 
 
 class CanvasTest(unittest.TestCase):

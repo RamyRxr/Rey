@@ -38,8 +38,19 @@ class ReyTest(unittest.TestCase):
     def animation(self, name: str) -> list[str]:
         return [pose for animation in REY.animations if animation.name == name for pose, _beats in animation.frames]
 
-    def test_his_idle_breathes_in_and_back_out(self) -> None:
-        self.assertEqual(self.animation("idle"), ["idle_1", "idle_2", "idle_3", "idle_4", "idle_3", "idle_2"])
+    def test_his_idle_is_sixteen_drawings_lined_up_by_what_stays_still(self) -> None:
+        self.assertEqual(self.animation("idle"), [f"breeze_{step}" for step in range(1, 17)])
+        steady = {pose.name for sheet in REY.sheets for pose in sheet.poses if pose.is_steady}
+        self.assertEqual(steady, set(self.animation("idle")))
+
+    def test_he_climbs_ladders_and_chains_seen_from_behind(self) -> None:
+        poses = {pose.name: pose for sheet in REY.sheets for pose in sheet.poses}
+        self.assertEqual(self.animation("climb"), [f"climb_{step}" for step in range(1, 5)])
+        self.assertEqual(self.animation("climb_chain"), [f"chain_{step}" for step in range(1, 5)])
+        for name in self.animation("climb") + self.animation("climb_chain"):
+            self.assertTrue(poses[name].is_from_behind and not poses[name].is_grounded, name)
+        self.assertTrue(all(poses[name].has_props for name in self.animation("climb")))
+        self.assertTrue(all(poses[name].has_chain for name in self.animation("climb_chain")))
 
     def test_his_run_and_jump_have_eight_drawings(self) -> None:
         self.assertEqual(len(self.animation("run")), 8)
@@ -64,9 +75,11 @@ class ReyTest(unittest.TestCase):
         self.assertEqual(self.animation("throw"), ["strike_3_2", "strike_3_3"])
         self.assertEqual(self.animation("parry"), ["strike_1_1"])
 
-    def test_every_picture_draws_all_its_poses_at_one_size(self) -> None:
+    def test_every_row_of_a_picture_draws_its_poses_at_one_size(self) -> None:
         for sheet in REY.sheets:
-            self.assertEqual(len({pose.size for pose in sheet.poses}), 1, sheet.file)
+            for row in range(sheet.rows):
+                poses = sheet.poses[row * sheet.columns:(row + 1) * sheet.columns]
+                self.assertEqual(len({pose.size for pose in poses}), 1, f"{sheet.file}, row {row + 1}")
 
     def test_his_frames_are_twice_his_size_in_the_game(self) -> None:
         self.assertEqual((REY.height, REY.detail), (160.0, 2.0))

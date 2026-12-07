@@ -1,7 +1,8 @@
 ; 3 Village Square
 ; The village square at night: the market stall, a cottage, the save crystal, the hall with the open trapdoor in front of it, down to the Storage Cellar, and the watchtower; Kobo's soldiers during the attack
 ; size: 52 x 23 tiles (1.3 x 1 screens), world position: x 0, y 55 (tiles)
-; platforms (stall, cottage, crystal's pedestal, tables and barrels, hall's balcony, roof and chimney, porch roof, watchtower, and across the open trapdoor: Rey walks over it, down drops him in): "ledges" in assets/art/village_square/layers.json
+; platforms (stall, cottage, crystal's pedestal, tables and barrels, hall's balcony, roof and chimney, porch roof, watchtower, and across the open trapdoor: Rey walks over it): "ledges" in assets/art/village_square/layers.json
+; doors: the open trapdoor (columns 37-40, rows 16-19): down there takes Rey to the top of the Storage Cellar's ladder, holding on
 ; tile legend: docs/GDD.md, section 12
 ....................................................
 ....................................................

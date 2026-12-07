@@ -50,6 +50,17 @@ GLOW_COOL = 0.02              # than red by this much: the character's own light
 GLOW_REACH = 14               # It fades out up to this far (px) past the pose's cut...
 GLOW_FLOOR = 0.03             # ...where it is no further from the background's colour than its noise.
 GLOW_STRENGTH = 0.35          # This far from the background's colour, it shows fully.
+CHAIN_WIDTH = 0.1             # A chain he climbs runs down through the pose, alone in its top and bottom
+                              # rows: each at most this share of the pose's height wide...
+CHAIN_EDGE = 3                # ...with its soft edge this many px past their columns.
+CHAIN_SATURATION = 0.2        # In the chain's columns his own colours (skin, boots, cloak) are more
+CHAIN_LIGHT = 0.15            # saturated than this and lighter than this: the chain's greys and his
+                              # outlines are neither.
+CHAIN_PART = 3                # A row with this many px of him in it (at least) is his.
+STILL_DARK = 0.2              # Lining up a steady pose: its hair and outlines (darker than this) and its
+CLOAK_BLUE = 0.12             # cloak (bluer than red by this much, and less green than this, unlike his
+CLOAK_GREEN = 0.5             # dagger's blade) move, so they are left out; the rest of him is still...
+STEADY_REACH = (12, 4)        # ...and is moved at most this far (x, y px, at its size in the game) to line up.
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,13 @@ class Pose:
                                 # in the cut too, instead of ending at its edge.
     size: float = 1.0           # Drawn at this share of its sheet's size (an AI sheet draws some rows
                                 # smaller): scaled up by as much more, to match the others.
+    has_chain: bool = False     # A chain he climbs runs down through it: taken out above and below him.
+    is_from_behind: bool = False  # Seen from behind on its ladder or chain (has_props or has_chain):
+                                  # placed across by their middle (his cloak hides his torso), and down by
+                                  # his own whole middle.
+    is_steady: bool = False     # Only its cloak and hair move (an idle drawn over many pictures): the
+                                # first steady pose stays put, and each after it is moved to line the
+                                # rest of it up with that first one.
 
 
 @dataclass(frozen=True)
@@ -184,7 +202,7 @@ def without_props(image: Array, mask: Array, background: Array) -> Array:
     rgb = image[..., :3]
     high = rgb.max(axis=2)
     saturation = (high - rgb.min(axis=2)) / np.maximum(high, 1e-6)
-    grey = mask & (saturation < PROP_SATURATION) & (high > PROP_LIGHT[0]) & (high < PROP_LIGHT[1])
+    grey = prop_grey(image, mask)
     prop = long_bars(grey, mask)
     if not prop.any():
         raise ValueError("no wall or ladder found: nothing grey runs down or across it")
@@ -205,6 +223,56 @@ def without_props(image: Array, mask: Array, background: Array) -> Array:
     if not kept.any():
         return rest
     return dilate(kept[labels], line + 1) & rest
+
+
+def prop_grey(image: Array, mask: Array) -> Array:
+    """The mask's flat mid-grey pixels: a prop's (and maybe a few of the character's own)."""
+    rgb = image[..., :3]
+    high = rgb.max(axis=2)
+    saturation = (high - rgb.min(axis=2)) / np.maximum(high, 1e-6)
+    return mask & (saturation < PROP_SATURATION) & (high > PROP_LIGHT[0]) & (high < PROP_LIGHT[1])
+
+
+def ladder_middle(image: Array, mask: Array) -> float:
+    """Halfway between the outer rails of the ladder drawn with a pose (x px)."""
+    rows = np.flatnonzero(mask.any(axis=1))
+    columns = np.flatnonzero(rail_columns(prop_grey(image, mask), mask, rows[-1] - rows[0] + 1))
+    if columns.size == 0:
+        raise ValueError("no ladder found: no grey rail runs down it")
+    return (columns[0] + columns[-1] + 1) / 2.0
+
+
+def without_chain(image: Array, mask: Array) -> tuple[Array, float]:
+    """The mask without the chain he climbs where it shows above and below him, and the chain's middle
+    across (x px). The chain runs down through the pose, alone in its narrow top and bottom rows; in
+    between it is left as his, where he holds it or it shows between his legs."""
+    present = mask.any(axis=1)
+    rows = np.flatnonzero(present)
+    left = mask.argmax(axis=1)
+    right = mask.shape[1] - 1 - mask[:, ::-1].argmax(axis=1)
+    narrow = present & (right - left + 1 <= CHAIN_WIDTH * (rows[-1] - rows[0] + 1))
+    ends = np.concatenate([_leading(narrow, rows), _leading(narrow, rows[::-1])])
+    if ends.size == 0:
+        raise ValueError("no chain found: nothing narrow runs out of its top or bottom")
+    first, last = int(np.percentile(left[ends], 10)), int(np.percentile(right[ends], 90))
+    band = np.zeros(mask.shape[1], bool)
+    band[max(0, first - CHAIN_EDGE):last + CHAIN_EDGE + 1] = True
+    rgb = image[..., :3]
+    high = rgb.max(axis=2)
+    saturation = (high - rgb.min(axis=2)) / np.maximum(high, 1e-6)
+    his = mask & (~band[None, :] | ((saturation > CHAIN_SATURATION) & (high > CHAIN_LIGHT)))
+    his_rows = np.flatnonzero(his.sum(axis=1) >= CHAIN_PART)
+    if his_rows.size == 0:
+        raise ValueError("no one on the chain: only the chain is drawn")
+    down = np.arange(mask.shape[0])[:, None]
+    chain = band[None, :] & ((down < his_rows[0]) | (down > his_rows[-1]))
+    return mask & ~chain, (first + last + 1) / 2.0
+
+
+def _leading(flags: Array, order: Array) -> Array:
+    """The first entries of order whose flags are set, up to the first that isn't."""
+    unset = np.flatnonzero(~flags[order])
+    return order[:unset[0] if unset.size else order.size]
 
 
 def long_bars(grey: Array, mask: Array) -> Array:
@@ -322,8 +390,12 @@ def cut_pose(sheet: Array, pose: Pose, mask: Array, background: Array, colour: A
     Its lowest point is its mask's, even where a glow fades out further."""
     if not mask.any():
         raise ValueError("no pose found")
+    across = None
     if pose.has_props:
+        across = ladder_middle(sheet, mask) if pose.is_from_behind else None
         mask = without_props(sheet, mask, colour)
+    if pose.has_chain:
+        mask, across = without_chain(sheet, mask)
     if pose.has_marks:
         mask = without_marks(mask)
     rgba = soft_cut(sheet, mask, background & ~mask, colour)
@@ -336,6 +408,11 @@ def cut_pose(sheet: Array, pose: Pose, mask: Array, background: Array, colour: A
     top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1
     rgba = rgba[top:bottom, left:right]
     middle_x, middle_y = torso_middle(sheet[top:bottom, left:right], mask[top:bottom, left:right], torso)
+    if pose.is_from_behind:
+        if across is None:
+            raise ValueError("seen from behind, but with no ladder or chain to place it by")
+        middle_x = across - left
+        middle_y = float(np.nonzero(mask[top:bottom, left:right])[0].mean())
     lowest = np.flatnonzero(mask.any(axis=1))[-1] + 1 - top
     if pose.is_mirrored:
         rgba = rgba[:, ::-1].copy()
@@ -360,6 +437,7 @@ def in_game(sheets: Sequence[tuple[Sheet, Sequence[tuple[Pose, Array, Array]]]],
 
     Each sheet is scaled so that its standing pose (by default the character's standing one, for a
     sheet drawn at the same size) is height px tall; a pose drawn smaller is scaled up as much more.
+    Steady poses (an idle drawn over many pictures) are moved to line up with the first of them.
     Raises ValueError for a standing pose that isn't drawn, or two poses with the same name."""
     points: dict[str, Array] = {}
     for _sheet, cut in sheets:
@@ -369,6 +447,7 @@ def in_game(sheets: Sequence[tuple[Sheet, Sequence[tuple[Pose, Array, Array]]]],
             points[pose.name] = point
     placed: list[tuple[str, Array, tuple[float, float]]] = []
     alone: list[tuple[str, Array]] = []
+    steady: tuple[Array, tuple[float, float]] | None = None   # The first steady pose, and where it stands.
     for sheet, cut in sheets:
         reference = points.get(sheet.standing or standing)
         if reference is None:
@@ -380,8 +459,54 @@ def in_game(sheets: Sequence[tuple[Sheet, Sequence[tuple[Pose, Array, Array]]]],
             if pose.is_alone:
                 alone.append((pose.name, scaled(image, pose_scale)))
             elif pose.name in used:
-                placed.append((pose.name, scaled(image, pose_scale), (x * pose_scale, y * pose_scale)))
+                resized_pose = scaled(image, pose_scale)
+                at = (x * pose_scale, y * pose_scale)
+                if pose.is_steady and steady is None:
+                    steady = (resized_pose, at)
+                elif pose.is_steady:
+                    shift_x, shift_y = steady_shift(resized_pose, at, *steady)
+                    at = (at[0] - shift_x, at[1] - shift_y)
+                placed.append((pose.name, resized_pose, at))
     return placed, alone
+
+
+def still_parts(image: Array) -> Array:
+    """Where an idle pose stands still: all of it but its hair and outlines (dark) and its cloak (blue)."""
+    rgb = image[..., :3]
+    cloak = (rgb[..., 2] - rgb[..., 0] > CLOAK_BLUE) & (rgb[..., 1] < CLOAK_GREEN)
+    return (image[..., 3] > 0.5) & ~cloak & (rgb.max(axis=2) > STILL_DARK)
+
+
+def steady_shift(image: Array, at: tuple[float, float], reference: Array,
+                 reference_at: tuple[float, float]) -> tuple[int, int]:
+    """How far (x, y px, within STEADY_REACH) to move image, placed by where it stands (at), so that
+    its still parts best cover the reference's, placed by its: the least colour difference over them."""
+    reach_x, reach_y = STEADY_REACH
+    corner = (int(np.ceil(max(at[0], reference_at[0]))) + reach_x,
+              int(np.ceil(max(at[1], reference_at[1]))) + reach_y)
+    size = (corner[1] + reach_y + int(np.ceil(max(image.shape[0] - at[1], reference.shape[0] - reference_at[1]))),
+            corner[0] + reach_x + int(np.ceil(max(image.shape[1] - at[0], reference.shape[1] - reference_at[0]))))
+    moving = _still_on(image, at, corner, size)
+    fixed = _still_on(reference, reference_at, corner, size)
+    best = (np.inf, 0, 0)
+    for shift_y in range(-reach_y, reach_y + 1):
+        for shift_x in range(-reach_x, reach_x + 1):
+            shifted = np.roll(moving, (shift_y, shift_x), axis=(0, 1))
+            either = (shifted[..., 3] > 0.0) | (fixed[..., 3] > 0.0)
+            difference = np.abs(shifted[..., :3] - fixed[..., :3]).sum(axis=2)[either].mean()
+            best = min(best, (float(difference), shift_x, shift_y))
+    return best[1], best[2]
+
+
+def _still_on(image: Array, at: tuple[float, float], corner: tuple[int, int], size: tuple[int, int]) -> Array:
+    """The image's still parts (RGB, and 1 where still) on a canvas of size, where it stands at corner."""
+    still = still_parts(image)
+    canvas = np.zeros(size + (4,), np.float32)
+    x, y = int(round(corner[0] - at[0])), int(round(corner[1] - at[1]))
+    canvas[y:y + image.shape[0], x:x + image.shape[1], :3] = image[..., :3] * still[..., None]
+    canvas[y:y + image.shape[0], x:x + image.shape[1], 3] = still
+    return canvas
+
 
 
 def scaled(image: Array, scale: float) -> Array:

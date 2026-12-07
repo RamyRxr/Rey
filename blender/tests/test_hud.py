@@ -46,6 +46,17 @@ class GroupTest(unittest.TestCase):
         self.group = Group("test.png", 2, 20.0, (Piece("first", 0), Piece("second", 1)))
         self.pieces = dict(build_group(self.group, sheet))
 
+    def test_a_picture_in_rows_is_cut_across_each_row_then_down(self) -> None:
+        sheet = picture(200, 200)
+        sheet[20:80, 20:60] = (0.2, 0.3, 0.4)       # Top left: 60 px tall...
+        sheet[30:70, 130:170] = (0.6, 0.2, 0.1)     # ...top right: 40...
+        sheet[120:150, 20:60] = (0.1, 0.5, 0.2)     # ...bottom left: 30...
+        sheet[110:190, 130:170] = (0.5, 0.5, 0.1)   # ...bottom right: 80.
+        group = Group("test.png", 2, 60.0 / DETAIL, tuple(Piece(f"piece_{cell}", cell) for cell in range(4)), rows=2)
+        heights = [drawn(image)[3] for _name, image in build_group(group, sheet)]
+        for height, expected in zip(heights, (60.0, 40.0, 30.0, 80.0)):
+            self.assertLessEqual(abs(height - expected), NEAR)
+
     def test_a_group_s_pieces_line_up_on_canvases_of_one_size(self) -> None:
         first, second = self.pieces["first"], self.pieces["second"]
         self.assertEqual(first.shape, second.shape)
@@ -108,7 +119,15 @@ class GroupsTest(unittest.TestCase):
         names = [piece.name for group in GROUPS for piece in group.pieces]
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), {"vessel_empty", "vessel_light", "vessel_full", "gem_full", "gem_cracking",
-                                      "gem_breaking", "gem_empty", "dagger_glowing", "dagger_gone"})
+                                      "gem_breaking", "gem_empty", "dagger_glowing", "dagger_gone",
+                                      "found_map_piece", "found_kobo_key", "found_secret_key", "found_heart_key",
+                                      "kobo_key", "secret_key", "heart_key", "map_piece"})
+
+    def test_the_things_rey_picks_up_go_with_the_pickups_and_their_icons_with_the_hud(self) -> None:
+        folders = {piece.name: group.folder for group in GROUPS for piece in group.pieces}
+        self.assertEqual({name for name, folder in folders.items() if folder == "pickups"},
+                         {"kobo_key", "secret_key", "heart_key", "map_piece"})
+        self.assertEqual(folders["found_kobo_key"], "ui")
 
     def test_only_the_vessel_s_light_is_set_in_a_glass(self) -> None:
         glass = [(group.pieces.index(piece), piece.name) for group in GROUPS for piece in group.pieces
@@ -118,7 +137,7 @@ class GroupsTest(unittest.TestCase):
     def test_every_piece_is_in_its_picture(self) -> None:
         for group in GROUPS:
             for piece in group.pieces:
-                self.assertTrue(0 <= piece.cell < group.cells, piece.name)
+                self.assertTrue(0 <= piece.cell < group.cells * group.rows, piece.name)
 
 
 if __name__ == "__main__":

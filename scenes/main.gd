@@ -4,7 +4,8 @@ extends Node2D
 ## from one room into the next with no loading and no fade: the camera pans across, and the rooms'
 ## backgrounds crossfade as it does. Rooms further away are freed. Doors lead
 ## to rooms elsewhere in the world (a house's inside): pressing up or interact at one takes Rey
-## through it, with a short fade. Every scene that shows rooms needs their glow
+## through it, with a short fade (down at a trapdoor; up at a ladder's top, while he climbs it, and
+## he may come out holding a ladder). Every scene that shows rooms needs their glow
 ## (RoomArt.make_glow()); a vignette darkens the screen's edges in the rooms that aren't cut from a
 ## painting. Rey comes back at the last save point he touched (or his start) when he dies; touching
 ## a save point heals him.
@@ -17,7 +18,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const KOBO_SCENE: PackedScene = preload("res://scenes/boss/kobo.tscn")
 const KOBO_MARKER: String = "AttackOnly/Kobo"    ## Kobo waits here until he is beaten.
-const LOCKED_ABOVE: float = 190.0     ## A locked door's line (Trapdoor.LOCKED_TEXT) shows this far above Rey...
+const LOCKED_ABOVE: float = 190.0     ## A locked door's line (Pickup.LOCKED_TEXTS) shows this far above Rey...
 const LOCKED_PAUSE: int = 1200        ## ...and not again for this long (ms).
 const SAVE_MARKER: String = "Markers/SavePoint"
 const SAVE_REACH: float = 110.0       ## Rey this close to a save point rests at it (px).
@@ -27,7 +28,8 @@ const VIGNETTE_SHADER: Shader = preload("res://assets/shaders/vignette.gdshader"
 const START_MARKER: String = "Markers/PlayerStart"
 const OVERLAY_LAYER: int = 10
 const MUST_LOAD_REACH: float = 480.0  ## A neighbour this close (px) that isn't loaded yet is loaded at once.
-const DOOR_ACTIONS: PackedStringArray = ["up", "interact"]
+const DOOR_PRESS: String = "up"       ## What takes Rey through a door, unless its "press" says otherwise...
+const DOOR_INTERACT: String = "interact"   ## ...and this, at any door.
 const DOOR_FADE: float = 0.18         ## Seconds to fade out, and again to fade in, going through a door.
 const BACKGROUND_BAND: float = 600.0  ## Rooms side by side blend their backgrounds over this wide a band (px).
 
@@ -39,8 +41,8 @@ var _player: Player
 var _vignette: ColorRect
 var _door_fade: ColorRect
 var _is_at_door: bool = false  ## True while Rey goes through a door.
-var _arena: Vector2 = Vector2.ZERO
-var _locked_shown_at: int = -LOCKED_PAUSE   ## When a locked door last said so (ms).   ## While a boss fight shuts Rey in: its walls (world px, x); else zero.
+var _arena: Vector2 = Vector2.ZERO   ## While a boss fight shuts Rey in: its walls (world px, x); else zero.
+var _locked_shown_at: int = -LOCKED_PAUSE   ## When a locked door last said so (ms).
 
 
 func _ready() -> void:
@@ -65,13 +67,14 @@ func _process(_delta: float) -> void:
 		return
 	_finish_loading()
 	var here: Vector2 = _player.global_position + Player.MIDDLE   # His middle says which room he is in.
-	if not _is_at_door and _player.can_use_doors() and _is_door_pressed():
-		var door: Marker2D = _door_at(here)
-		if door != null and _is_locked(door):
+	var door: Marker2D = _door_at(here) if not _is_at_door and _player.can_use_doors() else null
+	if door != null and _is_door_pressed(door):
+		if _is_locked(door):
 			if Time.get_ticks_msec() - _locked_shown_at >= LOCKED_PAUSE:
 				_locked_shown_at = Time.get_ticks_msec()
-				FloatingText.pop(self, _player.global_position - Vector2(0.0, LOCKED_ABOVE), Trapdoor.LOCKED_TEXT)
-		elif door != null:
+				FloatingText.pop(self, _player.global_position - Vector2(0.0, LOCKED_ABOVE),
+						str(Pickup.LOCKED_TEXTS.get(str(door.get_meta("lock")), Pickup.LOCKED)))
+		else:
 			_go_through(door)
 			return
 	_load_close_neighbours(here)
@@ -185,6 +188,7 @@ func _place(key: String, scene: PackedScene) -> Node2D:
 	EnemySpawner.add_enemies(room, key, _killed_enemies())
 	_add_kobo(room)
 	_add_trapdoor(room, key)
+	_add_pickups(room)
 	var art: RoomArt = room.get_node_or_null("Art") as RoomArt
 	if art != null and key != _current:
 		art.set_background_alpha(0.0)
@@ -242,11 +246,13 @@ func _load_close_neighbours(here: Vector2) -> void:
 			_room(key)
 
 
-func _is_door_pressed() -> bool:
-	for action: String in DOOR_ACTIONS:
-		if Input.is_action_just_pressed(action):
-			return true
-	return false
+## Its press (world.json's "press": up, or down at a trapdoor) or interact, just now; at a ladder's
+## top ("from_ladder"), only while Rey holds on at the top of the ladder or chain.
+func _is_door_pressed(door: Marker2D) -> bool:
+	if bool(door.get_meta("from_ladder", false)) and not _player.is_at_climb_top():
+		return false
+	var press: String = str(door.get_meta("press", DOOR_PRESS))
+	return Input.is_action_just_pressed(press) or Input.is_action_just_pressed(DOOR_INTERACT)
 
 
 ## The door of the current room Rey stands at, if any.
@@ -262,21 +268,25 @@ func _door_at(point: Vector2) -> Marker2D:
 	return null
 
 
-## Fades out, moves Rey to where the door leads and that room's camera, and fades back in.
+## Fades out, moves Rey to where the door leads (holding the ladder there, if it says "onto_ladder")
+## and that room's camera, and fades back in; he feels for the floor there as he moves again.
 func _go_through(door: Marker2D) -> void:
 	_is_at_door = true
 	_player.set_physics_process(false)
 	var target: String = str(door.get_meta("target"))
 	var arrival: Vector2 = (_layout[target]["rect"] as Rect2).position + (door.get_meta("target_position") as Vector2)
+	var is_onto_ladder: bool = bool(door.get_meta("onto_ladder", false))
+	var game: Node = get_node_or_null(GAME_STATE)
+	if door.has_meta("lock") and game != null:
+		game.call("use_key", str(door.get_meta("lock")))   # Its key has done its job: it leaves the HUD.
 	var fade: Tween = create_tween()
 	fade.tween_property(_door_fade, "color:a", 1.0, DOOR_FADE)
 	fade.tween_callback(func() -> void:
-		_player.velocity = Vector2.ZERO
-		_player.global_position = arrival
-		_player.daggers.gather()   # Daggers he threw don't fly home to him across the world.
+		_player.arrive(arrival, is_onto_ladder)
 		_enter(target, false))
 	fade.tween_property(_door_fade, "color:a", 0.0, DOOR_FADE)
 	fade.tween_callback(func() -> void:
+		_player.feel_floor()
 		_player.set_physics_process(true)
 		_is_at_door = false)
 
@@ -314,6 +324,19 @@ func _add_kobo(room: Node2D) -> void:
 	kobo.fight_started.connect(func(left: float, right: float) -> void: _arena = Vector2(left, right))
 	kobo.fight_ended.connect(_end_arena)
 	kobo.tree_exiting.connect(_end_arena)   # His room freed mid-fight: the camera is let go too.
+
+
+## Puts a floating Pickup at each of the room's item markers (Pickup.MARKERS) whose item Rey hasn't
+## taken yet.
+func _add_pickups(room: Node2D) -> void:
+	var markers: Node = room.get_node_or_null("Markers")
+	if markers == null:
+		return
+	var game: Node = get_node_or_null(GAME_STATE)
+	for marker: Node in markers.get_children():
+		var item: Variant = Pickup.MARKERS.get(str(marker.name))
+		if item != null and not Pickup.is_found(item, game):
+			room.add_child(Pickup.make(item, room.to_local((marker as Node2D).global_position)))
 
 
 func _end_arena() -> void:

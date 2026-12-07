@@ -72,14 +72,15 @@ const MARKERS: Dictionary = {
 	"R": "PlayerStart", "S": "SavePoint", "N": "Villager", "F": "Farmer", "E": "WalkerBug",
 	"V": "FlyerBug", "B": "BugNest", "W": "WallJumpPickup", "U": "Upgrade", "M": "MapPiece",
 	"L": "LoreTablet", "O": "Lookout", "P": "WallJumpGate", "s": "WalkerSoldier",
-	"g": "RangedSoldier", "K": "Kobo", "H": "HeartDoor", "T": "TrainingDummy",
+	"g": "RangedSoldier", "K": "Kobo", "H": "HeartDoor", "T": "TrainingDummy", "k": "SecretKey",
+	"h": "HeartKey",
 }
 ## Markers and tiles of the attack on the village. The demo starts during the attack, so they are shown.
 const ATTACK_ONLY: String = "sgKf"
-## Markers placed in mid-air (the others stand on the ground).
-const AIRBORNE: String = "VO"
+## Markers placed in mid-air (the others stand on the ground): fliers and the things that float (Pickup).
+const AIRBORNE: String = "VOMkh"
 ## Markers that appear once per place, so they are not numbered.
-const UNIQUE: String = "RSBWMOPKFH"
+const UNIQUE: String = "RSBWMOPKFHkh"
 
 ## How much bigger the game is than world.json's pixels (its tiles are 16 px).
 var _design_scale: float = 1.0
@@ -315,7 +316,7 @@ func _add_painted_parts(room_root: Node2D, key: String) -> bool:
 	if ledges == null:
 		return false
 	room_root.add_child(ledges)
-	if not (manifest.get("ladders", []) as Array).is_empty():
+	if not (manifest.get("ladders", []) as Array).is_empty() or not (manifest.get("chains", []) as Array).is_empty():
 		room_root.add_child(PAINTED_BUILDER.ladders(manifest))
 	room_root.set_meta("is_painted", true)
 	return true
@@ -432,6 +433,12 @@ func _build_doors(room: Dictionary) -> Node2D:
 		marker.set_meta("target_position", Vector2(float(target[0]), float(target[1])) * _design_scale)
 		if door.has("lock"):   # A GameState flag that must be on (scenes/main.gd).
 			marker.set_meta("lock", str(door["lock"]))
+		if door.has("press"):   # The action that takes Rey through, if not up: down on a trapdoor.
+			marker.set_meta("press", str(door["press"]))
+		if bool(door.get("from_ladder", false)):   # A ladder's top: only while he climbs.
+			marker.set_meta("from_ladder", true)
+		if bool(door.get("onto_ladder", false)):   # He comes out holding the ladder there.
+			marker.set_meta("onto_ladder", true)
 		doors.add_child(marker)
 	return doors
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7ofvswjp2mbq"
-path="res://.godot/imported/idle_1.png-bfae0ded7ec48d0dda71e04bc86b9c7d.ctex"
+uid="uid://db4uueym4ixcg"
+path="res://.godot/imported/breeze_7.png-815151db14d5c4076b976bd4441e00b2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/characters/rey/idle_1.png"
-dest_files=["res://.godot/imported/idle_1.png-bfae0ded7ec48d0dda71e04bc86b9c7d.ctex"]
+source_file="res://assets/art/characters/rey/breeze_7.png"
+dest_files=["res://.godot/imported/breeze_7.png-815151db14d5c4076b976bd4441e00b2.ctex"]
 
 [params]
 

@@ -1,8 +1,10 @@
 extends "res://tests/game_test.gd"
-## Kobo's key and its two locks: the Main House Hall's trapdoor down to the vault and the vault's
-## secret door. Without the key each stays shut and says so; with it each opens, and an opened
-## trapdoor stays open. The Village Square's trapdoor down to the storage cellar has no lock: it is
-## open from the start, Rey walks over it, and down takes him in, key or none.
+## Kobo's key, the secret room key and their locks. The Main House Hall's trapdoor down to the vault
+## takes Kobo's key, and has a second, silver lock that wants the secret room key too (the vault has
+## no way back up but its secret door, which that key opens). Without its key each lock stays shut and
+## says which key it wants; with it, it opens, an opened trapdoor stays open, and the key that opened
+## it leaves the HUD. The Village Square's trapdoor down to the storage cellar has no lock: down takes
+## Rey through it, keys or none.
 
 const SQUARE: String = "village_square"
 const CELLAR: String = "hidden_room"
@@ -10,12 +12,15 @@ const HALL: String = "main_house_hall"
 const VAULT: String = "vault"
 const SECRET: String = "secret_room"
 const ON_SQUARE_TRAPDOOR: Vector2 = Vector2(38.5 * 48.0, 872.0)
-const SQUARE_FLOOR: float = 912.0                          ## The square's floor line: he walks over the trapdoor on it.
-const DOWN_THE_LADDER: int = 90                            ## Frames down is held: onto the ladder, down into the cellar.
-const NEAR: float = 1.5                                    ## px: feet this close to a line stand on it.
+const SQUARE_FLOOR: float = 912.0     ## The square's floor line: he walks over the trapdoor on it.
+const THROUGH: int = 40               ## Frames for a door's fade, out and in.
+const NEAR: float = 1.5               ## px: feet this close to a line stand on it.
 const ON_HALL_PASSAGE: Vector2 = Vector2(2064.0, 900.0)   ## On the passage's floor, over the hall's trapdoor.
-const PASSAGE_FLOOR: float = 1030.0                        ## The passage's floor is above this (px).
+const PASSAGE_FLOOR: float = 1030.0   ## The passage's floor is above this (px).
 const BY_SECRET_DOOR: Vector2 = Vector2(150.0, 760.0)
+const HINT_WAIT: int = 80             ## Frames before a locked trapdoor can say so again (Trapdoor.HINT_PAUSE).
+const KOBO_KEY: String = "has_kobo_key"
+const SECRET_KEY: String = "has_secret_key"
 
 
 func run() -> void:
@@ -28,19 +33,17 @@ func run() -> void:
 
 
 func _square_trapdoor() -> void:
-	game.set("has_kobo_key", false)
 	go(SQUARE, ON_SQUARE_TRAPDOOR)
 	await frames(40)
 	check(_trapdoor(SQUARE) == null and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
 			"the square's trapdoor has no lock: it is open, and Rey stands over it on the floor line")
-	Input.action_press("down")
-	await frames(DOWN_THE_LADDER)
-	Input.action_release("down")
-	check(current() == CELLAR, "without Kobo's key, down takes him in, down the ladder into the storage cellar (%s)" % current())
+	await tap("down")
+	await frames(THROUGH)
+	check(current() == CELLAR and state() == &"Climb",
+			"with no key, down takes him through it, onto the storage cellar's ladder (%s, %s)" % [current(), state()])
 
 
 func _hall_trapdoor() -> void:
-	game.set("has_kobo_key", false)
 	go(HALL, ON_HALL_PASSAGE)
 	await frames(60)
 	check(rey.is_on_floor() and spot(HALL).y < PASSAGE_FLOOR, "Rey stands on the hall's passage, over its trapdoor")
@@ -48,27 +51,43 @@ func _hall_trapdoor() -> void:
 	await frames(48)
 	await tap("down")
 	await frames(18)
-	check(not _trapdoor(HALL).is_open and current() == HALL, "without the key it stays shut: he can't drop into the vault")
-	game.set("has_kobo_key", true)
+	check(not _trapdoor(HALL).is_open and current() == HALL and _says(room(HALL), str(Pickup.LOCKED_TEXTS[KOBO_KEY])),
+			"without Kobo's key it stays shut and says Kobo carries it: he can't drop into the vault")
+	game.call("find_item", KOBO_KEY)
+	await frames(HINT_WAIT)
+	await tap("down")
+	await frames(18)
+	check(not _trapdoor(HALL).is_open and current() == HALL and _says(room(HALL), Trapdoor.SILVER_TEXT),
+			"with Kobo's key alone it stays shut too: its second, silver lock wants the secret room key")
+	game.call("find_item", SECRET_KEY)
 	put(HALL, ON_HALL_PASSAGE)
 	await frames(60)
 	await tap("down")
 	await frames(118)
-	check(current() == VAULT, "with the key, one press on the passage drops him into the vault (%s)" % current())
+	check(current() == VAULT, "with both keys, one press on the passage drops him into the vault (%s)" % current())
+	var held: PackedStringArray = game.call("items_held")
+	check(held == PackedStringArray([SECRET_KEY]), "Kobo's key has opened its lock: it leaves the HUD (%s)" % held)
 
 
 func _secret_door() -> void:
-	game.set("has_kobo_key", false)
+	game.set(SECRET_KEY, false)   # As if he were here without it (the hall's trapdoor sees he isn't).
 	go(VAULT, BY_SECRET_DOOR)
 	await frames(30)
 	await tap("up")
 	await frames(48)
-	check(current() == VAULT, "the secret door won't open without the key")
-	check(main.get_children().any(func(node: Node) -> bool: return node is Label), "...and says it is locked")
-	game.set("has_kobo_key", true)
+	check(current() == VAULT and _says(main, str(Pickup.LOCKED_TEXTS[SECRET_KEY])),
+			"the secret door won't open without the secret room key, and says where it waits (%s)" % current())
+	game.set(SECRET_KEY, true)
 	await tap("up")
 	await frames(58)
-	check(current() == SECRET, "with the key Rey goes through into the secret room (%s)" % current())
+	check(current() == SECRET, "with it Rey goes through into the secret room (%s)" % current())
+	var held: PackedStringArray = game.call("items_held")
+	check(held.is_empty(), "...and that key has opened its lock too: it leaves the HUD (%s)" % held)
+
+
+## Whether a line with this text (FloatingText) shows among node's children.
+func _says(node: Node, text: String) -> bool:
+	return node.get_children().any(func(child: Node) -> bool: return child is Label and (child as Label).text == text)
 
 
 func _trapdoor(key: String) -> Trapdoor:

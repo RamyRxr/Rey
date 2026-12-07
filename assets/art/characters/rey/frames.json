@@ -1,7 +1,7 @@
 {
  "canvas": [
   508,
-  408
+  407
  ],
  "feet": [
   254,
@@ -11,31 +11,71 @@
  "animations": [
   {
    "name": "idle",
-   "fps": 2.5,
+   "fps": 7.0,
    "loops": true,
    "frames": [
     [
-     "idle_1.png",
+     "breeze_1.png",
      1.0
     ],
     [
-     "idle_2.png",
+     "breeze_2.png",
      1.0
     ],
     [
-     "idle_3.png",
+     "breeze_3.png",
      1.0
     ],
     [
-     "idle_4.png",
+     "breeze_4.png",
      1.0
     ],
     [
-     "idle_3.png",
+     "breeze_5.png",
      1.0
     ],
     [
-     "idle_2.png",
+     "breeze_6.png",
+     1.0
+    ],
+    [
+     "breeze_7.png",
+     1.0
+    ],
+    [
+     "breeze_8.png",
+     1.0
+    ],
+    [
+     "breeze_9.png",
+     1.0
+    ],
+    [
+     "breeze_10.png",
+     1.0
+    ],
+    [
+     "breeze_11.png",
+     1.0
+    ],
+    [
+     "breeze_12.png",
+     1.0
+    ],
+    [
+     "breeze_13.png",
+     1.0
+    ],
+    [
+     "breeze_14.png",
+     1.0
+    ],
+    [
+     "breeze_15.png",
+     1.0
+    ],
+    [
+     "breeze_16.png",
      1.0
     ]
    ]
@@ -204,6 +244,29 @@
     ],
     [
      "climb_4.png",
+     1.0
+    ]
+   ]
+  },
+  {
+   "name": "climb_chain",
+   "fps": 8.0,
+   "loops": true,
+   "frames": [
+    [
+     "chain_1.png",
+     1.0
+    ],
+    [
+     "chain_2.png",
+     1.0
+    ],
+    [
+     "chain_3.png",
+     1.0
+    ],
+    [
+     "chain_4.png",
      1.0
     ]
    ]

@@ -3,7 +3,8 @@ extends Node2D
 ## What Rey looks like: his frame-by-frame animations (assets/art/characters/rey/, cut from his pose
 ## sheets by blender/build_character.py and built by scripts/tools/sprite_builder.gd), picked every
 ## frame from what he is doing. His jump shows the drawing for his speed up or down, and his climb
-## plays only while he moves, backwards going down. Between his drawings, the motion (SpriteMotion):
+## (up a ladder, or hand over hand up a chain, seen from behind) plays only while he moves,
+## backwards going down. Between his drawings, the motion (SpriteMotion):
 ## breathing while he heals (his idle's drawings breathe by themselves), leaning as he runs,
 ## stretching in the air, squashing as he lands, a quick turn, a ghost of the pose he leaves and a
 ## trail as he dashes. Also a blink while he can't be hurt, a blue tint while he heals, a flash when
@@ -35,7 +36,7 @@ const HURT_SQUASH: float = 0.08
 const BREATHING: Array[StringName] = [&"Heal"]
 const NOT_LEANING: Array[StringName] = [&"WallSlide", &"Climb", &"Death", &"Heal", &"Dash"]
 ## Snapping between these, he leaves no ghost: his run's frames already flow into each other.
-const NO_GHOST: Array[StringName] = [&"run", &"idle", &"climb"]
+const NO_GHOST: Array[StringName] = [&"run", &"idle", &"climb", &"climb_chain"]
 const THROW_SECONDS: float = 0.18     ## Throwing a dagger, he is seen throwing this long...
 const THROWING: Array[StringName] = [&"Idle", &"Run", &"Jump", &"Fall"]   ## ...in these states.
 const DASH_TRAIL: Color = Color(0.5, 0.95, 1.0, 0.9)   ## The Blue Dagger's spirit cyan (alpha: its glow).
@@ -223,7 +224,7 @@ func _pick(state: StringName) -> StringName:
 		&"WallSlide":
 			return &"wall_slide"
 		&"Climb":
-			return &"climb"
+			return &"climb_chain" if _player.is_on_chain() else &"climb"
 		&"Parry":
 			return &"parry"
 		&"Heal":

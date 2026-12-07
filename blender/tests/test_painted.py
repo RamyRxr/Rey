@@ -274,13 +274,21 @@ class WorldTests(unittest.TestCase):
             text = (self.folder / room["file"]).read_text(encoding="utf-8")
             self.assertIn(f"world position: x {room['world_x']}, y {room['world_y']} (tiles)", text, room["key"])
 
-    def test_the_cellar_ladder_comes_up_out_of_the_square_s_open_trapdoor(self) -> None:
+    def test_the_cellar_ladder_ends_under_the_square_with_its_way_out_at_its_top(self) -> None:
         manifest = json.loads((ART_DIR / "hidden_room" / "layers.json").read_text(encoding="utf-8"))
-        top = self.rooms["hidden_room"]["world_y"] + manifest["ladders"][0][1]
+        left, top, width, _ = manifest["ladders"][0]
+        cellar = self.rooms["hidden_room"]
         floor = self.rooms["village_square"]["world_y"] + 19   # The square's floor line, over the trapdoor.
-        # Rey's middle is 1.5 tiles over his feet, and his climb stops it a quarter of a tile under the
-        # ladder's top: there, his feet are on the square's floor.
-        self.assertAlmostEqual(floor - top, 1.75, delta=0.1)
+        self.assertGreater(cellar["world_y"] + top, floor)    # No ladder comes up out of the trapdoor.
+        # His climb holds his middle a quarter of a tile under the ladder's top: a press of up there
+        # goes through the door that takes him out of the square's trapdoor.
+        middle = (left + width / 2.0, top + 0.25)
+        ways_out = [door for door in cellar.get("doors", []) if door["target"] == "village_square"]
+        self.assertEqual(len(ways_out), 1)
+        column, row, door_width, door_height = ways_out[0]["rect"]
+        self.assertTrue(column <= middle[0] <= column + door_width, (middle, ways_out[0]["rect"]))
+        self.assertTrue(row <= middle[1] <= row + door_height, (middle, ways_out[0]["rect"]))
+        self.assertTrue(ways_out[0].get("from_ladder", False))
 
     def test_doors_lead_into_a_room_that_has_a_door_back(self) -> None:
         for room in self.rooms.values():

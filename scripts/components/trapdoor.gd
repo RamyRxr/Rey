@@ -1,15 +1,18 @@
 class_name Trapdoor
 extends Node2D
 ## A trapdoor in a room's floor: the room's grid cells of the "trapdoor" kind (D), solid while shut.
-## Rey standing on it presses down or interact: with Kobo's key it opens for good (its cells go, a
-## dark opening shows) and he drops through; without, a line says it is locked. scenes/main.gd adds
-## one to each room that has such cells, and opens those already opened (GameState.opened_trapdoors).
+## Rey standing on it presses down or interact: with both its keys it opens for good (its cells go,
+## a dark opening shows) and he drops through; without, a line says which key it wants. Its first
+## lock takes Kobo's key, its second, silver one the secret room key's, as the vault below has no
+## way back up but its secret door, which that key opens. scenes/main.gd adds one to each room that has such cells, and opens those
+## already opened (GameState.opened_trapdoors).
 
 signal opened
 
 const KIND: String = "trapdoor"
-const NEEDS: String = "has_kobo_key"   ## The GameState flag that opens it.
-const LOCKED_TEXT: String = "Locked. Kobo carries the key."
+const KEY: String = "has_kobo_key"   ## The GameState flag of the key that opens it (and is used up)...
+const ALSO_NEEDS: String = "has_secret_key"   ## ...and of the key its silver lock wants to see.
+const SILVER_TEXT: String = "A second lock, of silver. Its key waits up in the old tree."
 const OPEN_ACTIONS: PackedStringArray = ["down", "interact"]
 const GAME_STATE: NodePath = ^"/root/GameState"
 const STAND_MARGIN: float = 8.0        ## Rey's feet this close below its top, or...
@@ -71,8 +74,10 @@ func _is_rey_on_it() -> bool:
 
 func _try_open() -> void:
 	var game: Node = get_node_or_null(GAME_STATE)
-	if game != null and bool(game.get(NEEDS)):
+	var has_key: bool = game != null and bool(game.get(KEY))
+	if has_key and bool(game.get(ALSO_NEEDS)):
 		open()
+		game.call("use_key", KEY)
 		var opened_rooms: PackedStringArray = game.get("opened_trapdoors")
 		if not opened_rooms.has(_room_key):
 			opened_rooms.append(_room_key)
@@ -81,7 +86,7 @@ func _try_open() -> void:
 	if _hint_pause <= 0.0:
 		_hint_pause = HINT_PAUSE
 		FloatingText.pop(get_parent(), get_parent().to_local(_player.global_position) - Vector2(0.0, HINT_ABOVE),
-				LOCKED_TEXT)
+				SILVER_TEXT if has_key else str(Pickup.LOCKED_TEXTS[KEY]))
 
 
 ## Opens it: its cells stop being solid and a dark opening shows where it was.

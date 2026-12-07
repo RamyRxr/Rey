@@ -5,8 +5,8 @@ extends "res://tests/game_test.gd"
 ## and the crate on it, the table, the gallery, the mantel, the little table by the fire (the barrels
 ## beside it are too narrow for him to stand on alone), the stairs and the passage) holds him; the stairs take him down to the passage, and back up
 ## (a hop at the top step, which lies under the floor's front edge as painted); and the trapdoor down
-## to the vault lies under the painted hatch: with Kobo's key, down on the middle of the hatch drops
-## him into the vault.
+## to the vault lies under the painted hatch: with both its keys (Kobo's, and the secret room key for
+## its silver lock), down on the middle of the hatch drops him into the vault.
 
 const HALL: String = "main_house_hall"
 const FLOOR_LINE: float = 816.0       ## The middle of the painted floor (px from the room's top)...
@@ -67,7 +67,7 @@ func _down_and_up_the_stairs() -> void:
 			"walking back up them, a hop from the top step puts him on the floor (%s)" % feet.round())
 
 
-## The trapdoor's cells (solid until Kobo's key opens them) lie under the painted hatch.
+## The trapdoor's cells (solid until both its keys open them) lie under the painted hatch.
 func _check_trapdoor() -> void:
 	var terrain: TileMapLayer = room(HALL).get_node_or_null("Terrain") as TileMapLayer
 	var cells: Array[Vector2i] = Trapdoor.find_cells(terrain) if terrain != null else ([] as Array[Vector2i])
@@ -82,9 +82,11 @@ func _check_trapdoor() -> void:
 			"the trapdoor down to the vault lies under the painted hatch, little wider (%d to %d px)" % [left, right])
 
 
-## With Kobo's key, down on the middle of the painted hatch opens the trapdoor and drops him into the vault.
+## With both its keys, down on the middle of the painted hatch opens the trapdoor and drops him into
+## the vault.
 func _down_the_hatch() -> void:
 	game.set("has_kobo_key", true)
+	game.set("has_secret_key", true)
 	put(HALL, Vector2((HATCH_LEFT + HATCH_RIGHT) / 2.0, PASSAGE_LINE - DROP))
 	await frames(SETTLE)
 	await tap("down")
@@ -92,5 +94,5 @@ func _down_the_hatch() -> void:
 		await frames(1)
 		if current() == VAULT:
 			break
-	check(current() == VAULT, "with the key, down on the middle of the hatch drops him into the vault (%s at %s)"
+	check(current() == VAULT, "with both keys, down on the middle of the hatch drops him into the vault (%s at %s)"
 			% [current(), rey.global_position.round()])

@@ -119,6 +119,17 @@ func place(at: Vector2) -> void:
 	rey.velocity = NUDGE
 
 
+## The states Rey goes through over count frames while he is in the room key, each once in a row:
+## [Idle, Fall, Idle] if he stood, fell and stood again.
+func states_in(key: String, count: int) -> Array[StringName]:
+	var seen: Array[StringName] = []
+	for _frame: int in count:
+		await frames(1)
+		if current() == key and (seen.is_empty() or seen.back() != state()):
+			seen.append(state())
+	return seen
+
+
 ## Where Rey's feet are in a room (px from its top-left).
 func spot(key: String) -> Vector2:
 	return rey.global_position - room(key).global_position

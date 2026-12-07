@@ -38,7 +38,12 @@ def _single(name: str, pose: str = "") -> Animation:
 
 def _poses(name: str, steps: int, size: float = 1.0, **options: bool) -> tuple[Pose, ...]:
     """A move's drawings in a row of a sheet: name_1, name_2 and so on."""
-    return tuple(Pose(f"{name}_{step}", size=size, **options) for step in range(1, steps + 1))
+    return _drawings(name, 1, steps, size, **options)
+
+
+def _drawings(name: str, first: int, last: int, size: float = 1.0, **options: bool) -> tuple[Pose, ...]:
+    """Drawings first to last of a move drawn over more than one sheet: name_first to name_last."""
+    return tuple(Pose(f"{name}_{step}", size=size, **options) for step in range(first, last + 1))
 
 
 def _in_order(name: str, poses: str, steps: int, fps: float, loops: bool = False) -> Animation:
@@ -52,17 +57,29 @@ def _strike(name: str, beats: tuple[float, float, float, float]) -> Animation:
 
 AIR = {"is_grounded": False}
 ON_PROPS = {"is_grounded": False, "has_props": True}
+ON_LADDER = {"is_grounded": False, "has_props": True, "is_from_behind": True}   # Climbing it, seen from behind...
+ON_CHAIN = {"is_grounded": False, "has_chain": True, "is_from_behind": True}    # ...and climbing a chain.
+STEADY = {"is_steady": True}
 
 # Rey's pictures (prompts/characters/rey/big/, 2026-12-06) draw him big: 8 poses (2 rows of 4) or, for
 # his wide moves, 4 (2 rows of 2) to a picture, each picture at its own size. A picture's size against
 # his idle was measured by matching his idle head, at many sizes and tilts, in each of its poses (the
 # middle value of its poses). His heal's glow fades out as drawn; the ladder and walls drawn with his
-# climb and wall poses are cut away.
+# climb and wall poses are cut away, and so is the chain where it shows above and below him. Of the
+# pictures of 2026-12-07, the climb seen from behind is sized by its height against the side view's
+# climb (the same moves; his head is seen from behind), the 16-drawing idle by lining its still parts
+# up with his first idle's at many sizes.
 REY = Character(
     key="rey",
     sheets=(
         Sheet("rey_idle_heal.png", 2, 4, (
             *_poses("idle", 4), *_poses("heal", 3, has_glow=True), Pose("look_up"),
+        ), finds_cells=True),
+        # His idle in 16 drawings (2026-12-07), drawn bigger than his first idle (and the second picture's
+        # rows at two sizes): only his cloak and hair move, so each is lined up with the first by the rest.
+        Sheet("rey_idle_1.png", 2, 4, _drawings("breeze", 1, 8, 1.10, **STEADY), finds_cells=True),
+        Sheet("rey_idle_2.png", 2, 4, (
+            *_drawings("breeze", 9, 12, 1.16, **STEADY), *_drawings("breeze", 13, 16, 1.13, **STEADY),
         ), finds_cells=True),
         Sheet("rey_run.png", 2, 4, _poses("run", 8, 0.93), finds_cells=True),
         Sheet("rey_jump.png", 2, 4, (
@@ -70,7 +87,7 @@ REY = Character(
             Pose("jump_8", size=1.02),
         ), finds_cells=True),
         Sheet("rey_climb_wall.png", 2, 4, (
-            *_poses("climb", 4, 1.03, **ON_PROPS), *_poses("wall_slide", 2, 1.03, **ON_PROPS),
+            *_poses("side_climb", 4, 1.03, **ON_PROPS), *_poses("wall_slide", 2, 1.03, **ON_PROPS),
             Pose("wall_push", size=1.03, **ON_PROPS), Pose("wall_leap", size=1.03, **AIR),
         ), finds_cells=True),
         Sheet("rey_up_strike_hurt.png", 2, 4, (*_poses("strike_up", 4, 0.97), *_poses("hurt", 4, 0.97)),
@@ -83,14 +100,18 @@ REY = Character(
         Sheet("rey_strike_1.png", 2, 2, _poses("strike_1", 4, 1.30), finds_cells=True),
         Sheet("rey_strike_2.png", 2, 2, _poses("strike_2", 4, 1.36), finds_cells=True),
         Sheet("rey_strike_3.png", 2, 2, _poses("strike_3", 4, 1.38), finds_cells=True),
+        # Climbing seen from behind (2026-12-07), the way he faces a ladder or a chain: the storage
+        # cellar's ladder, then the chain of the secret room's well (the side view's climb is unused).
+        Sheet("rey_climb_back.png", 2, 4, (*_poses("climb", 4, 1.03, **ON_LADDER), *_poses("chain", 4, 1.03, **ON_CHAIN)),
+              finds_cells=True),
     ),
     torso=(0.73, 0.70, 0.67),   # His tunic (a little darker in his idle's picture than in the others).
     standing="idle_1",
     height=160.0,               # A little over his 144 px body, for his hair.
     detail=2.0,
     animations=(
-        # One slow breath, in and back out.
-        Animation("idle", tuple((f"idle_{step}", 1.0) for step in (1, 2, 3, 4, 3, 2)), 2.5, loops=True),
+        # A breeze lifts his cloak and hair and lets them fall, then a smaller gust: 16 drawings in 2.3 s.
+        Animation("idle", tuple((f"breeze_{step}", 1.0) for step in range(1, 17)), 7.0, loops=True),
         _in_order("run", "run", 8, 16.0, loops=True),
         # His jump: pushing off, then a drawing for each speed up or down (picked by
         # scenes/player/player_look.gd, not played in time), then landing.
@@ -100,7 +121,8 @@ REY = Character(
         _in_order("dash", "dash", 4, 20.0),   # As long as his dash: 0.2 s.
         _in_order("wall_slide", "wall_slide", 2, 4.0, loops=True),
         Animation("wall_kick", (("wall_push", 1.0), ("wall_leap", 3.0)), 20.0),   # Pushing off, then leaping.
-        _in_order("climb", "climb", 4, 8.0, loops=True), _single("look_up"),
+        _in_order("climb", "climb", 4, 8.0, loops=True), _in_order("climb_chain", "chain", 4, 8.0, loops=True),
+        _single("look_up"),
         # A strike hits 0.03 s after it starts: its wind-up only flashes, and its slash holds.
         _strike("strike_1", (1.0, 1.0, 3.0, 2.0)), _strike("strike_2", (1.0, 1.0, 3.0, 2.0)),
         _strike("strike_3", (1.0, 1.0, 5.0, 3.0)), _strike("strike_up", (1.0, 1.0, 3.0, 2.0)),

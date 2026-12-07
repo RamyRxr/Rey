@@ -1,9 +1,9 @@
 extends "res://tests/game_test.gd"
 ## Which of his drawings Rey shows, and how big: his frames are drawn twice his size in the game and
-## shown at half, so he stands 160 px tall with his feet on his origin; his idle breathes in and back
-## out, his second strike has its own drawings, his jump goes from pushing off through a drawing for
-## each speed up or down (never back) to landing, and his climb moves only while he does, backwards
-## going down.
+## shown at half, so he stands 160 px tall with his feet on his origin; his idle is a breeze in his
+## cloak and hair, 16 drawings round and round; his second strike and his climb up a chain have their
+## own drawings; his jump goes from pushing off through a drawing for each speed up or down (never
+## back) to landing; and his climb moves only while he does, backwards going down.
 
 const LANE: String = "village_lane"
 const START: Vector2 = Vector2(600.0, 900.0)
@@ -15,6 +15,7 @@ const SHOWN: float = 0.5        ## His frames are shown at this share of their s
 const HEIGHT: float = 160.0     ## ...so that standing he is this tall (px, with his hair)...
 const NEAR: float = 3.0         ## ...give or take this much, and his feet this close to his origin.
 const STRIKE_DRAWINGS: int = 4
+const BREEZE_DRAWINGS: int = 16
 
 var sprite: AnimatedSprite2D
 
@@ -22,20 +23,26 @@ var sprite: AnimatedSprite2D
 func run() -> void:
 	sprite = (rey.look.get("_body") as SpriteMotion).sprite
 	_size()
-	_breathing()
+	_breeze()
 	_second_strike()
+	_chain_climb()
 	go(LANE, START)
 	await frames(30)
 	await _jumping()
 	await _climbing()
 
 
-func _breathing() -> void:
+## His idle: a breeze lifts his cloak and hair and lets them fall, 16 drawings, none shown twice.
+func _breeze() -> void:
 	var drawings: SpriteFrames = sprite.sprite_frames
-	check(drawings.get_frame_count(&"idle") == 6
-			and drawings.get_frame_texture(&"idle", 4) == drawings.get_frame_texture(&"idle", 2)
-			and drawings.get_frame_texture(&"idle", 5) == drawings.get_frame_texture(&"idle", 1),
-			"his idle breathes in over four drawings and back out over the same ones")
+	var shown: Array[Texture2D] = []
+	for drawing: int in drawings.get_frame_count(&"idle"):
+		var texture: Texture2D = drawings.get_frame_texture(&"idle", drawing)
+		if not shown.has(texture):
+			shown.append(texture)
+	check(drawings.get_frame_count(&"idle") == BREEZE_DRAWINGS and shown.size() == BREEZE_DRAWINGS
+			and drawings.get_animation_loop(&"idle"), "his idle is a breeze in his cloak and hair, %d drawings round and round"
+			% shown.size())
 
 
 ## Standing, the drawn part of his idle frame is HEIGHT tall once shrunk, its lowest pixel on his feet.
@@ -57,6 +64,16 @@ func _second_strike() -> void:
 		is_own = is_own and drawings.get_frame_texture(&"strike_2", drawing) \
 				!= drawings.get_frame_texture(&"strike_1", drawing)
 	check(is_own, "strike 2 swings with its own four drawings")
+
+
+## Up a chain (the secret room's well) he climbs hand over hand, with its own four drawings.
+func _chain_climb() -> void:
+	var drawings: SpriteFrames = sprite.sprite_frames
+	var is_own: bool = drawings.has_animation(&"climb_chain") and drawings.get_frame_count(&"climb_chain") == CLIMB_DRAWINGS
+	for drawing: int in CLIMB_DRAWINGS if is_own else 0:
+		is_own = is_own and drawings.get_frame_texture(&"climb_chain", drawing) \
+				!= drawings.get_frame_texture(&"climb", drawing)
+	check(is_own, "up a chain he climbs with its own four drawings")
 
 
 func _jumping() -> void:

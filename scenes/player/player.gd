@@ -14,6 +14,7 @@ const PLATFORM_LAYER_NUMBER: int = 4   ## Layers.PLATFORM, as a layer number for
 const MIDDLE: Vector2 = Vector2(0.0, -72.0)   ## His middle, from his feet.
 const LADDER_REACH: Vector2 = MIDDLE   ## The point of him that must be on a ladder.
 const LADDER_TOP_MARGIN: float = 12.0   ## He stops climbing with his middle this far below a ladder's top (px).
+const FEEL_FLOOR: Vector2 = Vector2(0.0, 60.0)   ## Put somewhere by a door, he feels for a floor this fast (down).
 const STRIKE_SHAKE: float = 0.25       ## Camera shake when a strike lands...
 const BLOCKED_RECOIL: float = 2.2       ## A blocked side strike pushes him back this many times as far.
 const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
@@ -154,6 +155,30 @@ func can_use_doors() -> bool:
 ## Called by WaterSurface: wading is slower.
 func set_in_water(is_in_water: bool) -> void:
 	_is_in_water = is_in_water
+
+
+## Put somewhere else by a door (scenes/main.gd): holding the ladder there if is_on_ladder, else off
+## any ladder he was climbing.
+func arrive(at: Vector2, is_on_ladder: bool) -> void:
+	velocity = Vector2.ZERO
+	global_position = at
+	daggers.gather()   # Daggers he threw don't fly home to him across the world.
+	if is_on_ladder:
+		states.change(&"Climb")
+	elif states.is_in(&"Climb"):
+		states.change(&"Idle")
+
+
+## Feels for the floor where a door put him, staying put (scenes/main.gd calls it as his physics
+## starts again). Godot's is_on_floor() still says what move_and_slide() found where he was before
+## the door, so for a frame his state would stand or fall by that floor.
+func feel_floor() -> void:
+	var at: Vector2 = global_position
+	_set_platforms_solid()
+	velocity = FEEL_FLOOR
+	move_and_slide()
+	global_position = at
+	velocity = Vector2.ZERO
 
 
 ## Back on his feet at a save point: full health, an empty charge, standing.
@@ -299,18 +324,28 @@ func wall_jump(away: float = 0.0) -> void:
 
 ## The ladder he is on (its rectangle, world px), or an empty Rect2 if there is none.
 func ladder_rect() -> Rect2:
+	var ladder: Area2D = _ladder()
+	var shape: CollisionShape2D = ladder.get_node_or_null("Shape") as CollisionShape2D if ladder != null else null
+	var box: RectangleShape2D = shape.shape as RectangleShape2D if shape != null else null
+	return Rect2(shape.global_position - box.size / 2.0, box.size) if box != null else Rect2()
+
+
+## Whether what he climbs is a chain (scripts/tools/painted_layer_builder.gd): hand over hand.
+func is_on_chain() -> bool:
+	var ladder: Area2D = _ladder()
+	return ladder != null and bool(ladder.get_meta("is_chain", false))
+
+
+## The ladder (or chain) at his LADDER_REACH, or null.
+func _ladder() -> Area2D:
 	var query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
 	query.position = global_position + LADDER_REACH
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	query.collision_mask = Layers.LADDER
 	for found: Dictionary in get_world_2d().direct_space_state.intersect_point(query, 1):
-		var ladder: Area2D = found.get("collider") as Area2D
-		var shape: CollisionShape2D = ladder.get_node_or_null("Shape") as CollisionShape2D if ladder != null else null
-		var box: RectangleShape2D = shape.shape as RectangleShape2D if shape != null else null
-		if box != null:
-			return Rect2(shape.global_position - box.size / 2.0, box.size)
-	return Rect2()
+		return found.get("collider") as Area2D
+	return null
 
 
 ## The middle of the ladder he is on (x, world px), or NAN if there is none.
@@ -319,9 +354,8 @@ func ladder_x() -> float:
 	return NAN if not ladder.has_area() else ladder.get_center().x
 
 
-## Up on a ladder starts climbing it, unless he is at its top already (standing on the floor over a
-## ladder that comes up out of a trapdoor: there is nowhere to climb up to); down starts it too, once
-## he is off the floor (down on a ladder's top drops him through it, onto the ladder).
+## Up on a ladder (or a chain) starts climbing it, unless he is at its top already (there is nowhere
+## to climb up to); down starts it too, once he is off the floor.
 func wants_climb() -> bool:
 	if _ladder_lock_timer > 0.0 or Input.is_action_pressed("attack"):
 		return false
@@ -336,6 +370,13 @@ func wants_climb() -> bool:
 ## At the ladder's top: his middle is up to it, so up climbs no further.
 func is_at_ladder_top(ladder: Rect2) -> bool:
 	return global_position.y + LADDER_REACH.y <= ladder.position.y + LADDER_TOP_MARGIN
+
+
+## Holding on at the top of the ladder or chain he climbs: there a press of up takes him through a
+## door reached from a ladder (scenes/main.gd).
+func is_at_climb_top() -> bool:
+	var ladder: Rect2 = ladder_rect()
+	return states.is_in(&"Climb") and ladder.has_area() and is_at_ladder_top(ladder)
 
 
 func set_climbing(is_climbing: bool) -> void:
@@ -639,6 +680,11 @@ func _drop_through() -> void:
 	if is_on_floor() and Input.is_action_just_pressed("down") and not states.is_in(&"Attack"):
 		_drop_timer = drop_time
 	_drop_timer = maxf(0.0, _drop_timer - get_physics_process_delta_time())
+	_set_platforms_solid()
+
+
+## Thin platforms hold him, unless he is dropping through one or climbing.
+func _set_platforms_solid() -> void:
 	set_collision_mask_value(PLATFORM_LAYER_NUMBER, _drop_timer <= 0.0 and not _is_climbing)
 
 
