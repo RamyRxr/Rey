@@ -508,7 +508,6 @@ def _still_on(image: Array, at: tuple[float, float], corner: tuple[int, int], si
     return canvas
 
 
-
 def scaled(image: Array, scale: float) -> Array:
     """A straight-alpha RGBA image at scale (resized premultiplied, so its edges stay clean)."""
     height, width = image.shape[:2]

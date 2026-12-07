@@ -22,3 +22,9 @@ Row 2: 5. contact: left leg reaching forward, its heel just touching the ground,
 
 Rey looks exactly the same in every frame: same face, hair, cloak, colours, key and dagger, the dagger in his right hand in every frame. Plain flat pale grey background (#D9D9D9), or transparent if possible. No ground, no scenery, no shadows on the floor, no motion lines, no text, no labels, no numbers, no border.
 ```
+
+## Before you keep it, check
+
+- Frame 8 leads into frame 1: the legs swap sides halfway, in frame 5.
+- He is the same size as in the movement sheet, in all 8 frames, with the dagger in his right hand in every one.
+- Nothing reaches into the next cell.
