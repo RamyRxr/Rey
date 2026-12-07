@@ -63,7 +63,7 @@ Six years later, Rey is 18 and still wears the key around his neck. The army is 
 
 The game follows Rey from the attack on the West Village to the final fight against the entity, in five acts.
 
-1. **Act 1: West Village.** The game opens with Kobo's army attacking the village. Rey fights through it and defeats Kobo in front of the main house. Kobo's key opens the vault under the house, where Rey finds the West Village's map piece and the first of four Heart keys. He crosses the Elderwood, destroys a bug nest and puts the first key in the door to the Heart of the Forest. It gives him the high jump, opening the way north. He decides to find out who he is and to help the other villages.
+1. **Act 1: West Village.** The game opens with Kobo's army attacking the village. Rey fights through it and defeats Kobo in front of the main house. Kobo's key and the secret room key open the trapdoor into the vault under the house; behind its secret door Rey finds the West Village's map piece and the first of four Heart keys. He crosses the Elderwood, destroys a bug nest and puts the first key in the door to the Heart of the Forest. It gives him the high jump and wall jump, opening the way north. He decides to find out who he is and to help the other villages.
 2. **Act 2: the three villages.** Rey travels to the three other villages along the paths between them. In each, he defeats the army's commander and earns another map piece and Heart key. Each key he puts in the door gives him a new ability: the second lets him break metal doors, opening the paths to the south village. The door opens only with all four keys.
 3. **Act 3: the Heart of the Forest.** With all four keys, the door opens onto the Heart of the Forest village, deep inside a great forest with giant trees at its center. Between those trees, Rey finds the Heart itself: a large lake full of the material the Blade is made of.
 4. **The reveal.** Beside the lake is a slot shaped like a dagger. Rey places the Blue Dagger in it, and the ghost of his great-great-grandfather appears and tells him the whole story: the Blade, the daggers, the entity, his father and uncle, and who Rey really is.
@@ -82,7 +82,7 @@ The game follows Rey from the attack on the West Village to the final fight agai
 | Rey's mother | Escaped with the father and Rey | To get Rey to safety | Unknown |
 | Great-great-grandfather | Founder, forged the Blade; appears as a ghost | To pass on the truth | The memory of the whole story |
 | The armies | The uncle's five armies: four attack the four villages at once, one stays at Mountain Head Village | To find Rey, the Blue Dagger and the Heart of the Forest | Enemies across all regions |
-| Kobo | Act 1 boss, commander of the army sent to the West Village | To find the Blue Dagger | A second weapon, and the key to the vault under the West Village's main house |
+| Kobo | Act 1 boss, commander of the army sent to the West Village | To find the Blue Dagger | A second weapon, and the first of the two keys to the trapdoor into the vault under the West Village's main house |
 
 ## Regions and progression
 
@@ -90,24 +90,24 @@ The West Village opens the game, three more villages each give a map piece and a
 
 &#91;embedded content: Rey's journey · 6 regions\]
 
-The abilities for villages 2 to 4 are still open. Ideas so far: dash, dagger armor, and double jump. Later, the Blade of Space opens space rifts and the Blade of Chaos breaks the last barriers.
+The abilities for villages 2 to 4 are still open. Ideas so far: dagger armor. The dash and double jump were added to the demo early, to make the fights more fluid. Later, the Blade of Space opens space rifts and the Blade of Chaos breaks the last barriers.
 
 ## Demo scope: West Village
 
-The demo is Act 1: about 10 to 15 minutes, from an ordinary day in the West Village to earning the first map piece.
+The demo is Act 1: about 10 to 15 minutes, from the attack on the West Village to earning the first map piece and Heart key.
 
 | Element | In the demo |
 | --- | --- |
-| Rooms | 13 seamless rooms: the West Village, the Elderwood beyond it and the Heart door |
+| Rooms | 10 seamless rooms: the West Village. The Elderwood and the Heart door that end the demo are to come |
 | Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack |
-| Weapon | The Blue Dagger: 3-hit combo |
-| Healing | Blue Dagger healing, with limited charges refilled at the save point |
+| Weapon | The Blue Dagger: a 3-hit combo and a parry, with two thrown spirit copies |
+| Healing | The Blue Dagger's charge fills as Rey hits enemies (or parries) and is spent to heal. The save crystal only heals him; it does not refill the charge |
 | Ability unlock | The high jump and wall jump, from the first key at the Heart door, showing the way north |
-| Enemies | 3 types: walker, flyer, ranged. Soldiers in the village (a sword walker and a crossbow ranged enemy), bugs in the forest (the lantern moth flyer) |
+| Enemies | 4 enemies in 3 roles (walker, flyer, ranged): in the village the sword soldier (walker) and crossbow soldier (ranged); in the forest the walker bug (a moss beetle) and the lantern moth (flyer) |
 | Boss | Kobo, commander of the army attacking the village, 3 phases |
-| Story | Rey fights through the village and defeats Kobo, finds the map piece and the first key under the main house, and crosses the Elderwood. Lore tablets hint at the Blade and the two daggers |
-| Reward | Kobo's key opens the vault under the main house: map piece 1 of 4 and the first Heart key |
-| Ending | Rey puts the first key in the Heart door and gains the high jump |
+| Story | Rey fights through the village and defeats Kobo, then finds the map piece and the first key in the secret room under the main house. The Elderwood part is to come. Lore tablets hint at the Blade and the two daggers |
+| Reward | Kobo's key and the secret room key open the trapdoor into the vault; behind its secret door are map piece 1 of 4 and the first Heart key |
+| Ending | Rey puts the first key in the Heart door and gains the high jump and wall jump |
 
 ## Open questions
 

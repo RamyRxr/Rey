@@ -4,12 +4,14 @@ The source of truth for design and numbers. If code and this file disagree, this
 
 The story, lore and characters live in [story_bible.md](story_bible.md). This file only repeats the parts of the story that the design depends on.
 
+**Status (7 December 2026):** the West Village part of the demo is playable from start to end: its 10 rooms, Rey's moves and combat, the four enemies, Kobo's fight, the keys and the secret room, the save crystal and the HUD. Still to come: the Elderwood rooms and the Heart door that end the demo, the main menu, the map screen, saving to disk (the save crystal already heals Rey and sets where he respawns in a session), music and sound, the villagers, farmer and lore tablet, and the night rooms' moving extras (wind, smoke, water and animals). Section 5 marks what is built.
+
 ## 1. Working title
 
 **Rey: Blade of Chaos**
 
 - Godot project name: `Rey`
-- This is a working title and can change later. If it changes, update it here, in `AGENTS.md`, and in Project Settings > Application > Config > Name.
+- This is a working title and can change later. If it changes, update it here and in Project Settings > Application > Config > Name.
 
 ## 2. One-line pitch
 
@@ -23,7 +25,7 @@ The story, lore and characters live in [story_bible.md](story_bible.md). This fi
 
 Every feature has to serve at least one pillar. If it serves none, it gets cut.
 
-1. **Fast, punchy combat.** It plays like Dead Cells: an attack starts the moment you press the button, every hit lands with weight (hit-stop, screen shake, knockback), and the roll gets you out of trouble. If something feels slow or floaty, fix it before adding anything new.
+1. **Fast, punchy combat.** It plays like Dead Cells: an attack starts the moment you press the button, every hit lands with weight (hit-stop, screen shake, knockback), and the dash gets you out of trouble. If something feels slow or floaty, fix it before adding anything new.
 2. **A dark but hopeful world.** A forest with the glow and depth of Ori and the Will of the Wisps and the mood of Hollow Knight. Hopeful, never cheerful.
 3. **Story told through the world.** Rey has no memory, so the player learns the past when he does: through places, short NPC lines and lore tablets.
 4. **Exploration that rewards curiosity.** Connected rooms, secrets, and paths you see early but can only reach later. Coming back always pays off.
@@ -38,13 +40,13 @@ Every feature has to serve at least one pillar. If it serves none, it gets cut.
 
 | Reference | What we take | What we leave out |
 | --- | --- | --- |
-| Dead Cells | The game style and combat: fast, fluid, punchy movement and fighting | Its roguelite structure: procedural levels, permadeath runs, starting over after death |
+| Dead Cells | The feel of movement and combat: fast, fluid and punchy, with a dash that dodges blows | Its roguelite structure: procedural levels, permadeath runs, starting over after death |
 | Ori and the Will of the Wisps | The world and map: one connected forest made of distinct areas that flow into each other, each with its own theme and colours, and its glowing light | Its actual art and characters: we draw our own world |
-| Hollow Knight | The map and mood: interconnected rooms, paths locked behind abilities, backtracking, a dark atmosphere. Also the main art reference: dark, moody, drawn 2D art (see Art below) | Its combat (Rey's follows Dead Cells), and its actual art, characters and places: we draw our own |
+| Hollow Knight | The map and mood: interconnected rooms, paths locked behind abilities, backtracking, a dark atmosphere. Some of Rey's moves: the down strike that bounces him off enemies, and healing from a charge his hits fill. Also the main art reference: dark, moody, drawn 2D art (see Art below) | Its actual art, characters and places: we draw our own |
 
 ### Art
 
-The game has a dark, moody, drawn 2D look in the spirit of Hollow Knight, at 1920x1080 (decided on 2026-11-21, replacing the painted Ori-like look, which had replaced pixel art), drawn at the screen's own resolution since 2026-12-07, so a bigger screen shows it sharper instead of stretched. The West Village is a cool teal dusk. Near-black shapes have pale edges and drawn detail lines. Foliage is masses of small outlined leaves in teal, green and violet with glowing specks. Fog layers pale with distance, light shafts and spores drift, and warm window and lamp light is the accent. Each area keeps its own theme and colours, like Ori's areas. Every design is our own: we never copy Hollow Knight's art, characters or places. The art is rendered in Blender as parallax layers and small moving sprites, and Godot adds the motion: plants in the wind, turning sails, smoke, water, flickering light and small animals that react to Rey ([visual_plan.md](visual_plan.md), section 14). The goal is:
+The game has a dark, moody, painted 2D look in the spirit of Hollow Knight, at 1920x1080, drawn at the screen's own resolution, so a bigger screen shows it sharper instead of stretched. The West Village is a moonlit night: a full moon in drifting clouds, misty pine hills, near-black shapes in cool blue light, and warm window, lantern and fire light as the accent. Each area keeps its own theme and colours, like Ori's areas. Every design is our own: we never copy Hollow Knight's art, characters or places. Each room is one painting cut into layers (the sky, the far forest and the room itself) that slide at different speeds as the camera moves, with glowing lights ([visual_plan.md](visual_plan.md), section 15). Next, Godot adds motion: plants in the wind, turning sails, smoke, water, flickering light and small animals that react to Rey. The builders and shaders for this motion exist, but no night room uses them yet. The goal is:
 
 - a dark, deep forest lit by glowing light sources
 - layered backgrounds that give the world depth
@@ -58,22 +60,22 @@ To be decided later.
 
 The demo is Act 1 of the story: Rey frees the West Village from the uncle's army, earns its map piece and key, crosses the Elderwood and puts the first key in the door to the Heart of the Forest. It lasts about 10 to 15 minutes.
 
-| Element | In the demo |
-| --- | --- |
-| Level | 1 level: the West Village and the area around it |
-| Rooms | 13 hand-built rooms joined into one seamless world: places the player moves through, indoors or outdoors (see section 11) |
-| Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack by the uncle's army |
-| Weapon | The Blue Dagger, with a 3-hit combo and a parry, and two thrown spirit copies of it that come back (added 2026-12-05) |
-| Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) |
-| Save point | Heals Rey, and is where he comes back after he dies. A safe spot: enemies keep away from it |
-| Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room |
-| Enemies | 3 types: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth, and a walker bug (a moss beetle) joins them. Details in section 8, Enemies |
-| Boss | Kobo, the commander of the army attacking the village, with 3 phases |
-| Story | Rey fights the soldiers through the village and defeats Kobo in front of the main house. Below the house he finds the map piece and the first key, then crosses the Elderwood, destroys the bug nest and reaches the Heart door. Lore tablets hint at the Blade and the two daggers |
-| UI | HUD, main menu and map screen (see section 10) |
-| Ending | Rey puts the first key in the door to the Heart of the Forest and gains the high jump. The demo ends there |
+| Element | In the demo | Built |
+| --- | --- | --- |
+| Level | 1 level: the West Village and the area around it | The West Village; the Elderwood is to come |
+| Rooms | Hand-built rooms joined into one seamless world, indoors and outdoors (see section 11): the West Village's 10, then the Elderwood's up to the Heart door | The West Village's 10 rooms; the Elderwood's are off the map for now |
+| Opening | Rey, 18, lives in the West Village, and the game starts with the village under attack by the uncle's army | The soldiers are in; the village's fire and the intro text are to come |
+| Weapon | The Blue Dagger, with a 3-hit combo and a parry, and two thrown spirit copies of it that come back | Yes |
+| Healing | The Blue Dagger's charge: it fills as Rey hits enemies and is spent to heal (see Rey's moves) | Yes |
+| Save point | Heals Rey, and is where he comes back after he dies. A safe spot: enemies keep away from it | Yes: the save crystal in the Village Square |
+| Ability unlock | At the very end: putting the first key in the Heart door gives Rey the high jump and wall jump, which open the path north he sees in that room | Not yet: the wall jump is coded but stays locked |
+| Enemies | 4 enemies in 3 roles: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth, and a walker bug (a moss beetle) joins them. Details in section 8, Enemies | Yes: all four |
+| Boss | Kobo, the commander of the army attacking the village, with 3 phases | Yes |
+| Story | Rey fights the soldiers through the village and defeats Kobo in front of the main house. Below the house he finds the map piece and the first key, then crosses the Elderwood, destroys the bug nest and reaches the Heart door. Lore tablets hint at the Blade and the two daggers | Up to the secret room; the Elderwood part and the lore tablets are to come |
+| UI | HUD, main menu and map screen (see section 10) | The HUD; the main menu and the map screen are to come |
+| Ending | Rey puts the first key in the door to the Heart of the Forest and gains the high jump. The demo ends there | Not yet |
 
-**Not in the demo:** anything that isn't in this table. That includes the other three villages, the other abilities (dash, dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished. (The double jump, the parry and the thrown daggers joined the demo on 2026-12-05: the developer's call, to make the fights, Kobo's above all, more fluid.)
+**Not in the demo:** anything that isn't in this table. That includes the other three villages, the abilities of the other Heart keys (such as breaking metal doors, or dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished. (The dash, the double jump, the parry and the thrown daggers were added to the demo to make the fights, Kobo's above all, more fluid.)
 
 ## 6. World and lore
 
@@ -99,9 +101,11 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 
 1. Rey fights the soldiers from his home through the lane, the square and the farmlands. Up the lane's big tree he finds a silver key: the secret room key.
 2. In the village's main room he defeats Kobo in front of the main house and takes his key.
-3. Inside the main house he finds loot and food, and stairs down to a locked vault. Kobo's key and the secret room key open it, and the secret room behind the vault's secret door holds the West Village's **map piece** and the first of the four **Heart keys**. The map piece reveals the West Village and part of the Elderwood on the map screen. Under the village square, an open trapdoor leads down to the storage cellar, with more loot, food and a few enemies.
+3. Inside the main house he finds loot and food, and stairs down to a locked vault. Kobo's key and the secret room key open it, and the secret room behind the vault's secret door holds the West Village's **map piece** and the first of the four **Heart keys**. The map piece reveals the West Village and part of the Elderwood on the map screen. Under the village square, a trapdoor (a closed wooden hatch that needs no key) leads down to the storage cellar, with more loot and food.
 4. Rey crosses the Elderwood, fights the bugs and destroys their nest.
 5. He reaches the door to the Heart of the Forest and puts in the first key. He gains the high jump and wall jump, and sees the way north he can now reach. The demo ends.
+
+Steps 4 and 5 are not built yet: their rooms are off the map for now (section 11).
 
 ## 8. Characters
 
@@ -109,12 +113,12 @@ Rey is 18 and has lived in the West Village for six years, ever since a local fo
 
 - **Who:** the hero, 18. He remembers nothing from before he was 12.
 - **Wants:** to find out who he is, and to protect the villages.
-- **Weapon:** the Blue Dagger, with a 3-hit combo. He wears a key around his neck.
-- **Look (2026-12-01):** slim and stylised, about 4 heads tall, with messy dark navy-black hair and a simple face (two small dark eyes, no drawn nose). A short deep-blue hooded cloak with a ragged hem over a cream tunic, a brown belt with a pouch, slate-grey trousers, forearm wraps and soft brown boots. The brass key glows faint gold at his neck, and the Blue Dagger's blade glows cyan. He is animated frame by frame from his AI pose pictures: his new design since 2026-12-06, eleven pictures, one or two moves each (how in `docs/visual_plan.md`, section 11.4).
+- **Weapon:** the Blue Dagger, with a 3-hit combo and a parry, and two spirit copies of it that he throws. He wears a key around his neck.
+- **Look:** slim and stylised, about 4 heads tall, with messy dark navy-black hair and a simple face (two small dark eyes, no drawn nose). A short deep-blue hooded cloak with a ragged hem over a cream tunic, a brown belt with a pouch, slate-grey trousers, forearm wraps and soft brown boots. The brass key glows faint gold at his neck, and the Blue Dagger's blade glows cyan. He is animated frame by frame from fourteen pose sheets, one or two moves each ([visual_plan.md](visual_plan.md), section 11.4).
 
-#### Rey's moves (from 2026-11-28)
+#### Rey's moves
 
-Rey moves and fights like a Hollow Knight-style character, with four choices of our own: a dash, a 3-hit combo, the Blue Dagger's charge for healing, and coming back at the save point. The numbers are `@export` values on `scenes/player/player.gd` and `player_strike.gd`, to tune by playing (task 71).
+Rey moves with the speed of Dead Cells, and his moves are close to Hollow Knight's: a dash, a 3-hit combo, strikes up and down with a pogo, a parry, two thrown daggers, climbing ladders and chains, and healing from the Blue Dagger's charge. The numbers are `@export` values on `scenes/player/player.gd` and `player_strike.gd`, to tune by playing.
 
 | Move | Key (keyboard / gamepad) | How it works |
 | --- | --- | --- |
@@ -122,6 +126,7 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 | Jump | Space / A | About 4.5 tiles high (1.5 times his height). Letting go early cuts it short; held, he hangs a moment at its top (half gravity below 150 px/s). Rising into a ceiling's corner by 20 px or less, he slips round it. Coyote time 0.1 s, jump buffer 0.12 s. He falls faster than he rises, up to 1500 px/s |
 | Double jump | Space / A, in the air | A second jump, as high as the first, with a ring of blue light under him. It comes back when he lands, touches a wall or a ladder, or pogos (so in Kobo's fight: double jump, pogo off his head, jump or dash again) |
 | Drop | S / down | Through a thin platform he stands on |
+| Climb | W or S / up or down, beside a ladder or chain | Grabs it and climbs at 380 px/s, drawn to its middle; up and down move him. He stops at its top instead of climbing off, and jump lets go with a jump (he can't grab it again for a moment). Down starts it once he is off the floor. He can't strike or dash on it |
 | Dash | L or Shift / B or the right trigger | A quick dash of about 6 tiles in 0.2 s, along the ground or through the air (once per jump), with no gravity while it lasts. Like a roll in Dead Cells it dodges blows for its 0.2 s (not thorns: they are ground). 0.6 s before the next |
 | Attack | J / X | Two quick slashes, then a stronger thrust (2 damage) that lunges forward, if pressed again within 0.35 s. Pressing during the end of a strike queues the next. He can move while striking, and a strike that lands pushes him back a little |
 | Up and down strikes | W or S with J | Up, or down in the air. A downward strike that hits an enemy or thorns bounces him up (a pogo), and gives back his air dash and his double jump |
@@ -132,18 +137,17 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 
 - **Health:** 5 masks. Most hits take 1.
 - **Hurt:** knocked back, a short freeze (0.12 s) and a camera shake, then 1.3 s of blinking in which he can't be hurt. A strike that lands freezes the game for 0.035 s, so the hit is felt.
-- **Thorns:** take a mask and put him back on the last ground he stood on. (No room has thorns for now: the Elderwood Edge's went with that room.)
-- **Clash:** his strike meeting an enemy's swing (or Kobo's axe), as nails clash in Hollow Knight: a clang, both are thrown back and the enemy's blow is cut short. Neither is hurt.
+- **Thorns:** take a mask and put him back on the last ground he stood on. (No room has thorns for now.)
+- **Clash:** his strike meeting an enemy's swing (or Kobo's axe), like two blades meeting: a clang, both are thrown back and the enemy's blow is cut short. Neither is hurt.
 - **Death:** he fades, and comes back at the last save point he touched (healed, with an empty charge), or at his start if he hasn't touched one. Touching a save point heals him.
 - **Wall slide and wall jump:** locked until the first Heart key (`GameState.has_wall_jump`). Pressing into a wall in the air, he slides down it at 200 px/s; jump kicks off it, up and away. Run the game with `godot --path . -- --wall-jump` to try them early.
-- **Motion between the drawings (2026-12-04):** his animations have few drawings (8 for the run, 6 for the jump), so code moves the drawing in between, at the game's full frame rate (`scripts/components/sprite_motion.gd`). His idle has 16 drawings since 2026-12-07 (a breeze lifts his cloak and hair and lets them fall, then a smaller gust), so code only breathes him while he heals. He leans into his run (4°), stretches with his speed in the air and tilts with it, squashes as he lands (up to 18% of his height) and stretches as he jumps, turns round with a quick narrowing, leaves a faint ghost of the pose he leaves so a change of pose isn't a hard snap, and dashes with a glowing cyan trail. The enemies and Kobo move the same way (Kobo's charge leaves a trail, so do the moth's dive and the bug's lunge).
-- **The HUD** (new pictures 2026-12-07) shows the Blue Dagger's charge as a round vessel whose glass fills with its light from the bottom, with a line for each heal it can pay for; full, the whole vessel glows. Beside it, the masks as gems in round frames: a lost one cracks, breaks and goes dark, and shines again when he heals. Under them, his two throwing daggers: glowing in his hand, dark while out. At the top right (2026-12-07) are the keys and the map piece he has found, each on an iron plate, in the order he found them (`scenes/ui/hud_items.gd`; pictures from Ramy's `assets/collected_objects.png`): a new one pops in, big and bright, and settles; a key fades out once it has opened its lock.
-- **Practice dummies** took hits and filled the charge, for tuning. Since the real enemies came (2026-12-03) the Village Lane has none; `scenes/enemies/training_dummy.tscn` stays for the tests.
+- **Motion between the drawings:** his animations have few drawings (8 for the run, 6 for the jump), so code moves the drawing in between, at the game's full frame rate (`scripts/components/sprite_motion.gd`). His idle has 16 drawings (a breeze lifts his cloak and hair and lets them fall, then a smaller gust), so code only breathes him while he heals. He leans into his run (4°), stretches with his speed in the air and tilts with it, squashes as he lands (up to 18% of his height) and stretches as he jumps, turns round with a quick narrowing, leaves a faint ghost of the pose he leaves so a change of pose isn't a hard snap, and dashes with a glowing cyan trail. The enemies and Kobo move the same way (Kobo's charge leaves a trail, so do the moth's dive and the bug's lunge).
+- **The HUD** shows the Blue Dagger's charge as a round vessel whose glass fills with its light from the bottom, with a line for each heal it can pay for; full, the whole vessel glows. Beside it, the masks as gems in round frames: a lost one cracks, breaks and goes dark, and shines again when he heals. Under them, his two throwing daggers: glowing in his hand, dark while out. At the top right are the keys and the map piece he has found, each on an iron plate, in the order he found them (`scenes/ui/hud_items.gd`): a new one pops in, big and bright, and settles; a key fades out once it has opened its lock.
 
 ### Kobo (boss)
 
 - **Who:** the commander of one of the uncle's five armies, the one sent to the West Village to find the Blue Dagger.
-- **Fight (2026-12-01, retuned 2026-12-03):** 45 health (Rey's slashes do 1, the combo's thrust 2), in 3 phases. Every hit on Rey takes 1 mask, and so does touching Kobo's body; Rey passes through him and can bounce off his head with a down strike. Every attack can be dodged with a jump, and most by stepping or dashing away. Built in `scenes/boss/kobo.gd`; `tests/test_kobo_dodges.gd` checks each attack leaves a fair jump window.
+- **Fight:** 45 health (Rey's slashes do 1, the combo's thrust 2), in 3 phases. Every hit on Rey takes 1 mask, and so does touching Kobo's body; Rey passes through him and can bounce off his head with a down strike. Every attack can be dodged with a jump, and most by stepping or dashing away. Built in `scenes/boss/kobo.gd`; `tests/test_kobo_dodges.gd` checks each attack leaves a fair jump window.
 
 | Phase | Health | Moves |
 | --- | --- | --- |
@@ -156,10 +160,10 @@ Rey moves and fights like a Hollow Knight-style character, with four choices of 
 - He chooses a move at most every 0.35 s, never the same one three times running, and rests a moment between moves (0.7 s, shorter in later phases).
 - **Playtest (2026-12-03):** a bot that mashes attack next to him now loses every time (it won in 13 s before the retune). A bot that reads his wind-ups and dodges beats him in 45 to 85 s, losing 0 to 2 lives. With 60 health it took up to 3 minutes and 5 lives, too long for the demo's first boss.
 - **Arena:** he waits in the courtyard. When Rey comes within 560 px, he roars and walls of fire shut the courtyard (from the gate to just before the house's door) and hold the camera inside it. If Rey dies, the fight ends: Kobo is whole again and waits where he started.
-- **End:** Kobo dies and, a moment later, drops his key; the walls of fire go out. The key floats where it fell, bobbing and glowing, and Rey takes it by touching it (`GameState.has_kobo_key`); if he leaves it, it waits where Kobo stood. Since 2026-12-07 the keys and the map piece are all things Rey takes the same way (`scripts/components/pickup.gd`; pictures from Ramy's `assets/Keys_design.png`): the **secret room key** floats on the lookout at the top of the Village Lane's big tree (`GameState.has_secret_key`), and the map piece and the first Heart key float over the secret room's altar. Kobo's key opens the trapdoor in the Main House Hall's passage down into the vault, which has a second, silver lock that wants the secret room key too: the vault has no way back up, and that key opens its secret door, so Rey can't drop in without the key that gets him out. Each lock says which key it wants: "Locked. Kobo carries the key.", "A second lock, of silver. Its key waits up in the old tree.", and at the secret door "A silver lock. Its key waits up in the old tree." A key that has opened its lock is used up and leaves the HUD (`GameState.use_key`). The trapdoor in the Village Square down to the storage cellar has no lock (2026-12-06, Ramy's choice): it is open from the start, Rey walks over it, and down takes him through it (a door, with a fade) to the top of the cellar's ladder, holding on. Since 2026-12-07 the ladder is only in the cellar: at its top, up takes him out of the trapdoor onto the square's floor beside it. A trapdoor opens when Rey stands on it and presses down or interact, and stays open (`GameState.opened_trapdoors`); `scripts/components/trapdoor.gd` makes one from a room's `D` cells, and a door in `world.json` takes a `"lock"` (the GameState flag that opens it), a `"press"` (the action that takes Rey through it; up if none), `"from_ladder"` (it works only at the top of the ladder or chain he climbs) and `"onto_ladder"` (he arrives climbing). Once beaten, Kobo stays beaten (`GameState.is_kobo_defeated`).
-- **Look (2026-12-01):** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`).
+- **End:** Kobo dies and, a moment later, drops his key; the walls of fire go out. The key floats where it fell, bobbing and glowing, and Rey takes it by touching it (`GameState.has_kobo_key`); if he leaves it, it waits where Kobo stood. Once beaten, Kobo stays beaten (`GameState.is_kobo_defeated`). What his key opens: section 11, Keys and locks.
+- **Look:** a huge armoured man, twice Rey's height, in dented dark iron plate with glowing red cracks, a closed helmet with one red eye slit, and a tattered crimson tabard with the uncle's emblem (a downward dagger inside a broken ring). His key hangs on the chain at his waist: big, black iron, with a red-tinted bit. He fights with a great axe; his second weapon, from phase 2, is a chained iron hook. In phase 3 he uses both and his armour's cracks blaze. He is animated frame by frame like Rey (`assets/art/characters/kobo/`).
 
-### Enemies (2026-12-03)
+### Enemies
 
 Four enemies, animated frame by frame from their pose sheets (`prompts/characters/`) like Rey and Kobo. The village has Kobo's soldiers, the forest its bugs. Each has a clear wind-up before it attacks and an opening after, and touching any of them takes a mask (Rey passes through them, and can pogo off them). Every hit on Rey takes 1 mask. A strike makes an enemy flash and reel back, except mid-attack. Built on `scenes/enemies/enemy.gd`; `tests/test_soldiers.gd` and `tests/test_bugs.gd` play them.
 
@@ -170,7 +174,7 @@ Four enemies, animated frame by frame from their pose sheets (`prompts/character
 | Walker bug | `E` | 5 | Farmlands East (3) | A moss beetle from the nest. Crawls; seeing Rey it rears up and scuttles at him (280 px/s). Within 300 px it crouches, pink spots blazing (0.5 s), then lunges in a long low bite; its mandibles stick in the ground for 0.8 s: the opening. Struck twice within 1.2 s, it pulls into its **shell** for 1.4 s: side strikes bounce off, but a strike from above (a pogo) **flips** it onto its back for 1.6 s, harmless to touch and open to strikes |
 | Lantern moth | `V` | 3 | Farmlands East (1, by the lamp post at its east end) | Flies, through no walls. Hovers round its spot; seeing Rey it flies to a point above and beside him, pulls back with its wings raised (0.6 s), and dives at where he was (780 px/s). A dive into the ground or a wall stuns it for 0.7 s; after each dive it climbs back up for 0.9 s: the opening. At least 1.2 s between dives. Dead, it falls |
 
-- **A save point is safe (2026-12-04):** every enemy keeps at least 420 px (about 9 tiles) away from its room's save point, and leaves Rey alone while he is that close to one: a crossbowman who loses sight of him as he aims holds his shot. So Rey never comes back after dying into a fight. (The Village Square's soldier who stood 3 tiles from the crystal moved 7 tiles further right.)
+- **A save point is safe:** every enemy keeps at least 420 px (about 9 tiles) away from its room's save point, and leaves Rey alone while he is that close to one: a crossbowman who loses sight of him as he aims holds his shot. So Rey never comes back after dying into a fight.
 - **Staying dead:** a killed enemy stays dead, even when Rey leaves the room and comes back, until Rey dies: then every enemy is back where it started (`GameState.killed_enemies`, by "room/marker"). Resting at a save point does not bring them back.
 - **Kobo fights alone:** no enemy stands in his arena, and none is allowed to walk into it (each stays within 420 px of where it started).
 - **Spawning:** `scenes/enemies/enemy_spawner.gd` puts each room's enemies at its grid's markers when the room loads.
@@ -178,15 +182,17 @@ Four enemies, animated frame by frame from their pose sheets (`prompts/character
 
 ## 9. Open questions
 
-- **Kobo's key:** how did Kobo get the key to the vault? (Its look, and the secret room key's, are drawn: `assets/Keys_design.png`, 2026-12-07.)
-- **Kobo's phase 3:** what changes in the last phase?
-- **Lore tablets:** how many there are, and their texts (task 38).
-- **Intro and ending text (task 39):** the demo starts in the middle of the attack, so the intro needs a new idea.
-- **The Heart keys:** the first one is drawn (`assets/Keys_design.png`); still open: the other three, and how the door shows how many it holds.
+- **Kobo's key:** how did Kobo get the key to the vault? (Its look, and the secret room key's, are drawn.)
+- **Lore tablets:** how many there are, and their texts.
+- **Intro and ending text:** the demo starts in the middle of the attack, so the intro needs a new idea.
+- **The Heart keys:** the first one is drawn; still open: the other three, and how the door shows how many it holds.
+- **The later abilities:** the second Heart key lets Rey break metal doors; the third's and the fourth's are still open.
 - **The bugs:** why they swarm the Elderwood, and how the nest is destroyed.
+- **Music and sound:** still to be decided.
+
 ## 10. Map screen
 
-Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of the Wisps.
+*Not built yet.* Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of the Wisps.
 
 - **Input:** a new `map` action: Tab on the keyboard, and Select (View) on a gamepad.
 - **Pause:** the game pauses while the map is open.
@@ -198,7 +204,7 @@ Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of th
 
 ## 11. Demo map
 
-A *room* in this doc is any place the player moves through, indoors or outdoors, like a stretch of forest in Ori. The rooms join into one seamless world: no loading and no fade between them, as if the game were one big room seen up close (decided on 2026-11-26).
+A *room* in this doc is any place the player moves through, indoors or outdoors, like a stretch of forest in Ori. The rooms join into one seamless world: no loading and no fade between them, as if the game were one big room seen up close.
 
 ### The whole game
 
@@ -223,25 +229,41 @@ The village is under attack from the start.
 | # | Room | What happens |
 | --- | --- | --- |
 | 1 | Rey's Home | The start: Rey's cottage by the lake at night, the dock and the old boat he was found in |
-| 2 | Village Lane | The villagers, two cottages, the well and the watchtower, the big tree with a lore tablet on its lookout, where the **secret room key** floats. Soldiers |
-| 3 | Village Square | The market stall, the save crystal, the watchtower, and a hall with an open trapdoor in front of it, down to the storage cellar. Soldiers |
-| 4 | Farmlands | The farm's west field: the farmer by his hay bales, a soldier and a crossbowman |
+| 2 | Village Lane | The marked spots for the 4 villagers and a lore tablet (the NPCs and tablet are to come), two cottages, the well and the watchtower, and the big tree's lookout, where the **secret room key** floats |
+| 3 | Village Square | The market stall, the save crystal, the watchtower, and a hall with a trapdoor in front of it (a closed wooden hatch), down to the storage cellar. Soldiers |
+| 4 | Farmlands | The farm's west field: a marked spot for the farmer by his hay bales (the NPC is to come), a soldier and a crossbowman |
 | 5 | Farmlands East | The farm's second field: the cart, the pergola, the great tree with mushrooms up its trunk, the ruins on the hill. Three moss beetles from the nest, and a lantern moth by the lamp post at its east end |
 | 6 | Main House | The village's main room: Rey fights **Kobo** in front of the main house and takes his key. The map ends here for now: its east side is a wall |
 | 7 | Main House Hall | Inside the house, through its door: loot and food, a gallery, and at its end the stairs down |
-| 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which the secret room key opens, to the secret room with the **map piece**, the **first Heart key**, and the way out: up the old well's chain, into the Main House's courtyard |
+| 8 | Vault | The cellar under the house. Rey drops in through the trapdoor and its ladder breaks, so there is no way back up: the only way on is the **secret door**, which the secret room key opens |
 | 9 | Secret Room | Behind the secret door: the **map piece** and the **first Heart key** float over the altar, and Rey takes them; the way out is up the old well's chain, hand over hand: at its top, up takes him out onto the well's rim in the Main House's courtyard |
-| 10 | Storage Cellar | Under the square, down its open trapdoor: the ladder back up to it, loot, food and a few enemies |
+| 10 | Storage Cellar | Under the square, down its trapdoor: the ladder back up to it, loot and food (no enemies) |
 
-**Taken off the map for now** (2026-11-28), to come back after the player, Kobo and the gameplay are made: Deep Elderwood (bugs), Elderwood Hollow (bugs), the Bug Nest (Rey destroys the nest) and the Heart Gate (Rey puts in the first key, gains the high jump and sees the way north; **the demo ends** there). The Elderwood Edge, the forest's first room east of the Main House, went too (2026-12-06): for now the map ends at the Main House, its east side a wall.
+**Taken off the map for now** (2026-11-28), to come back later: Deep Elderwood (bugs), Elderwood Hollow (bugs), the Bug Nest (Rey destroys the nest) and the Heart Gate (Rey puts in the first key, gains the high jump and sees the way north; **the demo ends** there). The Elderwood Edge, the forest's first room east of the Main House, went too (2026-12-06): for now the map ends at the Main House, its east side a wall.
 
-**Main route:** 1 → 2 (the secret room key, up the big tree) → 3 → 4 → 5 → 6 (Kobo's key) → 7 → 8 → 9 → up the well's chain into 6. The hall is entered through the house's door; the vault is a one-way drop from it, through a trapdoor that wants both keys. The storage cellar (10) is a side trip down the square's open trapdoor, open from the start.
+**Main route:** 1 → 2 (the secret room key, up the big tree) → 3 → 4 → 5 → 6 (Kobo's key) → 7 → 8 → 9 → up the well's chain into 6. The hall is entered through the house's door; the vault is a one-way drop from it, through a trapdoor that wants both keys. The storage cellar (10) is a side trip down the square's trapdoor, a closed hatch that needs no key.
 
-All 10 rooms are painted from Ramy's night pictures ([visual_plan.md](visual_plan.md), section 15). The grid files keep their old numbers.
+All 10 rooms are night paintings, cut into layers that slide at different speeds ([visual_plan.md](visual_plan.md), section 15). The moving extras (wind, smoke, water and animals) are to come.
+
+### Keys and locks
+
+Rey finds three keys and the map piece. Each floats where it is, bobbing and glowing, and he takes it by touching it (`scripts/components/pickup.gd`). Each then shows at the top right of the HUD.
+
+| Item | Where | What it opens |
+| --- | --- | --- |
+| Secret room key (silver) | On the lookout at the top of the Village Lane's big tree (a double jump from the watchtower's balcony reaches it) | The second lock of the Hall's trapdoor, then the Vault's secret door |
+| Kobo's key | Dropped by Kobo when he is beaten | The Hall's trapdoor into the Vault |
+| Map piece | Over the Secret Room's altar | On the map screen (to come), it reveals the West Village and part of the Elderwood |
+| First Heart key | Over the Secret Room's altar | The Heart door (off the map for now) |
+
+- **The Hall's trapdoor wants both keys.** The Vault has no way back up, and the secret room key opens its secret door, so Rey can't drop in without the key that gets him out. The trapdoor uses up Kobo's key; the secret room key is used up at the secret door.
+- **Each lock says which key it wants:** "Locked. Kobo carries the key.", "A second lock, of silver. Its key waits up in the old tree.", and at the secret door "A silver lock. Its key waits up in the old tree."
+- **A used key leaves the HUD** (`GameState.use_key`), and a trapdoor that has opened stays open (`GameState.opened_trapdoors`).
+- **The Village Square's trapdoor** down to the Storage Cellar has no lock. It is a closed wooden hatch on the square's floor: Rey stands on it, and down takes him through it, with a short fade, to the top of the cellar's ladder, holding on. At the ladder's top, up takes him back out onto the square's floor.
 
 ## 12. Level layout
 
-Every place is designed with organic shapes (hills, root arches, caves, branches), painted as a first pixel-art concept, and then turned into a tile grid. The HD art of every place is now a painted picture cut into layers that move ([visual_plan.md](visual_plan.md), section 15):
+Every place is designed with organic shapes (hills, root arches, caves, branches) and turned into a tile grid. Its art is a painting cut into layers that slide at different speeds ([visual_plan.md](visual_plan.md), section 15). The maps:
 
 - [maps/world_map.svg](maps/world_map.svg): every room where it sits in the world, with its exits (yellow) and doors (dashed). `python3 blender/draw_world_map.py` draws it again from `world.json`.
 - [maps/rooms/](maps/rooms/): one grid per place, plus `world.json` (positions and exits), which the Godot builder reads.
@@ -258,20 +280,20 @@ Every place is designed with organic shapes (hills, root arches, caves, branches
 | Main House | Moonlit night: the big tree with its lamp post, a broken stone arch, the cart, the roofed well, red banners, and the village's grandest house with warm windows, a balcony and smoking chimneys; far houses glow in the misty pines. Its fires are to be added as moving effects |
 | Main House Hall | Warm night inside: the fireplace with its cauldron, a candle chandelier with sausages and herbs, shelves of bread and pots, the long table with a roast, the gallery under blue moonlit windows, banners, lanterns, and stone stairs down to the trapdoor |
 | Vault | A dim, blue, damp cellar: stone pillars, hanging lanterns and chains, cobwebs, shelves of jars, crates, sacks and barrels, the broken ladder under the hatch's warm light, and the old arched door on the left (the secret door) |
-| Secret Room | A still, hidden chamber: the altar's teal rune, the map piece and the Heart key floating over it as pickups (painted off the picture, 2026-12-07), two braziers, old banners, a rack of spears, chests and crates, ivy, and moonlight down the old well onto its bucket |
+| Secret Room | A still, hidden chamber: the altar's teal rune, the map piece and the Heart key floating over it as pickups (painted off the picture), two braziers, old banners, a rack of spears, chests and crates, ivy, and moonlight down the old well onto its bucket |
 | Storage Cellar | A warm storeroom: shelves of jars and pots, barrels, hams, onions and fish hanging, sacks and crates, a long shelf across the back, lanterns, and the ladder up to the trapdoor's light |
 
 ### Design rules
 
-The movement spec (phase 06) isn't written yet, so the layout assumes the following. If the spec changes them, the layouts get adjusted.
+The layouts follow Rey's moves (section 8). If his moves change, the layouts get adjusted.
 
 - A design tile is 16 units in the grids and 48 px in the game, and one screen is 40 x 22.5 tiles (1920 x 1080 px).
 - Rey is 2 x 3 tiles, and every passage is at least 4 tiles tall.
-- Rey jumps about 4.5 tiles high and across gaps of up to 6 tiles (more with the dash).
+- Rey jumps about 4.5 tiles high and across gaps of up to 6 tiles (higher with the double jump, further with the dash).
 - The wall jump lets Rey climb a single wall. He gets it at the very end of the demo, so no room needs it yet.
 - Thin platforms can be jumped up through from below, and dropped through by pressing down.
 - Hills and curves become slope tiles, so Rey can walk up them.
-- Rooms join without a fade or loading: the next room is already there when Rey walks in. Side by side, two rooms have no wall between them (Rey walks and jumps from one into the next), and their paintings run on into each other without a line. A door is the one exception: up or interact at the Main House's door takes Rey into the hall (and back) with a short fade, as the hall is the house's inside.
+- Rooms join without a fade or loading: the next room is already there when Rey walks in. Side by side, two rooms have no wall between them (Rey walks and jumps from one into the next), and their paintings run on into each other without a line. Doors are the exception: the Main House's door, the Vault's secret door, the square's trapdoor, the top of the cellar's ladder and the top of the well's chain each take Rey to another room with a short fade.
 
 ### Defaults used
 
@@ -281,22 +303,22 @@ These were suggested earlier and are open to change:
 - The village is on fire and full of soldiers from the start (the fire is still to be drawn).
 - Bugs (walker and flyer) live in the forest, and soldiers (walker and ranged) attack the village.
 - Thorns hurt and send Rey back to the last safe ground.
-- There are five lore tablet spots. Task 38 picks 2 or 3 of them.
+- The demo has 2 or 3 lore tablets. One spot is marked so far, on the Village Lane's lookout.
 
 ### Places
 
 | # | Place | Size in tiles | Screens | Connects to | What's there |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Rey's Home | 46 x 23 | 1.15 x 1 | Village Lane (east) | Rey's start in front of his cottage, the dock with the old boat (walled off where it meets the lake), barrels, the swing's seat and two of the old oak's branches to climb on, and the way east. Its platforms are ledges drawn along its painting (`assets/art/reys_home/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
-| 2 | Village Lane | 48 x 23 | 1.2 x 1 | Rey's Home, Village Square | A rock step a tile in from its west end (the Home's bush and path carry on to it), the 4 villagers, two cottages, the well, the watchtower, and the big tree's lookout with a lore tablet and the secret room key floating by it (`k`; a double jump from the watchtower's balcony reaches the lookout). Its platforms are ledges drawn along its painting (`assets/art/village_lane/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
-| 3 | Village Square | 52 x 23 | 1.3 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The market stall, a cottage, the save crystal, the open trapdoor in front of the hall (walk over it; down takes Rey through it, to the top of the cellar's ladder; no ladder shows in the square), the hall with a balcony (a double jump from its long table reaches it), the watchtower, 3 soldiers and 2 crossbowmen. Its platforms are ledges drawn along its painting (`assets/art/village_square/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
-| 4 | Farmlands | 37 x 23 | 0.93 x 1 | Village Square, Farmlands East | The farm's west field: the vine arch over the path (a double jump onto the bush beside it, then a jump onto its roof), the corn, the scarecrow (Rey can stand on its arms), the hay bales, the farmer by his bales, a soldier on the path and a crossbowman on the big bale. Its platforms are ledges drawn along its painting (`assets/art/farmlands/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
+| 2 | Village Lane | 48 x 23 | 1.2 x 1 | Rey's Home, Village Square | A rock step a tile in from its west end (the Home's bush and path carry on to it), the marked spots for the 4 villagers and for a lore tablet (the NPCs and tablet are to come), two cottages, the well, the watchtower, and the big tree's lookout with the secret room key floating by it (`k`; a double jump from the watchtower's balcony reaches the lookout). Its platforms are ledges drawn along its painting (`assets/art/village_lane/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
+| 3 | Village Square | 52 x 23 | 1.3 x 1 | Village Lane, Farmlands, Storage Cellar (trapdoor) | The market stall, a cottage, the save crystal, the trapdoor in front of the hall, a closed wooden hatch on solid ground (Rey stands on it; down takes him through it, to the top of the cellar's ladder; no ladder shows in the square), the hall with a balcony (a double jump from its long table reaches it), the watchtower, 3 soldiers and 2 crossbowmen. Its platforms are ledges drawn along its painting (`assets/art/village_square/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
+| 4 | Farmlands | 37 x 23 | 0.93 x 1 | Village Square, Farmlands East | The farm's west field: the vine arch over the path (a double jump onto the bush beside it, then a jump onto its roof), the corn, the scarecrow (Rey can stand on its arms), the hay bales, a marked spot for the farmer by his bales (the NPC is to come), a soldier on the path and a crossbowman on the big bale. Its platforms are ledges drawn along its painting (`assets/art/farmlands/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
 | 5 | Farmlands East | 57 x 23 | 1.43 x 1 | Farmlands, Main House | The farm's second field: the cart and the pergola's roof above it, four mushroom shelves up the great tree's trunk, a rock and two bushes, 3 walker bugs (moss beetles from the nest), and a lantern moth by the lamp post at its east end. Its platforms are ledges drawn along its painting (`assets/art/farmlands_east/layers.json`; [visual_plan.md](visual_plan.md), section 15) |
-| 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands East, Main House Hall (door) | The courtyard where Rey fights Kobo and the whole main house with its door (up or interact goes in); its east side is a wall, where the map ends for now. The well is where Rey comes up from the secret room. Its platforms (the bushes by the big tree, the lamp post's arm, the broken arch, a bush, the cart, the well's rim and roof, the barrels, the shed's roof, the balcony, the roof, its chimneys and the porch roof) are ledges drawn along its painting (`assets/art/main_house/layers.json`) |
+| 6 | Main House | 69 x 23 | 1.73 x 1 | Farmlands East, Main House Hall (door) | The courtyard where Rey fights Kobo, with 2 sword soldiers past the arena, and the whole main house with its door (up or interact goes in); its east side is a wall, where the map ends for now. The well is where Rey comes up from the secret room. Its platforms (the bushes by the big tree, the lamp post's arm, the broken arch, a bush, the cart, the well's rim and roof, the barrels, the shed's roof, the balcony, the roof, its chimneys and the porch roof) are ledges drawn along its painting (`assets/art/main_house/layers.json`) |
 | 7 | Main House Hall | 46 x 23 | 1.15 x 1 | Main House (door), Vault (trapdoor, one way) | Its only door with a landing and steps down, crates, shelves, a barrel and the cupboard up to the gallery, the table, the mantel and the little table by the fire, and at its end stairs down to a passage with a trapdoor into the vault, under the painted hatch (Kobo's key and the secret room key open it). Loot and food. Its platforms are ledges drawn along its painting (`assets/art/main_house_hall/layers.json`) |
 | 8 | Vault | 40 x 23 | 1 x 1 | Main House Hall (one way, from above), the Secret Room (secret door) | The trapdoor's broken ladder (painted), the tall shelf and one of its shelves, sacks and crates, the table and wall shelf, a barrel and a crate, the barrels by the far wall, and the secret door on the left (the secret room key opens it). None of its platforms reaches back up. Its platforms are ledges drawn along its painting (`assets/art/vault/layers.json`) |
 | 9 | Secret Room | 40 x 23 | 1 x 1 | Vault (secret door), Main House (one way, up the well's chain) | The altar with the map piece and the first Heart key floating over it (`M`, `h`: Rey takes them by touching them), braziers, crates and chests, and the well's chain: Rey climbs it, and at its top up takes him out onto the rim of the Main House's well. Its platforms (the crates and chest by the well, the braziers, the altar, the chest, the crates by the door) are ledges drawn along its painting (`assets/art/secret_room/layers.json`) |
-| 10 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square (its open trapdoor) | The ladder up the shaft to the trapdoor (Rey climbs it, and at its top up takes him out onto the square's floor), the tall shelf and two of its shelves, crates, barrels, the table and the long shelf across the back. Loot, food and a few enemies. Its platforms are ledges drawn along its painting (`assets/art/hidden_room/layers.json`) |
+| 10 | Storage Cellar | 40 x 23 | 1 x 1 | Village Square (its trapdoor) | The ladder up the shaft to the trapdoor (Rey climbs it, and at its top up takes him out onto the square's floor), the tall shelf and two of its shelves, crates, barrels, the table and the long shelf across the back. Loot and food (no enemies). Its platforms are ledges drawn along its painting (`assets/art/hidden_room/layers.json`) |
 
 In total that's about 12 screens of space.
 
@@ -324,31 +346,11 @@ In total that's about 12 screens of space.
 
 ### In Godot
 
-The level editor is Godot's built-in **TileMapLayer**, with no plugins. `scripts/tools/room_builder.gd` builds the places from the grids:
-
-- `scenes/rooms/<place>.tscn`: one scene per place, with these nodes:
-  - `Art`: the painted layers from `assets/art/<place>/` (rendered by `blender/build_places.py`), one `Parallax2D` per layer. Places without art show the pixel concept instead (`TempConceptReference`)
-  - `Terrain`: the gray-box tiles. Hidden under the painted layers but still colliding
-  - `Markers`: start, villagers, enemies, pickups (`scenes/main.gd` puts a floating `Pickup` at each `M`, `k` and `h` that Rey hasn't taken)
-  - `AttackOnly`: the soldiers, Kobo and the fire wall, hidden until the attack
-  - `Exits`: an area at each opening, with the place it leads to and where Rey arrives (the map explorer uses them; the game doesn't need them, as the rooms are already joined)
-- `scenes/rooms/demo_world.tscn`: every place fitted together. Open it and press F6 to see the whole map.
-- `scenes/rooms/world_layout.json`: where each room is and which rooms it opens onto, written by the room builder for `scenes/main.gd`. When the game is exported, `*.json` must be in the export's list of files to include.
-- `scenes/tools/map_explorer.tscn`: a development tool for flying a camera through the map at the player's view size (1920 x 1080). Like the game camera, the view stops at the edges of the place you're in, and a ghost shows Rey's size. It shows the painted layers with glow, and the backgrounds of the place you're in. Open it and press F6. Controls:
-  - **Move:** WASD or the arrow keys. Hold Shift to go faster.
-  - **Places:** E for the next place, Q for the previous one.
-  - **Whole map:** Space switches to it and back.
-  - **Collision tiles:** J shows or hides them.
-  - **Only the map:** K hides or shows the text and the ghost.
-  - **Zoom:** the mouse wheel.
-  - **Quit:** Esc.
-- `scenes/main.tscn`: the entry scene (F5). It starts in Rey's Home with Rey (`scenes/player/`; his keys are in section 8, Rey's moves). The room Rey is in and its neighbours are loaded and placed where they are in the world, so he walks from one into the next. Rooms further away are loaded ahead of time in the background and freed once he has left them behind. Rooms side by side (west and east exits, listed as `sides` in `scenes/rooms/world_layout.json`) form one strip: the camera pans straight from one into the next. Above and below, it eases to each room's height, and while a shorter room is in view it stays within both. Each room's backgrounds (its sky, far forest and corner leaves) show from its own left edge, blending with the room to its left over a 600 px band where they meet, so a background never changes as Rey walks within a room. A room can show another's far forest instead of its own, lined up with it (`world.json`'s `background_from`); none does now. Where two paintings meet, each night picture carries on into the next as painted, their colours matched and blended at the join, so the borders meet without a line (finished outside the project by `finish_joins.py`: `docs/visual_plan.md`, section 15; `tests/test_joins.gd` checks every join). Rooms reached by doors or shafts still glide.
-- The moving parts of a room's art (swaying plants, lights, smoke, water, animals) come from the extras in its `layers.json`, added by `scripts/tools/room_life_builder.gd` ([visual_plan.md](visual_plan.md), section 14).
-- `assets/tiles/graybox_tileset.tres`: the gray-box tiles. Ground and slopes collide on physics layer 1, thorns on layer 2, and thin platforms (`=` and the painted rooms' ledges) on layer 4, which Rey can drop through by pressing down. The exits watch layer 3, which is for the player.
-
-After changing a grid, rebuild from the project folder:
+`scripts/tools/room_builder.gd` builds every room's scene from its grid, `world.json` and its painted layers. After changing a grid, rebuild from the project folder:
 
 ```bash
 godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/room_builder.gd
 ```
+
+How the rooms, their layers, the seamless world, the doors and the camera work in Godot is explained in [full_explanation.md](../full_explanation.md), parts 4 and 7.
