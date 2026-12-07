@@ -58,9 +58,11 @@ func hold(drawing: AnimatedSprite2D, owner_character: Node2D) -> void:
 
 
 ## Moves its shape and tilt for this frame: velocity and top_speed (px/s) say how fast it goes;
-## grounded (else in the air or flying), breathing (standing still), leaning (may lean or tilt).
+## grounded (else in the air or flying), breathing (standing still), leaning (may lean or tilt). The
+## drawing is filtered by how big the screen shows it (Sharpness).
 func update(delta: float, velocity: Vector2, top_speed: float, is_grounded: bool,
 		is_breathing: bool, is_leaning: bool = true) -> void:
+	sprite.texture_filter = Sharpness.filter_for(sprite.scale.x, get_viewport())
 	delta = minf(delta, LONGEST_STEP)
 	_time += delta
 	_since_ghost += delta
@@ -119,6 +121,7 @@ func ghost(alpha: float = -1.0, glow: ShaderMaterial = null, seconds: float = -1
 	copy.texture = texture
 	copy.offset = sprite.offset
 	copy.flip_h = sprite.flip_h
+	copy.texture_filter = sprite.texture_filter   # As sharp as the drawing (Sharpness).
 	var start_alpha: float = ghost_alpha if alpha < 0.0 else alpha
 	var tint: Color = sprite.self_modulate * modulate   # With a flash or tint on the drawing's holder.
 	copy.modulate = Color(tint, start_alpha * character.modulate.a)

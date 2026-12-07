@@ -5,7 +5,8 @@ extends Control
 ## whole vessel glowing when it is full; beside it his masks of health as gems, which crack, break and go dark as
 ## he loses them; and under them his two throwing daggers, glowing in his hand and dark while out.
 ## Its pictures are cut by blender/build_hud.py at twice their size here, so they stay sharp on
-## screens bigger than 1080p. Shows the Player it is given (watch()).
+## screens bigger than 1080p (filtered by how big the screen shows them: Sharpness). Shows the
+## Player it is given (watch()).
 
 const VESSEL_EMPTY: Texture2D = preload("res://assets/art/ui/vessel_empty.png")
 const VESSEL_LIGHT: Texture2D = preload("res://assets/art/ui/vessel_light.png")   ## Just the glass's light, in place.
@@ -45,6 +46,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	texture_filter = Sharpness.filter_for(SHOWN, get_viewport())
 	var was_breaking: bool = _is_breaking()
 	_time += delta
 	if was_breaking:

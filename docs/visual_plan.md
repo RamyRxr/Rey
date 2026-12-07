@@ -31,8 +31,8 @@ Screenshots of the current build are in [visual/before/](visual/before/) (`deep`
 | --- | --- |
 | Renderer | **Forward+**, needed for HDR 2D and good glow. Checked with a capture in step 3.1 |
 | Resolution | 1920x1080, fullscreen by default |
-| Stretch | Mode `viewport` (the 2D is drawn at a fixed 1920x1080, then scaled to the screen), aspect `keep`. Chosen over `canvas_items` on 2026-11-18: on a Retina M3, `canvas_items` measured 54–57 FPS, and `viewport` a steady 60 |
-| Textures | Linear filtering with mipmaps. Remove `Nearest` and *Snap 2D Transforms to Pixel* |
+| Stretch | Mode `canvas_items` since 2026-12-07: the 2D is drawn at the screen's own resolution, its view still 1920x1080 px of the world, so art made bigger than that (Rey's frames, the HUD) is drawn sharp instead of a 1080p picture being stretched. Aspect `keep`. `viewport` had been chosen on 2026-11-18, when `canvas_items` measured 54–57 FPS on a Retina M3; with the painted rooms it holds 120 FPS at 2880x1620 in every room, enemies included (2026-12-07) |
+| Textures | Linear filtering with mipmaps. Remove `Nearest` and *Snap 2D Transforms to Pixel*. Drawings made at twice their size (Rey, the HUD) skip the mipmaps where the screen shows them at 70% of their size or more (`scripts/components/sharpness.gd`): sharper on big screens, still smooth on 1080p ones (a negative mipmap bias does nothing in 2D) |
 | HDR 2D | On, so bright lights and glowing plants go above 1.0 and bloom |
 | World scale | 1 design tile = **48 px** (the 16 px grids x3). One screen stays 40 x 22.5 tiles, so the framing of the level design doesn't change |
 | Rey | Hitbox 96 x 144 px (2 x 3 tiles). The art can be about 110 x 150 px with the cloak |
