@@ -31,7 +31,7 @@ Rey is eighteen. Six years ago a villager found him in a boat on the river. He h
   - a lantern moth that dives at Rey.
 - **Kobo, a boss with three phases.** He fights with an axe, a chained hook, a charge, and a leap that sends out shockwaves.
 - **Keys, locks and a secret room.** The HUD is made of pictures: a charge vessel, five health gems, the two daggers, and the items Rey has found.
-- **39 automated tests** play the real game with no window and check what happens.
+- **44 automated tests** play the real game with no window and check what happens.
 
 ## Controls
 
@@ -82,7 +82,7 @@ godot --path . -- --wall-jump
 
 ## Tests
 
-Run all 39 game tests:
+Run all 44 game tests:
 
 ```bash
 tests/run_tests.sh

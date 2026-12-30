@@ -58,8 +58,10 @@ func _ready() -> void:
 	var hud: CanvasLayer = HUD_SCENE.instantiate() as CanvasLayer
 	add_child(hud)
 	(hud.get_node("Bar") as Hud).watch(_player)
+	var start: Node2D = _room(START_ROOM)
+	if start != null:
+		_player.global_position = _start_position(start)   # In place first: the camera starts on him.
 	_enter(START_ROOM, false)
-	_player.global_position = _start_position(_rooms[START_ROOM])
 
 
 func _process(_delta: float) -> void:
@@ -246,10 +248,11 @@ func _load_close_neighbours(here: Vector2) -> void:
 			_room(key)
 
 
-## Its press (world.json's "press": up, or down at a trapdoor) or interact, just now; at a ladder's
-## top ("from_ladder"), only while Rey holds on at the top of the ladder or chain.
+## Its press (world.json's "press": up, or down at a trapdoor) or interact, just now, from his feet; at
+## a ladder's top ("from_ladder"), only while Rey holds on at the top of the ladder or chain.
 func _is_door_pressed(door: Marker2D) -> bool:
-	if bool(door.get_meta("from_ladder", false)) and not _player.is_at_climb_top():
+	var is_from_ladder: bool = bool(door.get_meta("from_ladder", false))
+	if not (_player.is_at_climb_top() if is_from_ladder else _player.is_steady_for_door()):
 		return false
 	var press: String = str(door.get_meta("press", DOOR_PRESS))
 	return Input.is_action_just_pressed(press) or Input.is_action_just_pressed(DOOR_INTERACT)
@@ -272,6 +275,7 @@ func _door_at(point: Vector2) -> Marker2D:
 ## and that room's camera, and fades back in; he feels for the floor there as he moves again.
 func _go_through(door: Marker2D) -> void:
 	_is_at_door = true
+	_player.shield_for_door()
 	_player.set_physics_process(false)
 	var target: String = str(door.get_meta("target"))
 	var arrival: Vector2 = (_layout[target]["rect"] as Rect2).position + (door.get_meta("target_position") as Vector2)

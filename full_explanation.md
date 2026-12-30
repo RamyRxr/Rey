@@ -192,6 +192,7 @@ Rey/
 - **Stretch mode `canvas_items`.** The 2D is drawn at the screen's own resolution, so art made bigger than 1080p stays sharp on big screens.
 - **Linear filtering with mipmaps** for pictures.
 - **HDR 2D on**, so glowing things can be brighter than white and bloom.
+- **120 physics steps a second** (Godot's default is 60), so movement is as smooth as a 120 Hz screen can show.
 
 **Autoloads** are scripts that Godot loads before anything else and keeps for the whole game:
 
@@ -202,7 +203,7 @@ Rey/
 
 1. It adds the glow, a darkening at the screen's edges, and a black rectangle used for fades.
 2. It adds Rey and the HUD.
-3. It enters Rey's Home at its `PlayerStart` marker.
+3. It puts Rey at the `PlayerStart` marker of Rey's Home, then enters the room. He is in place first, so the view starts on him.
 
 ### 4.2 One seamless world
 
@@ -250,6 +251,8 @@ There are two kinds of way between rooms.
 
 A locked door shows "Locked." above Rey, or a hint about its key.
 
+Except at the top of a ladder, a door only works while Rey stands on the floor and isn't striking. Up and down also aim his strikes, so a downward strike over the trapdoor used to drop him through it. Nothing can hurt him while the screen fades.
+
 There are seven doors:
 
 | From | To | How |
@@ -266,7 +269,7 @@ The way from the Hall down to the Vault is not a door. It is a **trapdoor** (`sc
 
 ### 4.4 The camera
 
-`scenes/player/player_camera.gd` follows Rey 150 px above his feet, smoothly.
+`scenes/player/player_camera.gd` follows Rey 150 px above his feet, smoothly. It moves on the physics steps, as he does. When it moved on every drawn frame instead, he shook on fast screens as he ran.
 
 - When he runs, it looks 120 px ahead.
 - If he stands still and holds up or down for 0.4 s, it looks 260 px that way.
@@ -440,7 +443,7 @@ Kobo is in `scenes/boss/`. He has 45 health and three phases. Phase 2 starts at 
 - **Openings.** After a charge he skids, and after a leap he is stuck for 1.2 s. Both are openings to hit him.
 - **Counters.** If Rey hits him 4 times within 1.5 s, he stomps the ground. A parry makes him recoil.
 - **Choosing moves.** He picks a move every 0.35 s, and never uses the same one three times in a row.
-- **The arena** (`kobo_arena.gd`). Kobo wakes when Rey comes close. Two walls of fire close the courtyard, and the camera stays inside it. If Rey dies, Kobo heals fully and waits again.
+- **The arena** (`kobo_arena.gd`). Kobo wakes when Rey comes close. Two walls of fire close the courtyard, and the camera stays inside it. The fire is a shader (`fire_wall`) that stands on the floor. If Rey dies, Kobo heals fully and waits again, once the screen is dark.
 - **When he is beaten,** his key pops up where he fell.
 
 ### 6.4 The animals
@@ -620,7 +623,8 @@ Each room is one painting. It is cut into three layers that slide at different s
    - It blends the last 24 px, so nobody can see where one painting ends and the next begins.
 
    It writes the rooms' `gameplay_0.webp` files. Run it again after re-cutting any outdoor room.
-6. **Finish.** Write the room's `layers.json` by hand, with the ledges traced on the painting, then build the room ([7.3](#73-the-room-builder)).
+6. **Clean the far forests.** `clean_glows.py` paints out what the cut left behind the front layer (halves of lantern glows, outlines of branches), which showed as the forest slid. Its list of spots is at the top of the file.
+7. **Finish.** Write the room's `layers.json` by hand, with the ledges traced on the painting, then build the room ([7.3](#73-the-room-builder)).
 
 There are also tools for checking the work: `overview_clean.py`, `closeups.py`, `fill_closeups.py` and `fill_holes.py` show what SAM 3 found and how the fills look. The exact options used for every room are recorded in `docs/visual_plan.md`, section 15. Each tool explains its own options at the top of its file.
 
@@ -677,6 +681,7 @@ The shaders are in `assets/shaders/`:
 | Shader | What it does |
 |---|---|
 | `vignette` | Darkens the screen's edges |
+| `fire_wall` | The flames of Kobo's arena |
 | `silhouette` | Draws a frame in one glowing colour (the dash trail) |
 | `water` | Shallow water over Rey's legs |
 | `room_background`, `room_background_add` | A room's back layers, shown only inside their band where two rooms join |
@@ -747,12 +752,12 @@ BPY -m unittest discover -s blender/tests
 
 | Area | Tests |
 |---|---|
-| Moving | `test_moves`, `test_double_jump`, `test_dash_dodge`, `test_ladders`, `test_player_fixes`, `test_rey_death`, `test_walk_map` |
+| Moving | `test_moves`, `test_double_jump`, `test_dash_dodge`, `test_jump_release`, `test_ladders`, `test_player_fixes`, `test_rey_death`, `test_walk_map` |
 | Combat | `test_parry`, `test_throwing_daggers`, `test_soldiers`, `test_bugs` |
-| Kobo | `test_kobo_fight`, `test_kobo_dodges`, `test_kobo_parry`, `test_kobo_reset`, `test_kobo_edges` |
+| Kobo | `test_kobo_fight`, `test_kobo_dodges`, `test_kobo_parry`, `test_kobo_reset`, `test_kobo_edges`, `test_fire_walls` |
 | Each room | `test_reys_home`, `test_village_lane`, `test_village_square`, `test_farmlands`, `test_farmlands_east`, `test_main_house`, `test_main_house_hall`, `test_vault`, `test_secret_room`, `test_storage_cellar`. Each one checks the room's layers, its floor line, that every ledge holds Rey, that its platforms can be reached, and its ways out. |
-| Joins and the camera | `test_room_borders`, `test_camera_walls`, `test_backgrounds`, `test_joins` |
-| Links between rooms | `test_doors`, `test_links`, `test_key_locks`, `test_vault_no_way_back` |
+| Joins and the camera | `test_room_borders`, `test_camera_walls`, `test_backgrounds`, `test_joins`, `test_smooth_motion`, `test_start_view` |
+| Links between rooms | `test_doors`, `test_door_presses`, `test_links`, `test_key_locks`, `test_vault_no_way_back` |
 | Look and HUD | `test_rey_look`, `test_motion`, `test_full_resolution`, `test_hud`, `test_pickups` |
 | Python tools (`blender/tests/`) | Reading the grids, the world layout, cutting characters, cutting the HUD, and the image helpers |
 
@@ -844,6 +849,7 @@ BPY indoor_layers.py PICTURE OUT --size W H --lift N --check CHECK_DIR
 
 ```bash
 BPY finish_joins.py
+BPY clean_glows.py
 ```
 
 **Tests:**

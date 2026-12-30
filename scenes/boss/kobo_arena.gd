@@ -4,8 +4,10 @@ extends Node2D
 ## a wall of fire from the burning village. Open, they let everything through and can't be seen.
 
 const WALL_SIZE: Vector2 = Vector2(60.0, 1600.0)
-const FIRE_SIZE: Vector2 = Vector2(180.0, 760.0)
-const FIRE_COLOR: Color = Color(1.0, 0.38, 0.12, 0.8)
+const FIRE_SHADER: Shader = preload("res://assets/shaders/fire_wall.gdshader")
+const FIRE_SIZE: Vector2 = Vector2(360.0, 760.0)   ## The view ends at the wall: its inner half shows.
+const SEEDS: float = 97.0   ## A wall's seed for its flames is under this.
+const EMBERS_WIDTH: float = 90.0
 const EMBER_COLOR: Color = Color(1.0, 0.6, 0.25)
 const EMBERS: int = 26
 const EMBER_LIFE: float = 1.6
@@ -63,14 +65,24 @@ func _add_wall(foot: Vector2) -> void:
 	shape.position.y = -WALL_SIZE.y / 2.0
 	body.add_child(shape)
 	_walls.append(shape)
-	body.add_child(_fire())
+	body.add_child(_fire(foot.x))
 	body.add_child(_embers())
 	add_child(body)
 
 
-## A tall glow of fire standing on the floor, brightest at its foot, fading up and to the sides.
-func _fire() -> Sprite2D:
-	return InkShapes.glow(FIRE_COLOR, Vector2(FIRE_SIZE.x, FIRE_SIZE.y * 2.0))
+## Flames standing on the floor (none below it), brightest at their foot, dying out up and to the sides.
+## The shader draws all of it. Each wall burns its own way, by where it stands (place_x).
+func _fire(place_x: float) -> ColorRect:
+	var flames: ShaderMaterial = ShaderMaterial.new()
+	flames.shader = FIRE_SHADER
+	flames.set_shader_parameter(&"size_px", FIRE_SIZE)
+	flames.set_shader_parameter(&"seed", fposmod(place_x, SEEDS))
+	var fire: ColorRect = ColorRect.new()
+	fire.size = FIRE_SIZE
+	fire.position = Vector2(-FIRE_SIZE.x / 2.0, -FIRE_SIZE.y)
+	fire.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fire.material = flames
+	return fire
 
 
 func _embers() -> CPUParticles2D:
@@ -78,7 +90,8 @@ func _embers() -> CPUParticles2D:
 	embers.amount = EMBERS
 	embers.lifetime = EMBER_LIFE
 	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Vector2(FIRE_SIZE.x / 4.0, 20.0)
+	embers.emission_rect_extents = Vector2(EMBERS_WIDTH / 2.0, 20.0)
+	embers.position.y = -20.0
 	embers.direction = Vector2.UP
 	embers.spread = 12.0
 	embers.gravity = Vector2.ZERO

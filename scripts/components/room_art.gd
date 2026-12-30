@@ -13,9 +13,11 @@ extends Node2D
 const TILE_SIZE: float = 48.0
 const EDGE_TOLERANCE: float = 2.0   ## px: a picture this close to the room's edge reaches it.
 const WHOLE_SHARE: float = 0.5      ## A background at least this share of the room's width is of all of it.
+const WHOLE_START: float = 48.0     ## ...starting this near its left edge (px): in a room narrower than
+									## the view, a slow layer starts a little inside it.
 const EDGE_PAD: float = 120.0   ## Pictures that reach the room's top or bottom carry on this far (px) past it...
-## ...and each background that spans the room (its picture starts at or left of the room's left
-## edge), a whole mirrored copy to each side: rooms side by side never show past their art.
+## ...and each background that spans the room (its picture starts at the room's left edge, or near it),
+## a whole mirrored copy to each side: rooms side by side never show past their art.
 const EDGE_UNDER_Z: int = -40   ## The layers that move with the gameplay (in front of Rey too) carry on past
 								## the top and bottom under every room's own art: a room above or below covers
 								## it with its own (drawn over it, the Main House Hall's floor showed across the
@@ -72,10 +74,10 @@ func set_background_bands(band: float, has_left: bool, has_right: bool, shares_l
 			settings[&"fade_out_from"] = right - width / 2.0
 			settings[&"fade_out_to"] = right + width / 2.0
 		for item: Node in layer.find_children("*", "CanvasItem", true, false):
-			var material: ShaderMaterial = _banded_material(item as CanvasItem)
+			var banded: ShaderMaterial = _banded_material(item as CanvasItem)
 			for setting: StringName in settings:
-				if material != null:
-					material.set_shader_parameter(setting, settings[setting])
+				if banded != null:
+					banded.set_shader_parameter(setting, settings[setting])
 
 
 ## The material that shows a drawn item within a band: its own if its shader has one (wind,
@@ -148,8 +150,8 @@ func _add_edges() -> void:
 		for picture: Sprite2D in pictures:
 			var copies: Array[Sprite2D] = [picture]
 			var width: float = picture.texture.get_size().x * picture.scale.x
-			var is_whole: bool = picture.position.x <= EDGE_TOLERANCE and width >= room_size.x * WHOLE_SHARE
-			var reaches: Array[bool] = [picture.position.x <= EDGE_TOLERANCE,   # (A background drawn for a
+			var is_whole: bool = picture.position.x <= WHOLE_START and width >= room_size.x * WHOLE_SHARE
+			var reaches: Array[bool] = [is_whole or picture.position.x <= EDGE_TOLERANCE,   # (A background drawn for a
 					is_whole or picture.position.x + width >= room_size.x - EDGE_TOLERANCE]   # slower scroll is narrower.)
 			for index: int in 2:   # A background is mirrored on past each room edge it reaches.
 				if layer.scroll_scale == Vector2.ONE or not reaches[index]:

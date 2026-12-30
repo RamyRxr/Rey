@@ -7,9 +7,11 @@ extends SceneTree
 ## godot --headless --path . --fixed-fps 60 --script res://tests/test_moves.gd
 ## [/codeblock]
 ## or all of them with tests/run_tests.sh. --fixed-fps 60 makes every frame 1/60 s however fast the
-## computer runs them, so the tests are quick and always play out the same.
+## computer runs them, so the tests are quick and always play out the same. The game's physics takes more
+## than one step in each: the tests count their time in frames of 1/60 s (frames()).
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+const FRAMES_PER_SECOND: float = 60.0   ## What the tests call a frame.
 const LOAD_WAIT_MS: int = 10000   ## At most this long (ms) waiting for rooms still loading, before quitting.
 const NUDGE: Vector2 = Vector2(0.0, 60.0)   ## Rey's speed when put somewhere: a pixel a frame, down.
 const ACTIONS: PackedStringArray = ["move_left", "move_right", "up", "down", "jump", "attack", "secondary",
@@ -67,8 +69,9 @@ func check(is_ok: bool, what: String) -> void:
 
 # --- Time and input ------------------------------------------------------------------------------
 
+## Waits for count frames of 1/60 s.
 func frames(count: int) -> void:
-	for _frame: int in count:
+	for _step: int in roundi(count * Engine.physics_ticks_per_second / FRAMES_PER_SECOND):
 		await physics_frame
 
 

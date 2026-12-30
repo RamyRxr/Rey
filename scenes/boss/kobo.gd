@@ -139,7 +139,7 @@ func _ready() -> void:
 	health.died.connect(_die)
 	_rey = get_tree().get_first_node_in_group(&"player") as Player
 	if _rey != null:
-		_rey.died.connect(_on_rey_died)
+		_rey.came_back.connect(_on_rey_came_back)
 	_arena = KoboArena.new()
 	add_child(_arena)
 	_arena.setup(_start.x + arena_from, _start.x + arena_to, _start.y)
@@ -251,8 +251,9 @@ func _drop_key() -> void:
 	defeated.emit()
 
 
-## Rey fell: the fight starts over, Kobo back where he waited, whole again.
-func _on_rey_died() -> void:
+## Rey fell, and comes back: the fight starts over, Kobo back where he waited, whole again. Not as Rey
+## dies: the screen is still fading out then, and he would be seen snapping back to his place.
+func _on_rey_came_back() -> void:
 	if phase == Phase.WAITING or phase == Phase.DEAD:
 		return
 	phase = Phase.WAITING
@@ -429,12 +430,12 @@ func _move_steps(move: StringName) -> Array[Step]:
 
 
 ## A wind-up (the warning), the blow, and a moment stuck after it.
-func _swing(name: StringName, area: Rect2, windup: float, shake: float) -> Array[Step]:
-	var blow: Step = Step.new(name, 0.22)
+func _swing(pose: StringName, area: Rect2, windup: float, shake: float) -> Array[Step]:
+	var blow: Step = Step.new(pose, 0.22)
 	blow.hit = area
 	if shake > 0.0:
 		blow.on_start = func() -> void: _shake(shake)
-	return [Step.new(StringName("%s_windup" % name), windup * PACE[phase]), blow, Step.new(name, 0.45)]
+	return [Step.new(StringName("%s_windup" % pose), windup * PACE[phase]), blow, Step.new(pose, 0.45)]
 
 
 ## He leans in, then charges across the courtyard, low (Rey jumps him), and skids to a stop:

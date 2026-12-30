@@ -28,7 +28,7 @@ func _ready() -> void:
 	add_child(_sprite)
 	_hitbox = HitboxComponent.hurting_rey(HIT_SIZE)
 	add_child(_hitbox)
-	_hitbox.hit_landed.connect(func(_hurtbox: HurtboxComponent) -> void: queue_free())
+	_hitbox.hit_landed.connect(func(_struck: HurtboxComponent) -> void: queue_free())
 	var health: HealthComponent = HealthComponent.new()
 	health.name = "Health"
 	health.max_health = 1

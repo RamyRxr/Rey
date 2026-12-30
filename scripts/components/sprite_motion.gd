@@ -71,8 +71,8 @@ func update(delta: float, velocity: Vector2, top_speed: float, is_grounded: bool
 		var breath: float = breath_depth * sin(TAU * _time / breath_seconds)
 		target += Vector2(-breath * 0.5, breath)
 	elif not is_grounded and is_leaning:
-		var stretch: float = minf(absf(velocity.y) * stretch_per_speed, most_stretch)
-		target += Vector2(-stretch * 0.6, stretch)
+		var taller: float = minf(absf(velocity.y) * stretch_per_speed, most_stretch)
+		target += Vector2(-taller * 0.6, taller)
 	var pull: Vector2 = (target - _shape) * stiffness - _shape_speed * damping
 	_shape_speed += pull * delta
 	_shape = (_shape + _shape_speed * delta).clampf(SHAPE_RANGE.x, SHAPE_RANGE.y)

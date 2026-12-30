@@ -42,7 +42,7 @@ func _recoils_mid_blow() -> void:
 	var health: int = rey.health.health
 	kobo.call("_run", kobo.call("_move_steps", &"smash"))
 	var windup: float = float((kobo.get("_step") as Object).get("seconds"))
-	await frames(ceili(windup * Engine.physics_ticks_per_second) - PARRY_EARLY)
+	await frames(ceili(windup * FRAMES_PER_SECOND) - PARRY_EARLY)
 	await tap("parry")
 	await frames(AFTER_PARRY)
 	check(rey.health.health == health and _pose() == &"hurt" and (kobo.get("_steps") as Array).is_empty(),

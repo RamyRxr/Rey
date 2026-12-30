@@ -2,6 +2,8 @@ class_name PlayerCamera
 extends Camera2D
 ## Follows Rey, looking a little ahead the way he runs, and up or down when he stands still holding
 ## up or down. Shakes on hits. Kept inside the room he is in (set_limits), looking and shaking too.
+## It moves on the physics steps, as he does (its process_callback too): moving every drawn frame, on a
+## screen faster than the steps it slid on without him, and he shook on the screen as he ran.
 
 @export var look_ahead: float = 120.0      ## How far ahead of him it looks when he runs (px).
 @export var look_vertical: float = 260.0   ## How far up or down it looks (px)...
@@ -12,7 +14,8 @@ extends Camera2D
 @export var limit_ease: float = 2.5        ## How fast its limits move to a new room's (share of the way per second).
 
 const RUNNING_SHARE: float = 0.5   ## Faster than this share of his run speed, he is running...
-const LEAN_KEEP: float = 0.98      ## ...and when he stops, the lean ahead fades by this much a frame.
+const LEAN_FADE: float = 2.4       ## ...and when he stops, the lean ahead fades this fast (per second).
+const SLOWEST_LIMIT: float = 120.0 ## Its limits move at least this fast (px/s), so they arrive.
 
 var _target: Vector2 = Vector2.ZERO
 var _held_vertical: float = 0.0
@@ -20,7 +23,7 @@ var _shake: float = 0.0
 var _goal: Rect2 = Rect2()  ## Where its limits are going (px).
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var player: Player = get_parent() as Player
 	if player == null:
 		return
@@ -78,7 +81,7 @@ func _between(centre: float, base: float, low: float, high: float) -> float:
 
 
 func _ease_limit(limit: int, goal: float, delta: float) -> int:
-	return roundi(move_toward(float(limit), goal, absf(goal - float(limit)) * limit_ease * delta + 1.0))
+	return roundi(move_toward(float(limit), goal, (absf(goal - float(limit)) * limit_ease + SLOWEST_LIMIT) * delta))
 
 
 ## A shake from 0 (none) to 1 (a hard hit).
@@ -88,7 +91,7 @@ func shake(strength: float) -> void:
 
 func _update_target(player: Player, delta: float) -> void:
 	var is_running: bool = absf(player.velocity.x) > player.run_speed * RUNNING_SHARE
-	_target.x = player.facing * look_ahead if is_running else _target.x * LEAN_KEEP
+	_target.x = player.facing * look_ahead if is_running else _target.x * exp(-LEAN_FADE * delta)
 	var vertical: float = Input.get_axis("up", "down")
 	var is_standing: bool = player.is_on_floor() and absf(player.velocity.x) < 1.0
 	_held_vertical = _held_vertical + delta if is_standing and not is_zero_approx(vertical) else 0.0

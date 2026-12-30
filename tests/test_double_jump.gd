@@ -96,10 +96,11 @@ func _pogo_gives_it_back() -> void:
 	Input.action_release("down")
 	for _frame: int in 10:
 		await frames(1)
-	await tap("jump")
-	await frames(1)
+	Input.action_press("jump")   # Held: letting go would cut it short.
+	await frames(3)
 	check(rey.velocity.y < -rey.jump_velocity * 0.8,
 			"a pogo gives his double jump back: double jump, pogo, jump again (%d px/s)" % rey.velocity.y)
+	Input.action_release("jump")
 	dummy.queue_free()
 	await _land()
 
@@ -115,9 +116,10 @@ func _ladder_keeps_it() -> void:
 	for _frame: int in 12:
 		await frames(1)
 		fastest_up = minf(fastest_up, rey.velocity.y)
-	await tap("jump")   # ...and he still has his double jump.
-	await frames(1)
+	Input.action_press("jump")   # ...and he still has his double jump.
+	await frames(3)
 	check(rey.velocity.y < -rey.jump_velocity * 0.8, "jumping off a ladder keeps his double jump (%d px/s)" % rey.velocity.y)
+	Input.action_release("jump")
 	await _land()
 
 

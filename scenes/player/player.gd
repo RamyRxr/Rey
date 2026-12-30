@@ -7,6 +7,7 @@ extends CharacterBody2D
 
 signal charge_changed(charge: int, maximum: int)
 signal died
+signal came_back   ## He is back on his feet at a save point (respawn), the screen still dark.
 
 const SAFE_GROUND_TIME: float = 0.2   ## Standing this long on the ground makes it the safe ground.
 const GAME_STATE: NodePath = ^"/root/GameState"   ## Looked up, not named, so headless tools load this.
@@ -16,6 +17,7 @@ const LADDER_REACH: Vector2 = MIDDLE   ## The point of him that must be on a lad
 const LADDER_TOP_MARGIN: float = 12.0   ## He stops climbing with his middle this far below a ladder's top (px).
 const FEEL_FLOOR: Vector2 = Vector2(0.0, 60.0)   ## Put somewhere by a door, he feels for a floor this fast (down).
 const STRIKE_SHAKE: float = 0.25       ## Camera shake when a strike lands...
+const DOOR_SHIELD: float = 0.3         ## Going through a door, nothing hurts him until this long (s) after it.
 const BLOCKED_RECOIL: float = 2.2       ## A blocked side strike pushes him back this many times as far.
 const HURT_SHAKE: float = 1.0          ## ...and when he is hurt.
 
@@ -77,6 +79,7 @@ var is_returning_from_hazard: bool = false
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
 var _is_jump_pending: bool = false
+var _can_cut_jump: bool = false   ## He is rising from a jump, which letting go cuts short (not a pogo).
 var _drop_timer: float = 0.0
 var _dash_cooldown_timer: float = 0.0
 var _has_air_dash: bool = true
@@ -132,6 +135,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
 	_drop_through()
+	_cut_jump()
 	states.physics_update(delta)
 	_fall_speed = velocity.y
 	_slip_round_corner(delta)
@@ -150,6 +154,17 @@ func set_camera_limits(limits: Rect2i, is_glide: bool = false) -> void:
 ## False while he is hurt or dying: doors and save points ignore him then.
 func can_use_doors() -> bool:
 	return not states.is_in(&"Hurt") and not states.is_in(&"Death") and not health.is_dead()
+
+
+## Standing where a door can take him: not in the air, nor striking (up and down also aim his strikes).
+func is_steady_for_door() -> bool:
+	return is_on_floor() and not states.is_in(&"Attack") and not Input.is_action_pressed("attack")
+
+
+## Held still while a door's fade takes him through it: nothing hurts him. It runs out with his own
+## physics, which is stopped until he is through.
+func shield_for_door() -> void:
+	_shield(DOOR_SHIELD)
 
 
 ## Called by WaterSurface: wading is slower.
@@ -196,6 +211,7 @@ func respawn(at: Vector2) -> void:
 	look.reset()
 	states.change(&"Idle")
 	camera.reset_smoothing()   # No glide from where he fell.
+	came_back.emit()
 
 
 # --- Movement, used by the states ----------------------------------------------------------------
@@ -245,11 +261,22 @@ func try_jump() -> bool:
 	return true
 
 
-## True once after try_jump(): the Jump state then gives him the jump's speed.
-func take_jump() -> bool:
-	var was_pending: bool = _is_jump_pending
+## Gives him the jump's speed, once after try_jump() (or jumping off a ladder).
+func start_pending_jump() -> void:
+	if not _is_jump_pending:
+		return
 	_is_jump_pending = false
-	return was_pending
+	_can_cut_jump = true
+	velocity.y = -jump_velocity
+
+
+## Letting go of jump as he rises cuts the jump short, whatever he does by then (striking, say): so it is
+## looked at here, every physics frame, and not in each state.
+func _cut_jump() -> void:
+	if not _can_cut_jump or velocity.y >= 0.0 or not Input.is_action_just_released("jump"):
+		return
+	_can_cut_jump = false
+	velocity.y *= jump_cut
 
 
 ## True (and a jump in the air is used up) if jump was pressed just now, or a moment ago, while he
@@ -260,6 +287,7 @@ func try_air_jump() -> bool:
 	_jump_buffer_timer = 0.0
 	_air_jumps_left -= 1
 	velocity.y = -jump_velocity
+	_can_cut_jump = true
 	look.air_jump()
 	return true
 
@@ -315,6 +343,7 @@ func wall_jump(away: float = 0.0) -> void:
 		away = wall_side()
 	velocity = Vector2(away * wall_jump_velocity.x, -wall_jump_velocity.y)
 	_jump_buffer_timer = 0.0   # This press is his wall jump, not a double jump too.
+	_can_cut_jump = true
 	face(away)
 	_wall_lock_timer = wall_jump_lock
 	look.kick_off_wall()
@@ -451,6 +480,7 @@ func strike_has_bounced() -> bool:
 
 func pogo() -> void:
 	velocity.y = -pogo_velocity
+	_can_cut_jump = false   # A bounce, not a jump: it goes its whole height.
 	refresh_air_moves()
 	_dash_cooldown_timer = 0.0
 	look.bounce()
@@ -577,6 +607,7 @@ func _get_hurt(push: float) -> void:
 	if states.is_in(&"Death"):
 		return
 	velocity = Vector2(push * hurt_knockback.x, -hurt_knockback.y)
+	_can_cut_jump = false   # No jump any more: he is thrown.
 	_invincible_timer = invincible_time
 	hurtbox.is_invincible = true
 	_combo_step = 0
@@ -591,6 +622,7 @@ func knock_back(push: Vector2) -> void:
 	if states.is_in(&"Death") or health.is_dead():
 		return
 	velocity = push
+	_can_cut_jump = false
 	states.change(&"Hurt")
 
 

@@ -4,12 +4,17 @@ extends "res://tests/game_test.gd"
 ## out, and glows still add light. Village Lane shows its own far forest: Rey's Home, painted anew
 ## at night, no longer lends it its own. The Main House ends the map: with no room to its right, its
 ## far forest shows whole up to its east edge, never fading out. (No room has a glow in a background
-## now: one is put in the Main House's far forest to check that it adds light.)
+## now: one is put in the Main House's far forest to check that it adds light.) And every background carries on
+## past its room's edges, mirrored: the Farmlands', a room narrower than the view, stopped at its left edge,
+## a straight line down the sky.
 
 const HOME: String = "reys_home"
 const LANE: String = "village_lane"
 const SQUARE: String = "village_square"
 const HOUSE: String = "main_house"
+const OUTDOORS: Array[String] = ["reys_home", "village_lane", "village_square", "farmlands", "farmlands_east",
+		"main_house"]
+const MIDDLE: float = 900.0
 const NEVER: float = 1.0e8   ## px: a fade set past this never happens.
 
 
@@ -44,6 +49,27 @@ func run() -> void:
 		art.call("set_background_bands", band, true, false)   # ...banded, as when the room is placed.
 	var banded: ShaderMaterial = glow.material as ShaderMaterial
 	check(banded != null and banded.shader.code.contains("blend_add"), "a glow in a background still adds light")
+	for key: String in OUTDOORS:
+		go(key, Vector2(MIDDLE, 900.0))
+		await frames(10)
+		var short: Array[String] = []
+		for layer: StringName in [&"Sky", &"Forest"]:
+			if not _spans_band(key, layer, band):
+				short.append(String(layer))
+		check(short.is_empty(), "%s's backgrounds carry on past both its edges, to blend with the next rooms' %s" % [key, short])
+
+
+## The layer's pictures (the painting and its mirrored copies) cover the room and half a band to each side.
+func _spans_band(key: String, layer: StringName, band: float) -> bool:
+	var rect: Rect2 = main.get("_layout")[key]["rect"]
+	var from: float = INF
+	var to: float = -INF
+	for node: Node in room(key).get_node("Art/" + String(layer)).get_children():
+		var picture: Sprite2D = node as Sprite2D
+		if picture != null:
+			from = minf(from, picture.global_position.x)
+			to = maxf(to, picture.global_position.x + picture.get_rect().size.x * picture.scale.x)
+	return from <= rect.position.x - band / 2.0 and to >= rect.end.x + band / 2.0
 
 
 ## The room's first picture in a background layer.

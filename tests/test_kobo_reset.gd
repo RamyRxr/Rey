@@ -17,7 +17,8 @@ func run() -> void:
 	if kobo == null:
 		return
 	kobo.health.take_damage(20)
-	rey.died.connect(_on_rey_died)   # After Kobo's own handler, so his has run.
+	rey.died.connect(_on_rey_died)
+	rey.came_back.connect(_on_rey_came_back)   # After Kobo's own handler, so his has run.
 	rey.health.take_damage(rey.health.health)
 	rey.call("_get_hurt", 1.0)       # As a blow would: hurt, then dying.
 	await frames(COMING_BACK)
@@ -31,6 +32,10 @@ func run() -> void:
 
 
 func _on_rey_died() -> void:
+	check(kobo.phase == Kobo.Phase.TWO, "as Rey dies, the screen still clear, Kobo doesn't snap back to his place")
+
+
+func _on_rey_came_back() -> void:
 	check(kobo.phase == Kobo.Phase.WAITING, "Rey's death ends the fight")
 	check(kobo.health.health == kobo.health.max_health, "Kobo is whole again (%d)" % kobo.health.health)
 	check(main.get("_arena") == Vector2.ZERO, "the arena is open again")
