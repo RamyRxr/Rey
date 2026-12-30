@@ -3,7 +3,7 @@
 Rey's health, in a row beside the charge circle, and his two throwing daggers under it.
 
 - **What it is:** One unit of health in 4 drawings (full, cracking, breaking, empty) and one throwing dagger in 2 (in his hand, thrown). The game repeats them: 5 health units and 2 daggers.
-- **Attach:** the finished `UI/01_charge_circle.png`, and `Characters/Rey/Movement poses.png` (for the Blue Dagger's shape).
+- **Attach:** the finished `UI/01_charge_circle.png`, and `art_sources/characters/Rey/Movement poses.png` (for the Blue Dagger's shape).
 - **Save as:** `UI/02_health_daggers.png`.
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 

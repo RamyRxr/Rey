@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** Smoother strikes: Rey's three-strike combo, each in 4 frames (wind-up, swing, slash, recover), to replace their 2 poses each on the combat sheet. In the game the wind-up only flashes (a strike hits 0.03 s after it starts), the slash holds, and the recover eases him back into his stance. Not made yet.
-- **Attach:** his combat sheet, `Characters/Rey/rey_poses_combat`, so the strikes keep their shapes.
-- **Save as:** `Characters/Rey/rey_strikes.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** his combat sheet, `art_sources/characters/Rey/rey_poses_combat`, so the strikes keep their shapes.
+- **Save as:** `art_sources/characters/Rey/rey_strikes.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

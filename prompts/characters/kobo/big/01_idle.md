@@ -3,8 +3,8 @@
 Kobo, the boss, commander of the army attacking the West Village.
 
 - **What it is:** His idle, where only his tabard, key and hook move: 3 poses in one row, drawn big so he stays sharp in the game. Make this one first: it sets his look and size for the other eleven, and it is tried in the game before you make them.
-- **Attach:** `Characters/Kobo/kobo_move.png` (his first sheet).
-- **Save as:** `Characters/Kobo/big/01_idle.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Kobo/kobo_move.png` (his first sheet).
+- **Save as:** `art_sources/characters/Kobo/big/01_idle.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

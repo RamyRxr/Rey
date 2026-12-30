@@ -3,8 +3,8 @@
 The farmer of the Farmlands, who stands by his barn (the grid's `F`) and gives Rey a small quest. A sturdy middle-aged man, worried for his farm while the soldiers and the bugs are about.
 
 - **What it is:** his look and 8 poses: standing and breathing, talking, pointing (where the trouble is), worried, waving, leaning on his pitchfork, and startled. Not made yet.
-- **Attach:** Rey's movement sheet (`Characters/Rey/Movement poses.png`), and start the prompt with: "Use the attached image only as a reference for the art style, the line work, the proportions and the colours. Draw a different person, as described below." If the villagers' sheet exists, attach it too, so he looks like one of them.
-- **Save as:** `Characters/farmer/farmer.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** Rey's movement sheet (`art_sources/characters/Rey/Movement poses.png`), and start the prompt with: "Use the attached image only as a reference for the art style, the line work, the proportions and the colours. Draw a different person, as described below." If the villagers' sheet exists, attach it too, so he looks like one of them.
+- **Save as:** `art_sources/characters/farmer/farmer.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

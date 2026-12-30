@@ -4,7 +4,7 @@ Kobo, the boss, commander of the army attacking the West Village.
 
 - **What it is:** The roar, the chained hook, hurt, stunned and death. Made: `blender/characters/kobo_hook.png`.
 - **Attach:** `kobo_move.png`.
-- **Save as:** `Characters/Kobo/kobo_hook.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/Kobo/kobo_hook.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

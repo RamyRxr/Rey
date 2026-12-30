@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** His idle in more drawings, so his cloak and hair move smoothly: 16 drawings over 2 pictures, where only the cloak and hair move, lifted by a breeze and falling back. Today his idle has 4 (the top row of `01_idle_heal.png`), so the cloak jumps from one to the next. This picture is drawings 1 to 8 (the breeze lifts the cloak); `14_idle_2.md` is drawings 9 to 16 (it falls back and settles). His heal and his look-up pose stay as they are.
-- **Attach:** the finished `Characters/Rey/new design/01_idle_heal.png` (his look, his stance and his size).
-- **Save as:** `Characters/Rey/new design/13_idle_1.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** the finished `art_sources/characters/Rey/new design/01_idle_heal.png` (his look, his stance and his size).
+- **Save as:** `art_sources/characters/Rey/new design/13_idle_1.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

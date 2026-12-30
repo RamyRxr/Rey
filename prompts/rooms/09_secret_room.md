@@ -2,7 +2,7 @@
 
 Behind the Vault's secret door: the pedestal with the map piece and the first Heart key, and the way out up the old well into the Main House courtyard. 40 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/secret_room.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/secret_room.png`, cut into moving layers.
 - **Attach as style references:** The Vault's and the hall's paintings.
 - **Settings:** 40:23, the biggest size your tool makes. Make several and keep the best.
 

@@ -9,6 +9,12 @@
 .DS_Store
 *.tmp
 
-# Blender build previews and scratch files
-/blender/build/
+# Python caches
 __pycache__/
+
+# Source pictures (characters, rooms, objects, HUD, references): kept on this computer, not in git
+/art_sources/
+
+# Room cutting: only the scripts go in git; the pictures, masks and layers they make stay here
+/tools/room_cutting/*
+!/tools/room_cutting/*.py

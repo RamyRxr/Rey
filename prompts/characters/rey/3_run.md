@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** A smoother run: one full cycle in 8 frames, to replace the 6 run poses of the movement sheet. Not made yet.
-- **Attach:** `Characters/Rey/Movement poses.png`.
-- **Save as:** `Characters/Rey/rey_run.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png`.
+- **Save as:** `art_sources/characters/Rey/rey_run.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

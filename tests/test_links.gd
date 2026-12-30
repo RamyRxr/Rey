@@ -2,8 +2,8 @@ extends "res://tests/game_test.gd"
 ## The ways between the rooms under the village: the vault's secret door both ways (with the secret
 ## room key); the secret room's way out, up the well's chain hand over hand and, at its top (only
 ## there), a press of up out onto the rim of the Main House's well, standing from his first frame;
-## and the storage cellar's ladder, at whose top a press of up takes him out of the square's open
-## trapdoor (no key needed), onto its floor.
+## and the storage cellar's ladder, at whose top a press of up takes him out of the square's
+## trapdoor, a closed hatch (no key needed), onto its floor.
 
 const VAULT: String = "vault"
 const SECRET: String = "secret_room"
@@ -86,7 +86,7 @@ func _door_rect(key: String, target: String) -> Rect2:
 	return Rect2()
 
 
-## Up the cellar's ladder, and up again at its top: out of the square's open trapdoor.
+## Up the cellar's ladder, and up again at its top: out of the square's trapdoor.
 func _ladder() -> void:
 	game.set("has_kobo_key", false)
 	go(CELLAR, LADDER_FOOT)
@@ -100,5 +100,5 @@ func _ladder() -> void:
 	await tap("up")
 	await frames(THROUGH)
 	check(current() == SQUARE and rey.is_on_floor() and absf(spot(SQUARE).y - SQUARE_FLOOR) < NEAR,
-			"without a key, up at its top takes him out of the square's open trapdoor, onto its floor (%s, %s)"
+			"without a key, up at its top takes him out of the square's trapdoor, onto its floor (%s, %s)"
 			% [current(), state()])

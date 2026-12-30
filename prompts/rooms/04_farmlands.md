@@ -2,7 +2,7 @@
 
 The farmer by his barn, a hayloft, wheat with a scarecrow, a pond with a jetty, an apple tree. A sword soldier, a crossbowman and 3 walker bugs. 60 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/farmlands.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/farmlands.png`, cut into moving layers.
 - **Attach as style references:** Village Square's and Rey's Home's paintings.
 - **Settings:** 60:23 (2880 x 1104 px), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).

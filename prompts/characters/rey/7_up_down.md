@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** Smoother up and down strikes: the strike straight up, and the strike straight down in the air with the bounce off what it hits, each in 4 frames, to replace their single poses (and the bounce) on the combat sheet. Not made yet.
-- **Attach:** his combat sheet, `Characters/Rey/rey_poses_combat`, so the strikes keep their shapes.
-- **Save as:** `Characters/Rey/rey_up_down.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** his combat sheet, `art_sources/characters/Rey/rey_poses_combat`, so the strikes keep their shapes.
+- **Save as:** `art_sources/characters/Rey/rey_up_down.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

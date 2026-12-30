@@ -4,7 +4,7 @@ Walker bug, the Elderwood's walker, a moss beetle from the bug nest.
 
 - **What it is:** Its look and 8 moving poses. Made: `blender/characters/bug_move.png`.
 - **Attach:** Nothing: this is the first sheet.
-- **Save as:** `Characters/bug/bug_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/bug/bug_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

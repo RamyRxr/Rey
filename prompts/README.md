@@ -9,7 +9,7 @@ The style is our own: hand-drawn dark fairytale art with bold ink outlines and f
 1. Open the file, attach what its **Attach** line says (that keeps the style the same from picture to picture), and paste the prompt.
 2. Make several and keep the best. If one part is wrong, ask the tool to fix only that part ("make the floor flat, keep everything else the same").
 3. Go through the file's **Before you keep it, check** list.
-4. Save it where the file says (characters in `Characters/<name>/`, the HUD and the pickups in `assets/`, rooms in `rooms/` as `room-<number>.png`). It is then cut and built into the game: characters as in `docs/visual_plan.md`, section 11.4, rooms as in section 15.
+4. Save it where the file says (characters in `art_sources/characters/<name>/`, the HUD and the pickups in `art_sources/hud/`, rooms in `art_sources/rooms/` as `room-<number>.png`). It is then cut and built into the game: characters as in `docs/visual_plan.md`, section 11.4, rooms as in section 15.
 
 Use the biggest size your tool makes: a small picture looks soft once it fills the screen. Check that your tool's terms allow commercial use.
 
@@ -20,8 +20,8 @@ Use the biggest size your tool makes: a small picture looks soft once it fills t
 | Rey, the hero | `rey/1_move.md`, `rey/2_combat.md` | Made |
 | Rey, all his moves | `rey/8_all_moves.md` (64 frames on one sheet) | Made, then replaced by the big poses below on 2026-12-06 |
 | Rey's single moves | `rey/3_run.md` (8-frame run), `rey/4_idle.md` (4-frame idle), `rey/5_jump.md` (8-frame jump), `rey/6_strikes.md` (the three strikes, 4 frames each), `rey/7_up_down.md` (the up and down strikes, 4 frames each) | **Not made**, and no longer needed: the big poses below replace them |
-| Rey, big poses | `rey/big/01_idle_heal.md` to `rey/big/11_strike_3.md`: all his moves in 11 pictures of 4 or 8 poses | Made (2026-12-06, in `Characters/Rey/new design/`): all his animations come from them. See below |
-| Rey, from behind and a smoother idle | `rey/big/12_climb_back.md` (climbing the ladder and the well's chain, seen from behind), `rey/big/13_idle_1.md` and `rey/big/14_idle_2.md` (his idle in 16 drawings, not 4) | **Made** (2026-12-07): `Characters/Rey/new design/12_climb_back.png`, `13_idle_1.png` and `14_idle_2.png`, in the game. See below |
+| Rey, big poses | `rey/big/01_idle_heal.md` to `rey/big/11_strike_3.md`: all his moves in 11 pictures of 4 or 8 poses | Made (2026-12-06, in `art_sources/characters/Rey/new design/`): all his animations come from them. See below |
+| Rey, from behind and a smoother idle | `rey/big/12_climb_back.md` (climbing the ladder and the well's chain, seen from behind), `rey/big/13_idle_1.md` and `rey/big/14_idle_2.md` (his idle in 16 drawings, not 4) | **Made** (2026-12-07): `art_sources/characters/Rey/new design/12_climb_back.png`, `13_idle_1.png` and `14_idle_2.png`, in the game. See below |
 | Kobo, the boss | `kobo/1_move.md`, `kobo/2_axe.md`, `kobo/3_hook.md` | Made. The 8-frame walk, `kobo/4_walk.md`: **not made**, and no longer needed: the big poses below replace it |
 | Kobo, big poses | `kobo/big/01_idle.md` to `kobo/big/12_death.md`: all his moves in 12 pictures of 2 or 3 poses | **Not made yet**: bigger and smoother than his first sheets. See below |
 | Sword soldier | `sword_soldier/1_move.md`, `sword_soldier/2_fight.md` | Made. The 8-frame walk, `sword_soldier/3_walk.md`: **not made yet** |
@@ -44,13 +44,13 @@ On the 64-frame sheet each pose is only 100 to 130 px tall, so in the game Rey i
 
 How to make them:
 
-1. Make `01_idle_heal.md` first and save it in `Characters/Rey/big/`. It gets cut and tried in the game, to check his look and size, before you make the rest.
+1. Make `01_idle_heal.md` first and save it in `art_sources/characters/Rey/big/`. It gets cut and tried in the game, to check his look and size, before you make the rest.
 2. Attach the finished `01_idle_heal.png` to the other ten (each file's **Attach** line says so), so Rey looks the same in all 11. Making them one after another in the same ChatGPT chat helps too.
 3. Keep clear background between the poses. Where a slash, a glow or the cloak crosses into the next pose, the cutter can't split the picture.
 
 Each file fixes what the 64-frame sheet got wrong: the idle only moves the cloak and hair, strike 2 hits in front of him, the down strike happens in the air, getting hit is a real flinch, the dagger stays in his hand, and there is no white outline round him.
 
-Three more came on 2026-12-07, saved with the others in `Characters/Rey/new design/`:
+Three more came on 2026-12-07, saved with the others in `art_sources/characters/Rey/new design/`:
 - `12_climb_back.md`: his climb seen from behind, on the storage cellar's ladder and on the chain of the secret room's well. It replaces the side-view climb in `04_climb_wall.png`.
 - `13_idle_1.md` and `14_idle_2.md`: his idle in 16 drawings instead of 4, so the cloak and hair move smoothly. Make the first, then attach it to the second: together they play as one loop, so they must match.
 
@@ -63,7 +63,7 @@ Kobo is about twice Rey's size in the game, so his poses are drawn bigger too: a
 
 How to make them:
 
-1. Make `01_idle.md` first and save it in `Characters/Kobo/big/`. It gets cut and tried in the game, to check his look and size, before you make the rest.
+1. Make `01_idle.md` first and save it in `art_sources/characters/Kobo/big/`. It gets cut and tried in the game, to check his look and size, before you make the rest.
 2. Attach the finished `01_idle.png` to the other eleven (each file's **Attach** line says so), so Kobo looks the same in all 12. The walk and the charge each take two pictures: attach the first half when you make the second.
 3. Keep clear background between the poses. Where the axe, the hook's chain or the tabard crosses into the next pose, the cutter can't split the picture.
 
@@ -75,9 +75,9 @@ His moves stay the ones the game plays today, with smoother loops: the idle has 
 | --- | --- | --- | --- |
 | 1 | `ui/01_charge_circle.md` | The circle that fills with the Blue Dagger's light as Rey hits and empties as he heals: empty, its light on its own, and full | Made: in the game since 2026-12-07 |
 | 2 | `ui/02_health_daggers.md` | One unit of health (full, cracking, breaking, empty) and one throwing dagger (in his hand, thrown) | Made: in the game since 2026-12-07 |
-| 3 | `ui/03_keys_map.md` | The map piece and the keys Rey has found, each on a round iron plate, for the top right of the screen, and the plate empty | **Made** (2026-12-07): saved as `assets/collected_objects.png`, in the game (the empty plate is not used) |
+| 3 | `ui/03_keys_map.md` | The map piece and the keys Rey has found, each on a round iron plate, for the top right of the screen, and the plate empty | **Made** (2026-12-07): saved as `art_sources/hud/collected_objects.png`, in the game (the empty plate is not used) |
 
-The HUD's pictures are saved in `assets/` (`01_charge_circle.png`, `02_health_daggers.png`, `collected_objects.png`), and `blender/build_hud.py` cuts them into the icons the HUD draws:
+The HUD's pictures are saved in `art_sources/hud/` (`01_charge_circle.png`, `02_health_daggers.png`, `collected_objects.png`), and `blender/build_hud.py` cuts them into the icons the HUD draws:
 
 - The circle's light is cut off at the charge's level, so it rises with each hit.
 - The lines that mark each heal stay drawn by the game, so the pictures leave them out.
@@ -88,11 +88,11 @@ The HUD's pictures are saved in `assets/` (`01_charge_circle.png`, `02_health_da
 
 | # | File | What it draws | In the game |
 | --- | --- | --- | --- |
-| 1 | `pickups/01_keys_map.md` | Kobo's key, the secret room key (at the top of the Village Lane's big tree), the first Heart key and the map piece, as they float in the rooms | **Made** (2026-12-07): saved as `assets/Keys_design.png`, in the game |
+| 1 | `pickups/01_keys_map.md` | Kobo's key, the secret room key (at the top of the Village Lane's big tree), the first Heart key and the map piece, as they float in the rooms | **Made** (2026-12-07): saved as `art_sources/hud/Keys_design.png`, in the game |
 
-Save it as `assets/Keys_design.png`. The game makes each one float, bob and glow where Rey finds it, so the picture has none of that. Make it before the HUD's `ui/03_keys_map.md`, which draws the same four as small icons.
+Save it as `art_sources/hud/Keys_design.png`. The game makes each one float, bob and glow where Rey finds it, so the picture has none of that. Make it before the HUD's `ui/03_keys_map.md`, which draws the same four as small icons.
 
-## Rooms (`rooms/`)
+## Rooms (`art_sources/rooms/`)
 
 | # | Room | Size (tiles) | Picture | Status |
 | --- | --- | --- | --- | --- |

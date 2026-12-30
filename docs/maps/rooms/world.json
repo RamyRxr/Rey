@@ -90,16 +90,6 @@
             56.0,
             304
           ]
-        },
-        {
-          "side": "bottom",
-          "from": 37,
-          "to": 40,
-          "target": "hidden_room",
-          "target_position": [
-            232.0,
-            64
-          ]
         }
       ],
       "doors": [

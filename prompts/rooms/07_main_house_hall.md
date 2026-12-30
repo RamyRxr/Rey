@@ -2,7 +2,7 @@
 
 Inside the Main House, the first room indoors. Rey comes in through the only door, on the left, down two steps. Shelves, a cupboard and a crate lead up to the gallery that runs along the hall; the table and the mantel lead to its other end. At the right end, stairs go down under the floor into a passage with a trapdoor (locked until Rey has Kobo's key) that drops into the Vault. 46 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/main_house_hall.png` (1774 x 887), cut into moving layers. This prompt describes that painting as it is now (repainted 2026-11-28, with the stairs down to the passage and trapdoor), so a remake fits the game as built.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/main_house_hall.png` (1774 x 887), cut into moving layers. This prompt describes that painting as it is now (repainted 2026-11-28, with the stairs down to the passage and trapdoor), so a remake fits the game as built.
 - **Attach as style references:** the hall's own painting (to keep it the same), and the Main House's painting.
 - **Settings:** 2:1, the biggest size your tool makes. Make several and keep the best.
 

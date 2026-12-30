@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** Rey climbing seen from behind, so you watch him go up: the storage cellar's ladder (top row) and the chain that holds the bucket in the secret room's old well (bottom row). 8 poses in 2 rows of 4, drawn big so he stays sharp in the game. They replace the side-view climb in `04_climb_wall.png`; its wall slide and wall kick stay.
-- **Attach:** the finished `Characters/Rey/new design/01_idle_heal.png` (his look and size) and `Characters/Rey/new design/04_climb_wall.png` (his climb, from the side).
-- **Save as:** `Characters/Rey/new design/12_climb_back.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** the finished `art_sources/characters/Rey/new design/01_idle_heal.png` (his look and size) and `art_sources/characters/Rey/new design/04_climb_wall.png` (his climb, from the side).
+- **Save as:** `art_sources/characters/Rey/new design/12_climb_back.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 How the game uses it: on the ladder or the chain, each row plays as he climbs, forwards going up and backwards going down, and holds still when he stops. At the top he presses up and climbs out. The grey ladder and chain are cut away; the game shows the room's own ladder and chain behind him.

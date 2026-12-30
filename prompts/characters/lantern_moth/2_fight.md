@@ -4,7 +4,7 @@ Lantern moth, the Elderwood's flyer.
 
 - **What it is:** The swoop's wind-up, the dive and sting, hurt, stunned and death. Made: `blender/characters/moth_fight.png`.
 - **Attach:** `moth_fly.png`.
-- **Save as:** `Characters/moth_fly/moth_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/moth_fly/moth_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

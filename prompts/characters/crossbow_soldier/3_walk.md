@@ -3,8 +3,8 @@
 Crossbow soldier, the village's ranged enemy.
 
 - **What it is:** A smoother walk: one walk cycle in 8 frames, to replace the 4 walk poses of his movement sheet. Not made yet.
-- **Attach:** `Characters/crossbow/crossbow_move.png`.
-- **Save as:** `Characters/crossbow/crossbow_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/crossbow/crossbow_move.png`.
+- **Save as:** `art_sources/characters/crossbow/crossbow_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

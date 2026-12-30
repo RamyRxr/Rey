@@ -18,7 +18,7 @@ const GRIDS_DIR: String = "res://docs/maps/rooms/"
 const SCENES_DIR: String = "res://scenes/rooms/"
 const TILESET_PATH: String = "res://assets/tiles/graybox_tileset.tres"
 const CONCEPTS_DIR: String = "res://assets/concepts/"
-## Painted layers rendered by blender/build_places.py, one folder per place, with a layers.json.
+## Painted layers cut by the scripts in tools/room_cutting/, one folder per room, with a layers.json.
 const ART_DIR: String = "res://assets/art/"
 const ART_MANIFEST: String = "layers.json"
 const BORROWED_LAYERS: PackedStringArray = ["forest"]   ## The far forest (and village) another room can lend.

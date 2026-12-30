@@ -2,7 +2,7 @@
 
 The forest begins: the path steps down to the east, with a hollow log, a thorn pit with a log bridge, and a huge tree to climb with a lore tablet near its top. 3 walker bugs and a lantern moth. 60 x 34 tiles, taller than one screen.
 
-- **Status:** painted. In the game: `blender/paintings/elderwood_edge.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/elderwood_edge.png`, cut into moving layers.
 - **Attach as style references:** Farmlands' and Rey's Home's paintings.
 - **Settings:** 16:9 (2880 x 1632 px or larger), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).

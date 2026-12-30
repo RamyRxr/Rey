@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** His 15 combat poses (three strikes, up and down strikes, the pogo bounce, healing, hurt, death). Made: `blender/characters/rey_combat.png`.
-- **Attach:** `rey_move.png` (in `Characters/Rey/`, `Movement poses.png`).
-- **Save as:** `Characters/Rey/rey_poses_combat.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `rey_move.png` (in `art_sources/characters/Rey/`, `Movement poses.png`).
+- **Save as:** `art_sources/characters/Rey/rey_poses_combat.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

@@ -2,7 +2,7 @@
 
 The save crystal, the hall with its locked trapdoor down to the Storage Cellar, the watchtower to climb, the windmill behind. 3 sword soldiers and 2 crossbowmen. 60 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/village_square.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/village_square.png`, cut into moving layers.
 - **Attach as style references:** Rey's Home's and Village Lane's paintings.
 - **Settings:** 60:23 (2880 x 1104 px), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).

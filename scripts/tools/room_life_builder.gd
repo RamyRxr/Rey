@@ -2,7 +2,7 @@ extends RefCounted
 ## Builds the moving parts of a room's art from the extras in its layers.json: swaying plants and
 ## turning sails (props), soft lights and light shafts, chimney smoke, motes, falling leaves and
 ## mist (emitters), water, animals and passing flocks. scripts/tools/room_builder.gd calls add_to()
-## for each room with art, after its layers. blender/rey_art/home_layers.py writes the extras.
+## for each room with art, after its layers. The extras are written into layers.json by hand.
 ##
 ## Positions in layers.json are tiles (y down) in each layer's own space.
 

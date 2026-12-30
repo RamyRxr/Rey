@@ -3,7 +3,7 @@
 The circle at the top left of the screen. It fills with the Blue Dagger's light each time Rey hits an enemy, and empties as he heals.
 
 - **What it is:** The circle in 3 drawings: empty, the light that fills it, and full. Make this one first: it sets the look of the whole HUD.
-- **Attach:** `Characters/Rey/Movement poses.png` (for the game's style and the Blue Dagger's colours).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png` (for the game's style and the Blue Dagger's colours).
 - **Save as:** `UI/01_charge_circle.png`.
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 

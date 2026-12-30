@@ -4,7 +4,7 @@ Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** Rey's look and his 18 movement poses (idle, run, jump, fall, land, dash, wall slide, wall kick, climb, look up). Made: `blender/characters/rey_move.png`.
 - **Attach:** Nothing: this is the first sheet.
-- **Save as:** `Characters/Rey/rey_poses_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/Rey/rey_poses_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

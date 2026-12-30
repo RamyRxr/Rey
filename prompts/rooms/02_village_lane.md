@@ -2,7 +2,7 @@
 
 The four villagers, three houses, a well, and the big tree to climb with a lore tablet on its lookout. 60 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/village_lane.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/village_lane.png`, cut into moving layers.
 - **Attach as style references:** Rey's Home's painting.
 - **Settings:** 60:23 (2880 x 1104 px), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).

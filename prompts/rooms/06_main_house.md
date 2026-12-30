@@ -2,8 +2,8 @@
 
 Kobo's fight in the courtyard, the whole house with its closed door (into the hall), and the path on east between great trees to the Elderwood Edge. 2 sword soldiers past the arena. 69 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/main_house.png`, cut into moving layers.
-- **Attach as style references:** the Main House's own painting (`blender/paintings/main_house.png`, so the house stays the same) and Farmlands' painting.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/main_house.png`, cut into moving layers.
+- **Attach as style references:** the Main House's own painting (`art_sources/rooms/dusk/main_house.png`, so the house stays the same) and Farmlands' painting.
 - **Settings:** 3:1 (2880 x 960 px or larger), the biggest size your tool makes. Make several and keep the best.
 
 ## 1. Main prompt

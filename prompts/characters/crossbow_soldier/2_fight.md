@@ -4,7 +4,7 @@ Crossbow soldier, the village's ranged enemy.
 
 - **What it is:** The shot, the reload (his opening), hurt and death, and his bolt alone in the last cell. Made: `blender/characters/crossbow_fight.png`.
 - **Attach:** `crossbow_move.png`.
-- **Save as:** `Characters/crossbow/crossbow_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/crossbow/crossbow_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

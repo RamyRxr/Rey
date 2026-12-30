@@ -3,8 +3,8 @@
 Kobo, the boss, commander of the army attacking the West Village.
 
 - **What it is:** The first half of his walk (the left foot's step): 3 poses in one row, drawn big so he stays sharp in the game.
-- **Attach:** `Characters/Kobo/kobo_move.png` (his first sheet) and the finished `Characters/Kobo/big/01_idle.png`.
-- **Save as:** `Characters/Kobo/big/02_walk_1.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Kobo/kobo_move.png` (his first sheet) and the finished `art_sources/characters/Kobo/big/01_idle.png`.
+- **Save as:** `art_sources/characters/Kobo/big/02_walk_1.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

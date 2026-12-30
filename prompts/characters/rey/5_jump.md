@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** A smoother jump: the whole jump in 8 frames, from pushing off to landing, to replace the 5 jump poses of the movement sheet (take-off, rising, top, falling, landing). In the game each frame shows at its part of the jump (rising fast, slowing at the top, falling faster), so it flows at any jump height. Not made yet.
-- **Attach:** `Characters/Rey/Movement poses.png`.
-- **Save as:** `Characters/Rey/rey_jump.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png`.
+- **Save as:** `art_sources/characters/Rey/rey_jump.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

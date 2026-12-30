@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** All of Rey's moves on one sheet of 8 rows of 8: the run and the jump (8 frames each), then two moves of 4 frames in each row (2 each for the wall slide and the wall kick). Made: most of his animations in the game come from it.
-- **Attach:** his first two sheets, `Characters/Rey/Movement poses.png` and `Characters/Rey/rey_poses_combat`, so he keeps his look.
-- **Save as:** `Characters/Rey/rey_full_poses.png`, and a copy as `blender/characters/rey_full.png`, which `blender/build_character.py` cuts into frames (see `docs/visual_plan.md`, section 11.4).
+- **Attach:** his first two sheets, `art_sources/characters/Rey/Movement poses.png` and `art_sources/characters/Rey/rey_poses_combat`, so he keeps his look.
+- **Save as:** `art_sources/characters/Rey/rey_full_poses.png`, and a copy as `blender/characters/rey_full.png`, which `blender/build_character.py` cuts into frames (see `docs/visual_plan.md`, section 11.4).
 - **Settings:** square and as big as your tool makes: 4096 x 4096 keeps each frame as sharp as the first sheets, 2048 x 2048 is softer but fine, 1024 x 1024 is too small. Use a tool that reads long prompts.
 
 ## Prompt

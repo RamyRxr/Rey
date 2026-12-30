@@ -2,8 +2,8 @@ shader_type canvas_item;
 #include "res://assets/shaders/room_band.gdshaderinc"
 // Moves parts of a painted layer: the picture is looked up a little to the side, as far as the
 // motion map says for that spot (red: sways in the wind, green: leaves rustle, blue: Rey pushes it
-// aside). Where the map is black the painting stands still. blender/rey_art/painted_motion.py
-// draws the maps and has the same wind.
+// aside). Where the map is black the painting stands still. The maps were drawn by
+// blender/rey_art/painted_motion.py, retired with the old room code (in git history up to dbc0d4f).
 
 global uniform vec2 player_position;
 

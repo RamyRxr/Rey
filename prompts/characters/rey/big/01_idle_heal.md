@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** His idle (only his cloak and hair move), his heal and his look-up pose: 8 poses in 2 rows of 4, drawn big so he stays sharp in the game. Make this one first: it sets his look and size for the other ten, and it is tried in the game before you make them.
-- **Attach:** `Characters/Rey/Movement poses.png` (the drawing you like).
-- **Save as:** `Characters/Rey/big/01_idle_heal.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png` (the drawing you like).
+- **Save as:** `art_sources/characters/Rey/big/01_idle_heal.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

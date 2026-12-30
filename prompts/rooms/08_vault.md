@@ -2,7 +2,7 @@
 
 The cellar under the Main House: Rey drops in through the hall's trapdoor (its ladder is broken, no way back up) and crosses to the secret door on the left. 40 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/vault.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/vault.png`, cut into moving layers.
 - **Attach as style references:** The hall's and the Main House's paintings.
 - **Settings:** 40:23, the biggest size your tool makes. Make several and keep the best.
 

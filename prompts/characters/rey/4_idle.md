@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** A smoother idle: one slow breath in 4 frames, played forward and back (1, 2, 3, 4, 3, 2), to replace the 2 idle poses of the movement sheet. Not made yet.
-- **Attach:** `Characters/Rey/Movement poses.png`.
-- **Save as:** `Characters/Rey/rey_idle.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png`.
+- **Save as:** `art_sources/characters/Rey/rey_idle.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

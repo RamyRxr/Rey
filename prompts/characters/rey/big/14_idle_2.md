@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** Drawings 9 to 16 of his smoother idle (see `13_idle_1.md`): the breeze fades, the cloak falls back, swings a little and settles, ready to start again from drawing 1. Make it after `13_idle_1.md`.
-- **Attach:** the finished `Characters/Rey/new design/01_idle_heal.png` (his look) and the finished `Characters/Rey/new design/13_idle_1.png` (the first half: his stance, his size and where the cloak is). Making it in the same ChatGPT chat as the first half helps too.
-- **Save as:** `Characters/Rey/new design/14_idle_2.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** the finished `art_sources/characters/Rey/new design/01_idle_heal.png` (his look) and the finished `art_sources/characters/Rey/new design/13_idle_1.png` (the first half: his stance, his size and where the cloak is). Making it in the same ChatGPT chat as the first half helps too.
+- **Save as:** `art_sources/characters/Rey/new design/14_idle_2.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

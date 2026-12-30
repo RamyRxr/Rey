@@ -4,7 +4,7 @@ Sword soldier, the village's walker enemy, a foot soldier of Kobo's army.
 
 - **What it is:** His slash with its wind-up, the shield block, hurt and death. Made: `blender/characters/soldier_fight.png`.
 - **Attach:** `soldier_move.png`.
-- **Save as:** `Characters/soldiers/soldier_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/soldiers/soldier_fight.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

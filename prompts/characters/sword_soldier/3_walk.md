@@ -3,8 +3,8 @@
 Sword soldier, the village's walker enemy, a foot soldier of Kobo's army.
 
 - **What it is:** A smoother march: one walk cycle in 8 frames, to replace the 4 walk poses of his movement sheet. Not made yet.
-- **Attach:** `Characters/soldiers/soldier_move.png`.
-- **Save as:** `Characters/soldiers/soldier_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/soldiers/soldier_move.png`.
+- **Save as:** `art_sources/characters/soldiers/soldier_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

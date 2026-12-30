@@ -3,7 +3,7 @@
 The cave under the roots where the Elderwood's bugs breed. Rey comes in high on the left from the hollow's cave mouth, climbs down root platforms to the cave floor, and destroys the nest: a huge pulsing pod hanging from the roots in the middle. With the nest gone, the web that seals the tunnel on the right falls, and the way to the Heart Gate opens. 60 x 34 tiles, taller than one screen.
 
 - **Status:** not painted yet. It was on the map as a gray box until 2026-11-28 and comes back after the gameplay work (`docs/GDD.md`, section 11). The layout below is a first plan; it can change when we build the room.
-- **Attach as style references:** the Vault's painting (`blender/paintings/vault.png`: an underground room with a soft back wall) and the Elderwood Hollow's (once it exists, else the Elderwood Edge's).
+- **Attach as style references:** the Vault's painting (`art_sources/rooms/dusk/vault.png`: an underground room with a soft back wall) and the Elderwood Hollow's (once it exists, else the Elderwood Edge's).
 - **Settings:** 16:9 (2880 x 1632 px or larger), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).
 

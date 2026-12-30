@@ -4,7 +4,7 @@ Kobo, the boss, commander of the army attacking the West Village.
 
 - **What it is:** Kobo's look and his 8 moving poses. He is twice Rey's height, so his poses come 8 to a sheet to stay sharp. Made: `blender/characters/kobo_move.png`.
 - **Attach:** Nothing: this is the first sheet.
-- **Save as:** `Characters/Kobo/kobo_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/Kobo/kobo_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

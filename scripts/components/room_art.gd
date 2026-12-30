@@ -3,7 +3,7 @@ extends Node2D
 ## A room's painted layers: one Parallax2D per layer, each with its image (and its glow image).
 ##
 ## scripts/tools/room_builder.gd adds this node to every room that has art in assets/art/<room>/,
-## rendered by blender/build_places.py. Each layer's image starts at the room's top-left when
+## cut from its painting by tools/room_cutting/. Each layer's image starts at the room's top-left when
 ## the camera's view does, wherever the room is placed in the world (alone in the game, or
 ## among the other rooms in the map explorer's demo world).
 ##

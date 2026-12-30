@@ -3,8 +3,8 @@
 The four people of the West Village who stand in Village Lane (the grid's `N`). They have known Rey since a villager found him by the river six years ago. The village is under attack, so they are worried and keep close to their houses; they talk to Rey as he passes. Four different people, so each reads at a glance: an old woman, the old man who is the village elder, a big woodcutter, and a young girl.
 
 - **What it is:** one sheet with all four, each in two poses: standing (row 1) and talking (row 2). Each villager stays in their own column. Not made yet.
-- **Attach:** Rey's movement sheet (`Characters/Rey/Movement poses.png`), and start the prompt with: "Use the attached image only as a reference for the art style, the line work, the proportions and the colours. Draw four different people, as described below."
-- **Save as:** `Characters/villagers/villagers.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** Rey's movement sheet (`art_sources/characters/Rey/Movement poses.png`), and start the prompt with: "Use the attached image only as a reference for the art style, the line work, the proportions and the colours. Draw four different people, as described below."
+- **Save as:** `art_sources/characters/villagers/villagers.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

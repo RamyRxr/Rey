@@ -3,8 +3,8 @@
 Kobo, the boss, commander of the army attacking the West Village.
 
 - **What it is:** A smoother walk: one heavy walk cycle in 8 frames, to replace the 4 walk poses of his movement sheet. Not made yet.
-- **Attach:** `Characters/Kobo/kobo_move.png`.
-- **Save as:** `Characters/Kobo/kobo_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Kobo/kobo_move.png`.
+- **Save as:** `art_sources/characters/Kobo/kobo_walk.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt

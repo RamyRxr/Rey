@@ -3,8 +3,8 @@
 The four things Rey picks up in the village, as they float in the rooms.
 
 - **What it is:** 4 drawings in 2 rows of 2: Kobo's key, the secret room key, the first Heart key and the West Village's map piece. Make this one before `ui/03_keys_map.md`: the icons at the top right of the screen copy these four.
-- **Attach:** `rooms/room-9-night.png` (the secret room: its floating teal key and rolled map are the Heart key and the map piece to redraw), `Characters/Kobo/kobo_move.png` (Kobo: his iron, his red cracks and his emblem) and `Characters/Rey/new design/01_idle_heal.png` (the game's ink and colours).
-- **Save as:** `assets/Keys_design.png`, next to the HUD's pictures.
+- **Attach:** `art_sources/rooms/room-9-night.png` (the secret room: its floating teal key and rolled map are the Heart key and the map piece to redraw), `art_sources/characters/Kobo/kobo_move.png` (Kobo: his iron, his red cracks and his emblem) and `art_sources/characters/Rey/new design/01_idle_heal.png` (the game's ink and colours).
+- **Save as:** `art_sources/hud/Keys_design.png`, next to the HUD's pictures.
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 How the game uses it: each one floats where Rey finds it, bobbing slowly in its own glow, and he takes it by touching it. Its icon then appears at the top right of the screen.

@@ -2,7 +2,7 @@
 
 Rey's start: the river with a jetty and an old boat, his hut, his garden, a swing, and the big tree to climb. 60 x 23 tiles. Leads east to Village Lane.
 
-- **Status:** painted. In the game: `blender/paintings/reys_home.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/reys_home.png`, cut into moving layers.
 - **Attach as style references:** Nothing: this was the first painting, the one that set the style.
 - **Settings:** 60:23 (2880 x 1104 px), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).

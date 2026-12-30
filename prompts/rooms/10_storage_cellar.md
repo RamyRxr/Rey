@@ -2,7 +2,7 @@
 
 Under the Village Square's hall, through its locked trapdoor: the village's stores, a ladder back up, shelves and barrels up to a loft. 40 x 23 tiles.
 
-- **Status:** painted. In the game: `blender/paintings/hidden_room.png`, cut into moving layers.
+- **Status:** painted. In the game: `art_sources/rooms/dusk/hidden_room.png`, cut into moving layers.
 - **Attach as style references:** The hall's and the Vault's paintings.
 - **Settings:** 40:23, the biggest size your tool makes. Make several and keep the best.
 

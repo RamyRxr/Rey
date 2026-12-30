@@ -3,8 +3,8 @@
 Rey, the hero, 18, with the Blue Dagger.
 
 - **What it is:** His death: 4 poses in 2 rows of 2, drawn big so he stays sharp in the game.
-- **Attach:** `Characters/Rey/Movement poses.png` (the drawing you like) and the finished `Characters/Rey/big/01_idle_heal.png`.
-- **Save as:** `Characters/Rey/big/07_death.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
+- **Attach:** `art_sources/characters/Rey/Movement poses.png` (the drawing you like) and the finished `art_sources/characters/Rey/big/01_idle_heal.png`.
+- **Save as:** `art_sources/characters/Rey/big/07_death.png`. It is copied into `blender/characters/` when it is cut into frames (`docs/visual_plan.md`, section 11.4).
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 ## Prompt

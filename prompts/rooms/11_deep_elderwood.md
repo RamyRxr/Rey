@@ -3,7 +3,7 @@
 The forest past the Elderwood Edge, deeper and older. Rey comes in on the left at the Edge's lowest path, wades a dark hollow, and either keeps to the ground or climbs a giant tree's roots to a high branch walkway. Bugs live here, and a faint pink glow far to the east hints at their nest. 60 x 34 tiles, taller than one screen.
 
 - **Status:** not painted yet. It was on the map as a gray box until 2026-11-28 and comes back after the gameplay work (`docs/GDD.md`, section 11). The layout below is a first plan; it can change when we build the room.
-- **Attach as style references:** the Elderwood Edge's painting (`blender/paintings/elderwood_edge.png`) and Rey's Home's.
+- **Attach as style references:** the Elderwood Edge's painting (`art_sources/rooms/dusk/elderwood_edge.png`) and Rey's Home's.
 - **Settings:** 16:9 (2880 x 1632 px or larger), the biggest size your tool makes. Make several and keep the best.
 - **Tools:** the main prompt suits ChatGPT, Gemini, Flux and similar; the short version suits Midjourney (`--ar` is Midjourney's setting: remove it elsewhere).
 

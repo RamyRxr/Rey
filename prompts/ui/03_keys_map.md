@@ -4,8 +4,8 @@ What Rey has found, in a row at the top right of the screen.
 
 - **What it is:** 5 drawings: a round iron plate with the map piece on it, then Kobo's key, the secret room key and the first Heart key, and the plate on its own (empty).
 - **Before you make it:** make `pickups/01_keys_map.md` first. These icons are the same four things, drawn small.
-- **Attach:** the finished `assets/Keys_design.png` (the four things), and `assets/01_charge_circle.png` and `assets/02_health_daggers.png` (the HUD's iron and brass).
-- **Save as:** `assets/collected_objects.png`, next to the first two HUD pictures.
+- **Attach:** the finished `art_sources/hud/Keys_design.png` (the four things), and `art_sources/hud/01_charge_circle.png` and `art_sources/hud/02_health_daggers.png` (the HUD's iron and brass).
+- **Save as:** `art_sources/hud/collected_objects.png`, next to the first two HUD pictures.
 - **Settings:** landscape, 1536 x 1024 (the wide size in ChatGPT).
 
 How the game uses it: when Rey picks one of them up, its plate appears at the top right of the screen with a short glow, in the order he found them. The empty plate is there in case the row should also show the places of things still to find.
@@ -31,6 +31,6 @@ The plate is identical in all five frames: the same shape and size, in the same 
 
 - There is 1 row of 5, each plate inside its own fifth with background all round it.
 - The plate is the same in all five: flick between them, and only the item on it changes.
-- The four items look like the ones in `assets/Keys_design.png`.
+- The four items look like the ones in `art_sources/hud/Keys_design.png`.
 - Nothing glows or sparkles out onto the grey background, and there is no white outline.
 - Zoom out until a plate is about a fingernail wide, its size in the game: you can still tell the four apart.

@@ -4,7 +4,7 @@ Sword soldier, the village's walker enemy, a foot soldier of Kobo's army.
 
 - **What it is:** His look and 8 moving poses. Made: `blender/characters/soldier_move.png`.
 - **Attach:** Optional: `kobo_move.png`, for the army's colours.
-- **Save as:** `Characters/soldiers/soldier_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
+- **Save as:** `art_sources/characters/soldiers/soldier_move.png`, then cut it into frames (`blender/build_character.py`, see `docs/visual_plan.md`, section 11.4).
 - **Settings:** the biggest image your tool makes (1536 x 1024 or larger). A plain pale grey background is fine: it gets removed.
 
 ## Prompt
