@@ -25,6 +25,7 @@ var _failures: int = 0
 
 
 func _initialize() -> void:
+	GameScreens.has_start = has_start_screen()
 	change_scene_to_file(MAIN_SCENE)
 	_start.call_deferred()
 
@@ -36,6 +37,11 @@ func run() -> void:
 
 ## True for a test about enemies; the others play with none, so none gets in their way.
 func has_enemies() -> bool:
+	return false
+
+
+## True for a test about the start screen; the others begin in the game at once.
+func has_start_screen() -> bool:
 	return false
 
 
@@ -85,6 +91,59 @@ func tap(action: String, held: int = 2) -> void:
 func release_all() -> void:
 	for action: String in ACTIONS:
 		Input.action_release(action)
+
+
+## Presses a key and lets it go, as a player does. (tap() only presses an action: the menus' buttons
+## don't feel that.) key is where it is on a QWERTY keyboard.
+func press_key(key: Key) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	await _press(event)
+
+
+## Presses a gamepad's button and lets it go.
+func press_pad(button: JoyButton) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	await _press(event)
+
+
+## It waits in drawn frames: they go on while the game is stopped, and through a hit's freeze.
+func _press(event: InputEvent) -> void:
+	for is_pressed: bool in [true, false]:
+		event.set("pressed", is_pressed)
+		Input.parse_input_event(event.duplicate() as InputEvent)
+		await process_frame
+		await process_frame
+
+
+# --- Screens -------------------------------------------------------------------------------------
+
+## The start screen, pause menu or end screen that shows now, or null.
+func screen() -> MenuScreen:
+	return (main.get("_screens") as GameScreens).shown()
+
+
+## Which screen shows, by its scene in scenes/ui/ ("start_screen", "pause_menu" or "end_screen"), or "" in
+## the game.
+func screen_name() -> String:
+	return screen().scene_file_path.get_file().get_basename() if screen() != null else ""
+
+
+## The choice picked out on it.
+func picked() -> String:
+	var button: Control = root.gui_get_focus_owner()
+	return str(button.name) if button != null else ""
+
+
+## Waits until the game has started over, and takes its new scene and Rey.
+func wait_for_new_game() -> void:
+	var old: Node = main
+	while current_scene == null or current_scene == old or _find_rey() == null:
+		await process_frame
+	main = current_scene
+	rey = _find_rey()
 
 
 # --- Rooms and Rey -------------------------------------------------------------------------------

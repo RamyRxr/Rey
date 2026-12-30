@@ -210,7 +210,8 @@ func _pick(state: StringName) -> StringName:
 		&"Idle":
 			if _since_landing < LAND_SECONDS:
 				return &"land"
-			return &"look_up" if Input.is_action_pressed("up") else &"idle"
+			var is_looking_up: bool = Input.is_action_pressed("up") and _player.is_physics_processing()   # Not while he is held.
+			return &"look_up" if is_looking_up else &"idle"
 		&"Run":
 			return &"run"
 		&"Jump":

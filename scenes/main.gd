@@ -8,7 +8,8 @@ extends Node2D
 ## he may come out holding a ladder). Every scene that shows rooms needs their glow
 ## (RoomArt.make_glow()); a vignette darkens the screen's edges in the rooms that aren't cut from a
 ## painting. Rey comes back at the last save point he touched (or his start) when he dies; touching
-## a save point heals him.
+## a save point heals him. The start screen, the pause menu and the end screen lie over all this
+## (scenes/ui/game_screens.gd).
 ##
 ## scripts/tools/room_builder.gd writes the world's layout (LAYOUT) from docs/maps/rooms/world.json.
 
@@ -38,6 +39,7 @@ var _rooms: Dictionary = {}    ## Room key -> the room's node, for the rooms tha
 var _loading: Dictionary = {}  ## Room key -> scene path, for the rooms loading in the background.
 var _current: String = ""
 var _player: Player
+var _screens: GameScreens
 var _vignette: ColorRect
 var _door_fade: ColorRect
 var _is_at_door: bool = false  ## True while Rey goes through a door.
@@ -62,6 +64,16 @@ func _ready() -> void:
 	if start != null:
 		_player.global_position = _start_position(start)   # In place first: the camera starts on him.
 	_enter(START_ROOM, false)
+	_screens = GameScreens.make(_player, hud)
+	add_child(_screens)   # The start screen opens over Rey's home.
+
+
+## Quitting, or starting over: the rooms still loading are finished first, as a load cut short is an
+## error, and one nobody takes stays in memory.
+func _exit_tree() -> void:
+	for path: String in _loading.values():
+		ResourceLoader.load_threaded_get(path)
+	_loading = {}
 
 
 func _process(_delta: float) -> void:

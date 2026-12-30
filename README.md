@@ -2,11 +2,11 @@
 
 A 2D metroidvania demo made with Godot 4.7. It has painted night rooms, fast dagger combat and a three-phase boss.
 
-![Rey in the Village Square at night, beside the save crystal](docs/screenshots/village_square.jpg)
+![The start screen: the title and the controls over Rey's home at night](docs/screenshots/start_screen.jpg)
 
 Rey is eighteen. Six years ago a villager found him in a boat on the river. He had no memory, only a blue dagger and a key round his neck. Tonight the army of Kobo, a giant in armour, attacks the West Village to take that dagger. Rey fights through the village, beats Kobo and finds the secret room under his house.
 
-> **Status: work in progress.** The first part of the demo can be played from start to end. It has ten rooms, four kinds of enemy, the fight with Kobo and the way to the secret room. The menus, the map screen, saving to disk and sound are not built yet (see [What's next](#whats-next)).
+> **Status: work in progress.** The first part of the demo can be played from start to end. It has ten rooms, four kinds of enemy, the fight with Kobo and the way to the secret room. The map screen, saving to disk and sound are not built yet (see [What's next](#whats-next)).
 
 ## Screenshots
 
@@ -16,6 +16,8 @@ Rey is eighteen. Six years ago a villager found him in a boat on the river. He h
 | **Rey's Home**, where the game starts | **The Village Lane**: the secret key floats at the top of the big tree |
 | ![The Main House Hall, lit by its fire and candles](docs/screenshots/main_house_hall.jpg) | ![Rey facing Kobo in front of the Main House](docs/screenshots/kobo_fight.jpg) |
 | **The Main House Hall**, above the vault | **Kobo**, inside his wall of fire |
+| ![Rey in the Village Square at night, beside the save crystal](docs/screenshots/village_square.jpg) | |
+| **The Village Square**, with its save crystal | |
 
 ## Features
 
@@ -31,7 +33,8 @@ Rey is eighteen. Six years ago a villager found him in a boat on the river. He h
   - a lantern moth that dives at Rey.
 - **Kobo, a boss with three phases.** He fights with an axe, a chained hook, a charge, and a leap that sends out shockwaves.
 - **Keys, locks and a secret room.** The HUD is made of pictures: a charge vessel, five health gems, the two daggers, and the items Rey has found.
-- **44 automated tests** play the real game with no window and check what happens.
+- **A start screen, a pause menu and an end screen**, for keyboard, gamepad and mouse. The controls they list are read from the game's own settings.
+- **47 automated tests** play the real game with no window and check what happens.
 
 ## Controls
 
@@ -47,8 +50,10 @@ Rey is eighteen. Six years ago a villager found him in a boat on the river. He h
 | Dash | L or Shift | B or right trigger |
 | Heal (hold while standing still) | Q | Left shoulder |
 | Go through a door (down on the Square's trapdoor) | W / ↑, or E | Up, or right shoulder |
+| Pause | Esc | Start |
+| In a menu: pick, then choose | W / S or ↑ / ↓, then Enter or Space (or the mouse) | Left stick or D-pad, then A |
 
-The gamepad buttons use Xbox names (A is the bottom button). The game starts full screen and has no menu yet. To quit, press Cmd+Q on macOS or Alt+F4 on Windows.
+The gamepad buttons use Xbox names (A is the bottom button). The game starts full screen. To quit, press Esc and choose **Quit**.
 
 ## Running the game
 
@@ -82,7 +87,7 @@ godot --path . -- --wall-jump
 
 ## Tests
 
-Run all 44 game tests:
+Run all 47 game tests:
 
 ```bash
 tests/run_tests.sh
@@ -138,7 +143,7 @@ flowchart LR
 
 - **Design first.** `docs/GDD.md` holds the design and its numbers. `docs/story_bible.md` holds the world and the story.
 - **Rooms are written as text.** Each room is a grid of characters in `docs/maps/rooms/`, such as `#` for ground, `=` for a thin platform and `R` for Rey's start. `world.json` places every room on one world map. A Godot script, `room_builder.gd`, turns the grids into scenes.
-- **Pictures come from prompts.** Every painting, pose sheet and HUD piece was made with an AI image generator, from the prompts in `prompts/`.
+- **Pictures come from prompts.** Every painting, pose sheet and HUD piece was made with an AI image generator, from the prompts in `prompts/`. The title is the exception: a Python script draws it.
 - **Paintings become layers.** SAM 3, an AI model that finds objects in a picture, runs on the computer itself. It and a set of Python tools cut each painting into three layers: the sky, the far forest and the room itself. The tools also paint in what those layers hid.
 - **Pose sheets become frames.** Python tools cut each character's pose sheets into frames, all lined up on the feet. Godot plays the frames and adds springy motion between them.
 
@@ -154,7 +159,7 @@ The [full explanation](full_explanation.md) covers every system, tool and comman
 
 ## What's next
 
-- A main menu, a pause menu and the map screen
+- The map screen, and a settings screen
 - Saving to disk (for now, progress is lost when the game closes), music and sound
 - The Elderwood rooms, the Heart door and the high jump and wall jump that end the demo
 - The villagers, the farmer and the lore tablet (their spots are marked)

@@ -43,6 +43,7 @@ func _initialize() -> void:
 	if packed == null:
 		_fail("Could not load the scene %s" % scene_path)
 		return
+	GameScreens.has_start = false   # The game itself, not its start screen.
 	root.add_child(packed.instantiate())
 
 

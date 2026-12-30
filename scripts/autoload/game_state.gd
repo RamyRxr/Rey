@@ -26,6 +26,18 @@ func _ready() -> void:
 	has_wall_jump = OS.get_cmdline_user_args().has(WALL_JUMP_ARGUMENT)
 
 
+## A new game: every variable above goes back to how a fresh one starts, so nothing Rey found, opened
+## or beat is kept.
+func start_over() -> void:
+	var fresh: Node = (get_script() as GDScript).new() as Node
+	for property: Dictionary in (get_script() as GDScript).get_script_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			set(property["name"], fresh.get(property["name"]))
+	fresh.free()
+	has_wall_jump = OS.get_cmdline_user_args().has(WALL_JUMP_ARGUMENT)
+	items_changed.emit()
+
+
 ## Rey picks up an item (its flag, one of Pickup.FLAGS): the flag goes on, and the HUD shows it.
 func find_item(flag: String) -> void:
 	if found_items.has(flag):

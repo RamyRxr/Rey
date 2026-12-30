@@ -4,7 +4,7 @@ The source of truth for design and numbers. If code and this file disagree, this
 
 The story, lore and characters live in [story_bible.md](story_bible.md). This file only repeats the parts of the story that the design depends on.
 
-**Status (7 December 2026):** the West Village part of the demo is playable from start to end: its 10 rooms, Rey's moves and combat, the four enemies, Kobo's fight, the keys and the secret room, the save crystal and the HUD. Still to come: the Elderwood rooms and the Heart door that end the demo, the main menu, the map screen, saving to disk (the save crystal already heals Rey and sets where he respawns in a session), music and sound, the villagers, farmer and lore tablet, and the night rooms' moving extras (wind, smoke, water and animals). Section 5 marks what is built.
+**Status (30 December 2026):** the West Village part of the demo is playable from start to end: its 10 rooms, Rey's moves and combat, the four enemies, Kobo's fight, the keys and the secret room, the save crystal, the HUD, and the start, pause and end screens. Still to come: the Elderwood rooms and the Heart door that end the demo, the map screen, saving to disk (the save crystal already heals Rey and sets where he respawns in a session), music and sound, the villagers, farmer and lore tablet, and the night rooms' moving extras (wind, smoke, water and animals). Section 5 marks what is built.
 
 ## 1. Working title
 
@@ -72,8 +72,8 @@ The demo is Act 1 of the story: Rey frees the West Village from the uncle's army
 | Enemies | 4 enemies in 3 roles: walker, flyer, ranged. In the village, the uncle's soldiers: the walker is a sword soldier and the ranged enemy a crossbow soldier. In the forest, bugs: the flyer is a lantern moth, and a walker bug (a moss beetle) joins them. Details in section 8, Enemies | Yes: all four |
 | Boss | Kobo, the commander of the army attacking the village, with 3 phases | Yes |
 | Story | Rey fights the soldiers through the village and defeats Kobo in front of the main house. Below the house he finds the map piece and the first key, then crosses the Elderwood, destroys the bug nest and reaches the Heart door. Lore tablets hint at the Blade and the two daggers | Up to the secret room; the Elderwood part and the lore tablets are to come |
-| UI | HUD, main menu and map screen (see section 10) | The HUD; the main menu and the map screen are to come |
-| Ending | Rey puts the first key in the door to the Heart of the Forest and gains the high jump. The demo ends there | Not yet |
+| UI | HUD, start screen (the main menu), pause menu, end screen and map screen (see section 10) | All but the map screen |
+| Ending | Rey puts the first key in the door to the Heart of the Forest and gains the high jump. The demo ends there | Not yet. For now the end screen comes when Rey takes that key, in the Secret Room |
 
 **Not in the demo:** anything that isn't in this table. That includes the other three villages, the abilities of the other Heart keys (such as breaking metal doors, or dagger armor), the Red Dagger, the Blade of Space, the Blade of Chaos, and any fight with the uncle or the entity. New ideas wait until the demo is finished. (The dash, the double jump, the parry and the thrown daggers were added to the demo to make the fights, Kobo's above all, more fluid.)
 
@@ -184,13 +184,31 @@ Four enemies, animated frame by frame from their pose sheets (`prompts/character
 
 - **Kobo's key:** how did Kobo get the key to the vault? (Its look, and the secret room key's, are drawn.)
 - **Lore tablets:** how many there are, and their texts.
-- **Intro and ending text:** the demo starts in the middle of the attack, so the intro needs a new idea.
+- **Intro and ending text:** the demo starts in the middle of the attack, so the intro needs a new idea. The end screen has two lines for now: Kobo is beaten and Rey holds the first Heart key, and the way to the Heart of the Forest is still ahead.
 - **The Heart keys:** the first one is drawn; still open: the other three, and how the door shows how many it holds.
 - **The later abilities:** the second Heart key lets Rey break metal doors; the third's and the fourth's are still open.
 - **The bugs:** why they swarm the Elderwood, and how the nest is destroyed.
 - **Music and sound:** still to be decided.
 
-## 10. Map screen
+## 10. Menus and map screen
+
+### Start screen, pause menu and end screen
+
+All three lie over the game, with their words on the left and the game showing on the right. A small dagger points at the picked choice.
+
+| Screen | When it comes | Choices |
+| --- | --- | --- |
+| Start screen | The game opens on it, from black: the title and the controls over Rey's Home, where Rey stands and waits | Play, Quit |
+| Pause menu | Esc, or Start on a gamepad. Everything stops. It lists the controls, and says that the demo doesn't save yet | Continue, Back to the start, Quit |
+| End screen | 2.5 s after Rey takes the first Heart key, once a game. It moves to the Heart door when that is built | Keep exploring, Back to the start, Quit |
+
+- **Keyboard:** the arrow keys or W and S pick, Enter or Space chooses. **Gamepad:** the stick or the D-pad picks, A chooses. **Mouse:** moving over a choice picks it, a click chooses it.
+- **Esc** (or Start) also closes the pause menu and the end screen.
+- **Back to the start** fades to black and begins a new game: what Rey found, opened and beat is forgotten.
+- **The end screen** waits 1 s before it picks out a choice or can be closed, so a jump or a pause pressed as it opens doesn't close it unread.
+- **The title:** REY in ivory letters, cut like the HUD's gems, with the Blue Dagger as the tail of the Y. Code draws it (`blender/build_title.py`).
+
+### Map screen
 
 *Not built yet.* Pressing **Tab** opens a full-screen map, in the style of Ori and the Will of the Wisps.
 

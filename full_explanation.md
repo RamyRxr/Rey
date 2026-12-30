@@ -139,7 +139,7 @@ Rey/
 │   ├── boss/            Kobo, his arena, hook, shockwave and key
 │   ├── life/            ambient animals: bird, flock, frog, butterfly
 │   ├── rooms/           the ten room scenes (built by a script), demo_world.tscn, world_layout.json
-│   ├── ui/              the HUD
+│   ├── ui/              the HUD, and the start, pause and end screens with their look
 │   └── tools/           the map explorer, a tool for looking over the whole map
 ├── scripts/
 │   ├── autoload/        GameState, plus three empty placeholders
@@ -204,6 +204,7 @@ Rey/
 1. It adds the glow, a darkening at the screen's edges, and a black rectangle used for fades.
 2. It adds Rey and the HUD.
 3. It puts Rey at the `PlayerStart` marker of Rey's Home, then enters the room. He is in place first, so the view starts on him.
+4. It opens the start screen over the room, from black ([4.9](#49-the-start-pause-and-end-screens)). Rey waits there until the player picks Play.
 
 ### 4.2 One seamless world
 
@@ -289,6 +290,8 @@ The way from the Hall down to the Vault is not a door. It is a **trapdoor** (`sc
 
 `find_item(flag)` and `use_key(flag)` change these and send the `items_changed` signal, which the HUD listens to. Everything is kept in memory only, so closing the game loses it. Saving is not built yet.
 
+`start_over()` puts every one of these back to how a fresh game has it, for *Back to the start* in the menus. It goes through the script's own list of variables, so a new one can't be forgotten.
+
 ### 4.6 Save crystal, death and respawn
 
 - **The save crystal** stands in the Village Square. When Rey comes within 110 px, it heals him to full and makes it his respawn point. It does not refill his healing charge.
@@ -320,6 +323,25 @@ The HUD is drawn over the game (`scenes/ui/hud.gd` and `hud_items.gd`). Its pict
 | First Heart key | The Secret Room's altar | The Heart door, which is not on the map yet |
 
 A pickup (`scripts/components/pickup.gd`) floats, bobs and glows. When Rey touches it, he takes it: its name rises above him, and it is added to the HUD.
+
+### 4.9 The start, pause and end screens
+
+`scenes/ui/game_screens.gd` opens these over the game, one at a time, and does what the player chooses:
+
+| Scene in `scenes/ui/` | When it opens | What waits behind it |
+|---|---|---|
+| `start_screen.tscn` | When the game starts | Only Rey: his physics is off, and his home goes on round him |
+| `pause_menu.tscn` | When the player presses `pause` (Esc, or Start) | Everything (`get_tree().paused`) |
+| `end_screen.tscn` | 2.5 s after Rey takes the first Heart key, once a game | Everything |
+
+- **Each one is a scene** you can open and change in Godot. They share one script (`menu_screen.gd`) and one look (`menu_theme.tres`: the sizes, the colours and the keys' boxes).
+- **A button's name says what it does.** Each choice is a button (`menu_choice.gd`), and `game_screens.gd` goes by its node's name, such as `Play` or `StartOver`.
+- **How pausing works.** `get_tree().paused = true` stops every node. The screens are told to go on anyway: their *process mode* is `ALWAYS`.
+- **The controls list** (`controls_list.gd`) reads the Input Map, so a key changed in Project Settings changes here too. It names each key as the player's own keyboard has it.
+- **A key pressed in a menu doesn't reach Rey.** Space and A both jump and choose. A button is chosen when the key is let go, and the game only goes on after that.
+- **Back to the start** fades to black, calls `GameState.start_over()` and loads `main.tscn` again.
+
+The game's tests and the screenshot tool begin in the game at once, with `GameScreens.has_start = false`.
 
 ## 5. Rey: moves and combat
 
@@ -654,7 +676,7 @@ godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/sprite_builder.gd
 ```
 
-### 8.4 The HUD and pickups
+### 8.4 The HUD, the pickups and the title
 
 `blender/build_hud.py` cuts the HUD pictures in `art_sources/hud/` into the pieces the game draws. The pictures are the charge vessel, the health gems and daggers, the found-item plates, and the floating keys and map. The pieces go into `assets/art/ui/` and `assets/art/pickups/`. Each state gets its own picture: a gem is full, cracking, breaking or empty.
 
@@ -664,6 +686,12 @@ BPY blender/build_hud.py
 
 ```bash
 godot --headless --path . --import
+```
+
+The title has no source picture: `blender/build_title.py` draws it from outlines written in `blender/rey_art/title.py`. Each side of a letter is a facet that rises to a ridge in the middle, lit from the top left, like the HUD's gems. The tail of the Y is the Blue Dagger. The same script draws the small dagger that points at a menu's picked choice. Import again after running it.
+
+```bash
+BPY blender/build_title.py
 ```
 
 ### 8.5 The world map drawing
@@ -700,7 +728,7 @@ Each test is a GDScript file in `tests/` that extends `tests/game_test.gd`. A te
 3. It presses the real input actions and waits a number of frames.
 4. It checks what happened.
 
-Running with `--fixed-fps 60` makes every frame last exactly 1/60 s. So a test plays out the same way every time, as fast as the computer can run it. Enemies are switched off unless the test's `has_enemies()` returns true, so they don't get in the way.
+Running with `--fixed-fps 60` makes every frame last exactly 1/60 s. So a test plays out the same way every time, as fast as the computer can run it. Enemies are switched off unless the test's `has_enemies()` returns true, so they don't get in the way. The start screen is off too, unless `has_start_screen()` returns true.
 
 Every check prints PASS or FAIL. A test with any failure exits with code 1. Here is part of `tests/test_doors.gd`:
 
@@ -758,8 +786,9 @@ BPY -m unittest discover -s blender/tests
 | Each room | `test_reys_home`, `test_village_lane`, `test_village_square`, `test_farmlands`, `test_farmlands_east`, `test_main_house`, `test_main_house_hall`, `test_vault`, `test_secret_room`, `test_storage_cellar`. Each one checks the room's layers, its floor line, that every ledge holds Rey, that its platforms can be reached, and its ways out. |
 | Joins and the camera | `test_room_borders`, `test_camera_walls`, `test_backgrounds`, `test_joins`, `test_smooth_motion`, `test_start_view` |
 | Links between rooms | `test_doors`, `test_door_presses`, `test_links`, `test_key_locks`, `test_vault_no_way_back` |
+| Menus | `test_start_screen`, `test_pause_menu`, `test_end_screen` |
 | Look and HUD | `test_rey_look`, `test_motion`, `test_full_resolution`, `test_hud`, `test_pickups` |
-| Python tools (`blender/tests/`) | Reading the grids, the world layout, cutting characters, cutting the HUD, and the image helpers |
+| Python tools (`blender/tests/`) | Reading the grids, the world layout, cutting characters, cutting the HUD, drawing the title, and the image helpers |
 
 ### 9.4 Adding a test
 
@@ -772,6 +801,8 @@ Every new feature or fixed bug gets a test. To add one:
 |---|---|
 | `go(room, spot)` | Puts Rey somewhere |
 | `tap(action)`, `hold(action)` | Press an input action |
+| `press_key(key)`, `press_pad(button)` | Press a real key or gamepad button, which the menus need |
+| `screen_name()`, `picked()` | Which screen is open, and which choice is picked on it |
 | `frames(n)` | Wait n frames |
 | `check(condition, message)` | Check something and print PASS or FAIL |
 
@@ -821,10 +852,14 @@ godot --headless --path . --import
 godot --headless --path . --script res://scripts/tools/sprite_builder.gd
 ```
 
-**HUD pieces** (then import):
+**HUD pieces, and the title** (then import):
 
 ```bash
 BPY blender/build_hud.py
+```
+
+```bash
+BPY blender/build_title.py
 ```
 
 **The world map drawing:**
@@ -883,6 +918,7 @@ godot --path . --script res://scripts/tools/capture_screenshot.gd -- --scene=res
 | 5 Dec | Rey was drawn from a 64-pose sheet. The double jump, parry and clash, throwing daggers and the dash dodge were added. |
 | 5 to 6 Dec | **Night.** Every room was rebuilt from a moonlit painting, and Farmlands East was added. The map now ends at the Main House, and the Elderwood Edge was removed. |
 | 7 Dec | Rey's new design. A HUD made of pictures. Drawing at the screen's own resolution. Floating keys and map, the top-right item row, and climbs seen from behind. The Square's trapdoor became a closed wooden hatch. The project was cleaned up and these documents were written. |
+| 30 Dec | A last check of the whole game: smoother movement (120 physics steps a second), firmer jumps and doors, and cleaner paintings. The start screen, the pause menu and the end screen. |
 
 **Approaches that were tried and dropped:**
 
@@ -898,8 +934,10 @@ The code for the old Blender rooms was removed on 7 December 2026. It is still i
 
 ## 12. What is not built yet
 
-- **Menus.** There is no main menu, no pause menu and no map screen. The map screen is designed in `docs/GDD.md`, section 10. The `pause` action exists, but nothing uses it yet.
-- **Saving.** `SaveManager` is an empty placeholder, and progress lives in memory only.
+- **The map screen.** It is designed in `docs/GDD.md`, section 10.
+- **Settings.** There is no settings screen yet, for the volume or full screen.
+- **The intro text.** The game opens straight in Rey's Home.
+- **Saving.** `SaveManager` is an empty placeholder, and progress lives in memory only. So the start screen has no Continue.
 - **Sound.** There is no music or sound. `AudioManager` is an empty placeholder, and `assets/audio/` is empty.
 - **The rest of the demo:**
   - the Elderwood rooms;
