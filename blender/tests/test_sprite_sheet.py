@@ -56,6 +56,37 @@ class BackgroundTest(unittest.TestCase):
         self.assertTrue(background[25, 25])
         self.assertFalse(background[45, 45])
 
+    def test_a_smaller_gap_is_background_too_where_it_is_said_to_be(self) -> None:
+        sheet = blank(60, 60)
+        figure(sheet, 5, 5, 50, 50)
+        sheet[20:23, 20:23] = GREY   # A small rip in its tabard.
+        self.assertFalse(background_mask(sheet)[21, 21])
+        self.assertTrue(background_mask(sheet, smallest_hole=9)[21, 21])
+
+    def test_pale_skin_inside_a_figure_is_not_background(self) -> None:
+        sheet = blank(60, 60)
+        figure(sheet, 5, 5, 50, 50)
+        sheet[15:35, 15:35] = (GREY + 0.05, GREY, GREY - 0.03)   # A cheek: as light as the background, but redder.
+        self.assertFalse(background_mask(sheet)[25, 25])
+
+    def test_a_painted_spot_as_grey_as_the_background_is_the_figure_s(self) -> None:
+        background = background_mask(self.with_a_shine_and_a_gap(), painted=((15, 18),))
+        self.assertFalse(background[14, 17])
+        self.assertTrue(background[40, 40])
+
+    def test_a_painted_spot_where_no_gap_would_be_cut_is_an_error(self) -> None:
+        for point in ((30, 30), (2, 2)):   # On the figure's tunic, and off the figure.
+            with self.assertRaises(ValueError):
+                background_mask(self.with_a_shine_and_a_gap(), painted=(point,))
+
+    @staticmethod
+    def with_a_shine_and_a_gap() -> np.ndarray:
+        sheet = blank(60, 60)
+        figure(sheet, 5, 5, 50, 50)
+        sheet[14:22, 12:20] = GREY   # A shine on its armour...
+        sheet[36:46, 36:46] = GREY   # ...and the background through a gap in it.
+        return sheet
+
 
 class CellTest(unittest.TestCase):
     def test_parts_go_to_the_cell_their_middle_is_in(self) -> None:
@@ -334,6 +365,31 @@ class CutSheetTest(unittest.TestCase):
         self.assertEqual(image.shape[:2], (48, 28))                 # The frame shows the glow...
         self.assertTrue(0.0 < image[45, 10, 3] < 0.2)
         self.assertAlmostEqual(float(point[2]), 40.0)               # ...but his feet are still his lowest point.
+
+    def test_a_loose_speck_in_a_pose_s_glow_makes_no_hole_in_it(self) -> None:
+        sheet = blank(60, 60)
+        figure(sheet, 10, 20, 40, 20)
+        sheet[50:58, 16:44] = (GREY - 0.02, GREY + 0.02, GREY + 0.05)   # The glow round his feet...
+        sheet[54:56, 29:32] = (GREY - 0.1, GREY + 0.1, GREY + 0.1)      # ...and a brighter speck in it.
+        (_pose, image, _point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("heal", has_glow=True),)), TUNIC)
+        self.assertTrue(0.0 < image[42, 10, 3] < 0.2)
+
+    def test_a_sheet_s_painted_spots_stay_solid_and_a_wrong_one_names_the_sheet(self) -> None:
+        sheet = BackgroundTest.with_a_shine_and_a_gap()
+        (_pose, image, _point), = cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("roar"),), painted=((15, 18),)), TUNIC)
+        self.assertEqual(float(image[9:17, 7:15, 3].min()), 1.0)    # The shine, 5 px in from the sheet's edges.
+        self.assertEqual(float(image[36, 36, 3]), 0.0)              # The gap.
+        with self.assertRaisesRegex(ValueError, "test.png"):
+            cut_sheet(sheet, Sheet("test.png", 1, 1, (Pose("roar"),), painted=((30, 30),)), TUNIC)
+
+    def test_a_sheet_s_smallest_hole_is_cut(self) -> None:
+        sheet = blank(60, 60)
+        figure(sheet, 5, 5, 50, 50)
+        sheet[20:23, 20:23] = GREY
+        for smallest, alpha in ((9, 0.0), (10, 1.0)):
+            layout = Sheet("test.png", 1, 1, (Pose("roar"),), smallest_hole=smallest)
+            (_pose, image, _point), = cut_sheet(sheet, layout, TUNIC)
+            self.assertEqual(float(image[16, 16, 3]), alpha)
 
 
 class FromBehindTest(unittest.TestCase):

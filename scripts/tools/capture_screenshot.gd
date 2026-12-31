@@ -64,7 +64,7 @@ func _process(_delta: float) -> bool:
 
 
 func _time_frame() -> void:
-	if _frames_left > _frames_total / 2:
+	if _frames_left * 2 > _frames_total:
 		return
 	if _measure_start_usec < 0:
 		_measure_start_usec = Time.get_ticks_usec()

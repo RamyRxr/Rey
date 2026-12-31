@@ -1,7 +1,8 @@
 class_name KoboHook
 extends Node2D
-## Kobo's chained hook, thrown ahead of him: it flies out, then is pulled back to his hand on its
-## chain, harmless then. If it catches Rey on the way out it hurts him and yanks him towards Kobo.
+## Kobo's chained hook, thrown ahead of him: it flies out, then is pulled back on its chain, harmless
+## then, and hangs there until he puts the chain away. If it catches Rey on the way out it hurts him
+## and yanks him towards Kobo.
 
 const OUT_SPEED: float = 1150.0      ## px/s
 const BACK_SPEED: float = 1500.0
@@ -9,6 +10,12 @@ const REACH: float = 720.0           ## How far it flies before it comes back (p
 const FLIGHT_HEIGHT: float = -95.0   ## ...at this height above Kobo's feet (Rey's middle),
 const DROP_SPEED: float = 700.0      ## dropping to it from his hand this fast (px/s).
 const CAUGHT_DISTANCE: float = 16.0  ## This close to his hand, it is back.
+## Where the chain he is drawn holding ends (from his feet, facing right), in the poses that hold one:
+## the hook's own chain goes on from there.
+const CHAIN_ENDS: Dictionary[StringName, Vector2] = {
+	&"hook_throw": Vector2(191.0, -249.0),
+	&"hook_pull": Vector2(103.0, -205.0),
+}
 const YANK: Vector2 = Vector2(1100.0, 380.0)   ## Rey's speed towards Kobo (and up) when it catches him.
 const HIT_SIZE: Vector2 = Vector2(72.0, 56.0)
 const HOOK_RADIUS: float = 26.0
@@ -18,8 +25,8 @@ const EDGE: Color = Color("#0d0d10")
 const CHAIN_WIDTH: float = 7.0
 const EDGE_WIDTH: float = 3.0
 
-var _kobo: Node2D
-var _hand: Vector2 = Vector2.ZERO   ## Where his hand is, from his feet, facing right.
+var _kobo: Kobo
+var _hand: Vector2 = Vector2.ZERO   ## Where he holds it, from his feet, facing right.
 var _facing: float = 1.0
 var _travelled: float = 0.0
 var _is_coming_back: bool = false
@@ -28,7 +35,7 @@ var _hitbox: HitboxComponent
 
 
 ## Thrown by kobo from his hand (from his feet, facing right), the way he faces.
-func setup(kobo: Node2D, hand: Vector2, facing: float) -> void:
+func setup(kobo: Kobo, hand: Vector2, facing: float) -> void:
 	_kobo = kobo
 	_hand = hand
 	_facing = facing
@@ -51,6 +58,9 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_kobo):
 		queue_free()
 		return
+	var is_held: bool = CHAIN_ENDS.has(_kobo.drawn_pose())
+	if is_held:
+		_hand = CHAIN_ENDS[_kobo.drawn_pose()]
 	var hand: Vector2 = _hand_position()
 	if not _is_coming_back:
 		global_position.x += _facing * OUT_SPEED * delta
@@ -60,7 +70,7 @@ func _physics_process(delta: float) -> void:
 			_come_back()
 	else:
 		global_position = global_position.move_toward(hand, BACK_SPEED * delta)
-		if global_position.distance_to(hand) <= CAUGHT_DISTANCE:
+		if not is_held and global_position.distance_to(hand) <= CAUGHT_DISTANCE:
 			queue_free()
 	_chain.points = PackedVector2Array([hand, global_position])
 

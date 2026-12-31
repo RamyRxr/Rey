@@ -655,7 +655,7 @@ There are also tools for checking the work: `overview_clean.py`, `closeups.py`, 
 1. **Pose sheets.** Each character has pose sheets: grids of poses on a plain pale grey background. The prompts are in `prompts/characters/`. Rey has 14 sheets, Kobo has 3, and the four enemies have 2 each. The chosen sheets are copied into `blender/characters/`.
 2. **The list.** `blender/rey_art/characters.py` lists each sheet's poses and each animation: which poses it uses, how fast it plays and whether it loops.
 3. **Cutting.** `blender/build_character.py` cuts each pose:
-   - it removes the background and softens the edges;
+   - it removes the background and softens the edges, and keeps the character's own pale parts, such as Rey's face;
    - it removes things drawn into a pose, such as a ladder, a wall or a chain;
    - it lines every pose up on the feet.
 
@@ -918,7 +918,7 @@ godot --path . --script res://scripts/tools/capture_screenshot.gd -- --scene=res
 | 5 Dec | Rey was drawn from a 64-pose sheet. The double jump, parry and clash, throwing daggers and the dash dodge were added. |
 | 5 to 6 Dec | **Night.** Every room was rebuilt from a moonlit painting, and Farmlands East was added. The map now ends at the Main House, and the Elderwood Edge was removed. |
 | 7 Dec | Rey's new design. A HUD made of pictures. Drawing at the screen's own resolution. Floating keys and map, the top-right item row, and climbs seen from behind. The Square's trapdoor became a closed wooden hatch. The project was cleaned up and these documents were written. |
-| 30 Dec | A last check of the whole game: smoother movement (120 physics steps a second), firmer jumps and doors, and cleaner paintings. The start screen, the pause menu and the end screen. |
+| 30 to 31 Dec | A last check of the whole game: smoother movement (120 physics steps a second), firmer jumps and doors, and cleaner paintings and characters. The start screen, the pause menu and the end screen. |
 
 **Approaches that were tried and dropped:**
 

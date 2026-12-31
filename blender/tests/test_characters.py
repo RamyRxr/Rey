@@ -11,7 +11,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import numpy as np  # noqa: E402
+
 from rey_art.characters import CHARACTERS, REY  # noqa: E402
+from rey_art.raster import Array, load_image, region_labels  # noqa: E402
+
+FRAMES = Path(__file__).resolve().parents[2] / "assets" / "art" / "characters"
+REY_FACES = {   # A pale spot on his face (x, y px) in frames where it is as light as the sheet's background.
+    "heal_2": (276, 137), "heal_3": (274, 134), "jump_4": (312, 203), "jump_6": (324, 183),
+    "run_1": (303, 198), "run_2": (318, 216), "run_3": (315, 199), "run_4": (301, 222),
+    "run_5": (312, 206), "run_6": (310, 204), "run_7": (310, 187), "run_8": (320, 200),
+}
+SPECK = 40   # A loose part of a frame smaller than this (px) is a speck.
 
 
 class CharactersTest(unittest.TestCase):
@@ -83,6 +94,23 @@ class ReyTest(unittest.TestCase):
 
     def test_his_frames_are_twice_his_size_in_the_game(self) -> None:
         self.assertEqual((REY.height, REY.detail), (160.0, 2.0))
+
+
+class FramesTest(unittest.TestCase):
+    """The frames in the game, as blender/build_character.py wrote them."""
+
+    def frame(self, character: str, name: str) -> Array:
+        return load_image(FRAMES / character / f"{name}.png", channels=4)
+
+    def test_rey_s_pale_face_has_no_holes(self) -> None:
+        for name, (x, y) in REY_FACES.items():
+            with self.subTest(name):
+                self.assertEqual(float(self.frame("rey", name)[y - 2:y + 3, x - 2:x + 3, 3].min()), 1.0)
+
+    def test_no_hook_is_drawn_with_kobo_as_he_pulls_the_games_own_back(self) -> None:
+        sizes = np.bincount(region_labels(self.frame("kobo", "hook_pull")[..., 3] > 0.5).ravel())
+        sizes[0] = 0
+        self.assertLess(int(np.sort(sizes)[-2]), SPECK, "something is drawn beside him")
 
 
 if __name__ == "__main__":

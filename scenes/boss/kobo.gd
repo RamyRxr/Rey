@@ -524,6 +524,11 @@ func _face(direction: float) -> void:
 		_sprite.flip_h = facing < 0.0
 
 
+## The pose he is drawn in.
+func drawn_pose() -> StringName:
+	return _sprite.animation
+
+
 func _show(animation: StringName) -> void:
 	if _sprite.animation == animation:
 		_sprite.play(animation)   # Goes on playing (and a finished one plays again).

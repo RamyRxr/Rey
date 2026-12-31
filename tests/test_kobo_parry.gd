@@ -1,7 +1,8 @@
 extends "res://tests/game_test.gd"
 ## Kobo parried by Rey: mid-blow he recoils, his move cut short, and his hook flies back without
-## catching Rey. A parry never takes Rey's moment away, though: stuck in an opening, Kobo stays
-## stuck, and a phase change's reel and roar still play out.
+## catching Rey, and hangs on the chain he is drawn holding until he puts it away. A parry never takes
+## Rey's moment away, though: stuck in an opening, Kobo stays stuck, and a phase change's reel and roar
+## still play out.
 
 const HOUSE: String = "main_house"
 const FAR_AWAY: Vector2 = Vector2(500.0, 900.0)
@@ -12,6 +13,8 @@ const PARRY_EARLY: int = 6        ## ...and parries this many frames before it l
 const AFTER_PARRY: int = 10       ## Frames to watch after a parry.
 const HOOK_FROM: float = 450.0    ## For the hook Rey stands this far away...
 const HOOK_NEAR: float = 160.0    ## ...and parries when it is this near (px).
+const HOOK_POSES: Array[StringName] = [&"hook_throw", &"hook_pull"]   ## The poses he is drawn holding its chain in.
+const ON_DRAWING: int = 6         ## px: a chain's end this close to his drawing is on it.
 const SETTLE_FRAMES: int = 20     ## For Rey to land and stand, after he is put somewhere.
 const WATCH_FRAMES: int = 300
 
@@ -53,19 +56,31 @@ func _hook_flies_back() -> void:
 	await _face_off(HOOK_FROM)
 	var health: int = rey.health.health
 	kobo.call("_run", kobo.call("_move_steps", &"hook"))
+	await _until_pose(HOOK_POSES[0])
 	var hook: KoboHook = null
 	for _frame: int in WATCH_FRAMES:
 		await frames(1)
 		hook = _hook()
 		if hook != null and absf(hook.global_position.x - rey.global_position.x) <= HOOK_NEAR:
 			break
+	var is_thrown: bool = hook != null
+	var is_joined: bool = is_thrown and _is_drawn_at(_chain_start(hook))
 	await tap("parry")
 	var is_turned: bool = false
-	for _frame: int in AFTER_PARRY:
+	var without_hook: int = 0
+	while _pose() in HOOK_POSES:
+		if is_instance_valid(hook):
+			is_turned = is_turned or bool(hook.get("_is_coming_back"))
+			is_joined = is_joined and _is_drawn_at(_chain_start(hook))
+		else:
+			without_hook += 1
 		await frames(1)
-		is_turned = is_turned or (is_instance_valid(hook) and bool(hook.get("_is_coming_back")))
-	check(hook != null and is_turned and rey.health.health == health,
+	check(is_thrown and is_turned and rey.health.health == health,
 			"parried, his hook flies back to him without catching Rey (health %d -> %d)" % [health, rey.health.health])
+	check(is_joined, "all the while its chain goes on from the one he is drawn holding")
+	check(without_hook == 0, "back early, it hangs there until he puts the chain away (%d frames without it)" % without_hook)
+	await frames(AFTER_PARRY)
+	check(_hook() == null, "...and then it is gone")
 
 
 func _keeps_his_opening() -> void:
@@ -123,6 +138,23 @@ func _until_pose(pose: StringName) -> bool:
 func _pose() -> StringName:
 	var step: Object = kobo.get("_step") as Object
 	return step.get("animation") as StringName if step != null else &""
+
+
+## Where the hook's own chain starts (px in the world).
+func _chain_start(hook: KoboHook) -> Vector2:
+	return (hook.get("_chain") as Line2D).points[0]
+
+
+## Whether Kobo is drawn at a point of the world, or within ON_DRAWING of it.
+func _is_drawn_at(point: Vector2) -> bool:
+	var sprite: AnimatedSprite2D = kobo.get("_sprite") as AnimatedSprite2D
+	var drawing: Image = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_image()
+	var from_middle: Vector2 = sprite.to_local(point) - sprite.offset
+	if sprite.flip_h:
+		from_middle.x = -from_middle.x
+	var pixel: Vector2i = Vector2i(from_middle + Vector2(drawing.get_size()) / 2.0)
+	var near: Rect2i = Rect2i(pixel, Vector2i.ONE).grow(ON_DRAWING).intersection(Rect2i(Vector2i.ZERO, drawing.get_size()))
+	return near.has_area() and not drawing.get_region(near).is_invisible()
 
 
 func _hook() -> KoboHook:

@@ -24,6 +24,8 @@ EDGE_CONTRAST = 0.35          # How far from the background a pixel must be to b
 SMALLEST_PART = 40            # Smaller loose bits are specks, px.
 SMALLEST_HOLE = 30            # Background seen through a gap in the figure, at least this big (px):
                               # smaller patches of its colour are highlights.
+SKIN_RED = 0.04               # Pale skin is as light as the background, but redder than blue by this much more
+                              # (on average): never a gap.
 PROP_SATURATION = 0.03        # Props (walls, ladders) are a flat mid grey: less saturated than this (the
                               # character's own greys, like the wraps on Rey's arms, are a little warm)...
 PROP_LIGHT = (0.2, 0.66)      # ...and this light (the character's darks and lights are outside it)...
@@ -97,6 +99,9 @@ class Sheet:
     standing: str = ""          # A pose drawn at this sheet's size (on any of the character's sheets),
                                 # whose height is the character's, if the character's standing pose isn't.
     finds_cells: bool = False   # Its rows and columns aren't evenly spaced: they are split at the gaps.
+    painted: tuple[tuple[int, int], ...] = ()   # Spots in its figures as grey as the background (a sleeve, a
+                                # shine on armour), which would be cut as gaps: a point (x, y px) in each.
+    smallest_hole: int = SMALLEST_HOLE   # Background seen through a gap this big (px) or bigger is cut.
 
     def __post_init__(self) -> None:
         if len(self.poses) != self.rows * self.columns:
@@ -132,16 +137,37 @@ def background_colour(sheet: Array) -> Array:
     return np.median(edge[:, :3], axis=0).astype(np.float32)
 
 
-def background_mask(sheet: Array, has_holes: bool = True) -> Array:
+def background_mask(sheet: Array, has_holes: bool = True, painted: Sequence[tuple[int, int]] = (),
+                    smallest_hole: int = SMALLEST_HOLE) -> Array:
     """The sheet's plain background: pixels of its edge colour (not a light shirt), joined to its edge or
-    (has_holes) seen through a gap in a figure (between an arm and the body, inside a ring). Without
-    holes, a pale part a figure encloses (a gem's cream) stays the figure's."""
-    near = np.abs(sheet[..., :3] - background_colour(sheet)).max(axis=2) < BACKGROUND_TOLERANCE
+    (has_holes) seen through a gap in a figure (between an arm and the body, inside a ring) of at least
+    smallest_hole px, but not the figure's painted spots (see gaps). Without holes, a pale part a figure
+    encloses (a gem's cream) stays the figure's."""
+    difference = sheet[..., :3] - background_colour(sheet)
+    near = np.abs(difference).max(axis=2) < BACKGROUND_TOLERANCE
     border = np.zeros_like(near)
     border[0] = border[-1] = True
     border[:, 0] = border[:, -1] = True
     outside = touching(near, border)
-    return outside | without_small_regions(near, SMALLEST_HOLE) if has_holes else outside
+    if not has_holes:
+        return outside
+    return outside | gaps(near & ~outside, difference[..., 0] - difference[..., 2], painted, smallest_hole)
+
+
+def gaps(spots: Array, redness: Array, painted: Sequence[tuple[int, int]], smallest: int) -> Array:
+    """Which of the spots of the background's colour inside the figures are gaps it shows through: those
+    of at least smallest px, but not pale skin (SKIN_RED) nor the painted ones (a point in each, x, y px).
+    Raises ValueError for a painted point where no gap would be cut: the sheet has changed."""
+    labels = region_labels(spots)
+    sizes = np.bincount(labels.ravel())
+    red = np.bincount(labels.ravel(), weights=redness.ravel()) / np.maximum(sizes, 1)
+    is_gap = (sizes >= smallest) & (red < SKIN_RED)
+    is_gap[0] = False
+    for x, y in painted:
+        if not is_gap[labels[y, x]]:
+            raise ValueError(f"no gap would be cut at its painted spot ({x}, {y})")
+        is_gap[labels[y, x]] = False
+    return is_gap[labels]
 
 
 def cell_masks(figures: Array, rows: int, columns: int, finds_cells: bool = False) -> list[Array]:
@@ -369,9 +395,9 @@ def torso_middle(image: Array, mask: Array, torso: Sequence[float]) -> tuple[flo
 
 def cut_sheet(sheet: Array, layout: Sheet, torso: Sequence[float]) -> list[tuple[Pose, Array, Array]]:
     """Each pose of the sheet as (pose, its RGBA cut, its torso middle and lowest point), cropped."""
-    background = background_mask(sheet)
     colour = background_colour(sheet)
     try:
+        background = background_mask(sheet, painted=layout.painted, smallest_hole=layout.smallest_hole)
         masks = cell_masks(~background, layout.rows, layout.columns, layout.finds_cells)
     except ValueError as error:
         raise ValueError(f"{layout.file}: {error}") from error
@@ -402,7 +428,8 @@ def cut_pose(sheet: Array, pose: Pose, mask: Array, background: Array, colour: A
     rgba[..., 3] *= mask
     seen = mask
     if pose.has_glow:
-        rgba, seen = with_glow(sheet, mask, rgba, colour, ~background & ~mask)
+        others = without_small_regions(~background & ~mask, SMALLEST_PART)   # Not the glow's own specks.
+        rgba, seen = with_glow(sheet, mask, rgba, colour, others)
     rows = np.flatnonzero(seen.any(axis=1))
     columns = np.flatnonzero(seen.any(axis=0))
     top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1

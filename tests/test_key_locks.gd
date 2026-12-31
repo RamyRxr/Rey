@@ -53,12 +53,15 @@ func _hall_trapdoor() -> void:
 	await frames(18)
 	check(not _trapdoor(HALL).is_open and current() == HALL and _says(room(HALL), str(Pickup.LOCKED_TEXTS[KOBO_KEY])),
 			"without Kobo's key it stays shut and says Kobo carries it: he can't drop into the vault")
+	check(_is_whole_in_view(room(HALL), str(Pickup.LOCKED_TEXTS[KOBO_KEY])),
+			"...and by the hall's right wall that line is whole in the view")
 	game.call("find_item", KOBO_KEY)
 	await frames(HINT_WAIT)
 	await tap("down")
 	await frames(18)
 	check(not _trapdoor(HALL).is_open and current() == HALL and _says(room(HALL), Trapdoor.SILVER_TEXT),
 			"with Kobo's key alone it stays shut too: its second, silver lock wants the secret room key")
+	check(_is_whole_in_view(room(HALL), Trapdoor.SILVER_TEXT), "...and that longer line is whole in the view too")
 	game.call("find_item", SECRET_KEY)
 	put(HALL, ON_HALL_PASSAGE)
 	await frames(60)
@@ -77,6 +80,8 @@ func _secret_door() -> void:
 	await frames(48)
 	check(current() == VAULT and _says(main, str(Pickup.LOCKED_TEXTS[SECRET_KEY])),
 			"the secret door won't open without the secret room key, and says where it waits (%s)" % current())
+	check(_is_whole_in_view(main, str(Pickup.LOCKED_TEXTS[SECRET_KEY])),
+			"...and by the vault's left wall that line is whole in the view")
 	game.set(SECRET_KEY, true)
 	await tap("up")
 	await frames(58)
@@ -88,6 +93,16 @@ func _secret_door() -> void:
 ## Whether a line with this text (FloatingText) shows among node's children.
 func _says(node: Node, text: String) -> bool:
 	return node.get_children().any(func(child: Node) -> bool: return child is Label and (child as Label).text == text)
+
+
+## Whether the line with this text (FloatingText) among node's children is whole in the view.
+func _is_whole_in_view(node: Node, text: String) -> bool:
+	for child: Node in node.get_children():
+		var line: Label = child as Label
+		if line != null and line.text == text:
+			var shown: Rect2 = line.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, line.size)
+			return line.get_viewport_rect().encloses(shown)
+	return false
 
 
 func _trapdoor(key: String) -> Trapdoor:

@@ -74,10 +74,11 @@ REY = Character(
     sheets=(
         Sheet("rey_idle_heal.png", 2, 4, (
             *_poses("idle", 4), *_poses("heal", 3, has_glow=True), Pose("look_up"),
-        ), finds_cells=True),
+        ), finds_cells=True, painted=((618, 761), (996, 686))),   # His fingers and his face, lit by the glow.
         # His idle in 16 drawings (2026-12-07), drawn bigger than his first idle (and the second picture's
         # rows at two sizes): only his cloak and hair move, so each is lined up with the first by the rest.
-        Sheet("rey_idle_1.png", 2, 4, _drawings("breeze", 1, 8, 1.10, **STEADY), finds_cells=True),
+        Sheet("rey_idle_1.png", 2, 4, _drawings("breeze", 1, 8, 1.10, **STEADY), finds_cells=True,
+              painted=((489, 820),)),   # A shine on his cloak.
         Sheet("rey_idle_2.png", 2, 4, (
             *_drawings("breeze", 9, 12, 1.16, **STEADY), *_drawings("breeze", 13, 16, 1.13, **STEADY),
         ), finds_cells=True),
@@ -89,9 +90,9 @@ REY = Character(
         Sheet("rey_climb_wall.png", 2, 4, (
             *_poses("side_climb", 4, 1.03, **ON_PROPS), *_poses("wall_slide", 2, 1.03, **ON_PROPS),
             Pose("wall_push", size=1.03, **ON_PROPS), Pose("wall_leap", size=1.03, **AIR),
-        ), finds_cells=True),
+        ), finds_cells=True, painted=((213, 762),)),   # His shirt.
         Sheet("rey_up_strike_hurt.png", 2, 4, (*_poses("strike_up", 4, 0.97), *_poses("hurt", 4, 0.97)),
-              finds_cells=True),
+              finds_cells=True, painted=((898, 803),)),   # His dagger's glint on his cloak.
         Sheet("rey_down_strike.png", 2, 2, (
             *_poses("strike_down", 2, 1.29, **AIR), *_poses("bounce", 2, 1.29, **AIR),
         ), finds_cells=True),
@@ -103,7 +104,7 @@ REY = Character(
         # Climbing seen from behind (2026-12-07), the way he faces a ladder or a chain: the storage
         # cellar's ladder, then the chain of the secret room's well (the side view's climb is unused).
         Sheet("rey_climb_back.png", 2, 4, (*_poses("climb", 4, 1.03, **ON_LADDER), *_poses("chain", 4, 1.03, **ON_CHAIN)),
-              finds_cells=True),
+              finds_cells=True, painted=((980, 606), (984, 625), (985, 637), (1364, 628))),   # His sleeves.
     ),
     torso=(0.73, 0.70, 0.67),   # His tunic (a little darker in his idle's picture than in the others).
     standing="idle_1",
@@ -136,21 +137,26 @@ REY = Character(
     ),
 )
 
+KOBO_HOLE = 6   # Kobo is big and dark: background seen through a gap this small (px: a rip in his tabard, a
+                # link of his belt's chain) would show as a white dot.
+
 KOBO = Character(
     key="kobo",
     sheets=(
         Sheet("kobo_move.png", 2, 4, (
             Pose("idle"), Pose("idle_breath"), Pose("walk_1"), Pose("walk_2"),
             Pose("walk_3"), Pose("walk_4"), Pose("charge_1"), Pose("charge_2"),
-        )),
+        ), smallest_hole=KOBO_HOLE),
         Sheet("kobo_axe.png", 2, 4, (
             Pose("smash_windup"), Pose("smash"), Pose("sweep_windup"), Pose("sweep"),
             Pose("leap_crouch"), Pose("leap_rise", **AIR), Pose("leap_fall", **AIR), Pose("leap_land"),
-        )),
+        ), smallest_hole=KOBO_HOLE, painted=((1439, 141), (1474, 237), (1495, 220), (1515, 192))),   # His axe's streaks.
+        # The hook he throws and pulls back is the game's own (scenes/boss/kobo_hook.gd): the two drawn
+        # apart from him where he pulls it (the one he throws hangs over into that cell) are taken out.
         Sheet("kobo_hook.png", 2, 4, (
-            Pose("roar"), Pose("hook_windup"), Pose("hook_throw"), Pose("hook_pull"),
+            Pose("roar"), Pose("hook_windup"), Pose("hook_throw"), Pose("hook_pull", has_marks=True),
             Pose("hurt", is_mirrored=True), Pose("stunned"), Pose("death_fall"), Pose("death"),
-        )),
+        ), smallest_hole=KOBO_HOLE, painted=((822, 287),)),   # A shine on his arm.
     ),
     torso=(0.35, 0.15, 0.18),   # His crimson tabard.
     standing="idle",
@@ -186,7 +192,7 @@ SOLDIER = Character(
         Sheet("soldier_fight.png", 2, 4, (
             Pose("slash_windup"), Pose("slash", **MARKS), Pose("recover"), Pose("block"),
             Pose("hurt", **MARKS), Pose("stagger"), Pose("death_fall", **MARKS), Pose("death"),
-        )),
+        ), painted=((1333, 855),)),   # A shine on his tabard.
     ),
     torso=(0.41, 0.13, 0.18),   # His crimson tabard.
     standing="idle",
@@ -208,7 +214,7 @@ CROSSBOW = Character(
         Sheet("crossbow_fight.png", 2, 4, (
             Pose("shoot", **MARKS), Pose("reload_1"), Pose("reload_2"), Pose("hurt"),
             Pose("stagger"), Pose("death_fall"), Pose("death"), Pose("bolt", is_alone=True),
-        )),
+        ), painted=((55, 729),)),   # A shine on his arm.
     ),
     torso=(0.41, 0.14, 0.18),   # His crimson hood and tabard.
     standing="idle",
