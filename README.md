@@ -1,23 +1,31 @@
 # Rey: Blade of Chaos
 
-A 2D metroidvania demo made with Godot 4.7. It has painted night rooms, fast dagger combat and a three-phase boss.
+**A dark 2D metroidvania about a young man with no memory, the blue dagger he carries, and the army that has come to take it.**
+
+Explore a painted village at night, find the key to its secret room, and fight soldiers and giant bugs on the way to Kobo, a boss with three phases. Rey is fast: he dashes through blows, parries them, bounces off enemies, and heals with the charge his hits collect. Made with Godot 4.7.
+
+[Story](#the-story) · [Screenshots](#screenshots) · [Features](#features) · [Controls](#controls) · [Running the game](#running-the-game) · [How it's made](#how-its-made)
 
 ![The start screen: the title and the controls over Rey's home at night](docs/screenshots/start_screen.jpg)
 
-Rey is eighteen. Six years ago a villager found him in a boat on the river. He had no memory, only a blue dagger and a key round his neck. Tonight the army of Kobo, a giant in armour, attacks the West Village to take that dagger. Rey fights through the village, beats Kobo and finds the secret room under his house.
-
 > **Status: work in progress.** The first part of the demo can be played from start to end. It has ten rooms, four kinds of enemy, the fight with Kobo and the way to the secret room. The map screen, saving to disk and sound are not built yet (see [What's next](#whats-next)).
+
+## The story
+
+Six years ago, a villager found a boy in a boat on the river. He remembered nothing. All he had was a blue dagger and a key round his neck.
+
+That boy is Rey, and he is eighteen now. Tonight an army attacks the West Village to take his dagger. Its leader is Kobo, a giant in armour, who waits in front of the Main House. Rey has to fight through his own village to stop him. It is his first step towards finding out who he is.
 
 ## Screenshots
 
 | | |
 |---|---|
+| ![Kobo leaps with his axe while Rey dashes away, beside a wall of fire](docs/screenshots/kobo_fight.jpg) | ![Rey parries a soldier's sword with a ring of blue light, under the full moon](docs/screenshots/farmlands_parry.jpg) |
+| **Kobo leaps**, and Rey dashes out from under him | **The Farmlands**: Rey parries a soldier's sword |
 | ![Rey's Home by the river at night](docs/screenshots/reys_home.jpg) | ![The Village Lane, with the secret key glowing at the top of the big tree](docs/screenshots/village_lane.jpg) |
 | **Rey's Home**, where the game starts | **The Village Lane**: the secret key floats at the top of the big tree |
-| ![The Main House Hall, lit by its fire and candles](docs/screenshots/main_house_hall.jpg) | ![Rey facing Kobo in front of the Main House](docs/screenshots/kobo_fight.jpg) |
-| **The Main House Hall**, above the vault | **Kobo**, inside his wall of fire |
-| ![Rey in the Village Square at night, beside the save crystal](docs/screenshots/village_square.jpg) | |
-| **The Village Square**, with its save crystal | |
+| ![Rey in the Village Square at night, beside the save crystal](docs/screenshots/village_square.jpg) | ![The Main House Hall, lit by its fire and candles](docs/screenshots/main_house_hall.jpg) |
+| **The Village Square**, with its save crystal | **The Main House Hall**, above the vault |
 
 ## Features
 
@@ -64,10 +72,12 @@ git lfs install
 ```
 
 ```bash
-git clone https://github.com/RamyRxr/Rey.git
+git clone https://github.com/RamyRxr/Rey-BladeOfChaos.git
 ```
 
-Open Godot, choose **Import**, pick `project.godot` in the `Rey` folder, and press **F5** to play. The first time, Godot needs a minute or two to import the pictures.
+Clone the project rather than using GitHub's **Download ZIP** button, because the ZIP leaves the pictures out. If the pictures are missing after you clone, Git LFS wasn't set up yet: install it, then run `git lfs install` and `git lfs pull` in the `Rey-BladeOfChaos` folder.
+
+Open Godot, choose **Import**, pick `project.godot` in the `Rey-BladeOfChaos` folder, and press **F5** to play. The first time, Godot needs a minute or two to import the pictures.
 
 You can also start the game from a terminal in the project folder (if the `godot` program is on your PATH):
 
