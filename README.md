@@ -152,6 +152,7 @@ flowchart LR
 ```
 
 - **Design first.** `docs/GDD.md` holds the design and its numbers. `docs/story_bible.md` holds the world and the story.
+- **Working with AI.** I worked with an AI assistant on the code. I gave it specific, detailed prompts, built on these documents: what to build, which rules to follow and how to check the result. So I knew what was being built and why, and I decided what stayed in the game.
 - **Rooms are written as text.** Each room is a grid of characters in `docs/maps/rooms/`, such as `#` for ground, `=` for a thin platform and `R` for Rey's start. `world.json` places every room on one world map. A Godot script, `room_builder.gd`, turns the grids into scenes.
 - **Pictures come from prompts.** Every painting, pose sheet and HUD piece was made with an AI image generator, from the prompts in `prompts/`. The title is the exception: a Python script draws it.
 - **Paintings become layers.** SAM 3, an AI model that finds objects in a picture, runs on the computer itself. It and a set of Python tools cut each painting into three layers: the sky, the far forest and the room itself. The tools also paint in what those layers hid.
